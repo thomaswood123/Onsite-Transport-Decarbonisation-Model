@@ -36,7 +36,7 @@ The CER guideline treats vehicles not registered for road use as stationary ener
 |---|---|---|---|
 | BHP Mitsubishi Alliance, 4 mines | 600 ML | 595 ML (IEEFA estimate) | +1% |
 | Stanmore, 3 mines | 199 ML | 196 ML (IEEFA estimate) | +2% |
-| Rio Tinto Pilbara mines and rail | 926 ML | 849 ML in 2023-24 (Climate Energy Finance estimate) | +9%, different year |
+| Rio Tinto Pilbara mines and rail | 925 ML | 849 ML in 2023-24 (Climate Energy Finance estimate) | +9%, different year |
 | Open-cut coal, 48 facilities | 3,701 ML | 3,970 ML for all coal mining (IEEFA) | Consistent, narrower coverage |
 
 The published figures are analysts' estimates, not metered data, and may share inputs with the CER data. They are a strong consistency check, not proof.
