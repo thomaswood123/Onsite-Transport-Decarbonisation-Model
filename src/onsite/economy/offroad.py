@@ -50,7 +50,8 @@ def spread(rem: pd.DataFrame, jobs: pd.DataFrame, sectors: dict) -> pd.DataFrame
 def road_own_account(jobs: pd.DataFrame, pj: dict, sectors: dict) -> pd.DataFrame:
     """Road fuel (PJ) bought by non-transport industries, spread nationally by jobs."""
     out = jobs[["sa2_code"]].copy()
-    for name, v in pj.items():
-        w = jobs[sectors[name]["divisions"]].sum(axis=1)
-        out[f"road_pj_{name}"] = w / w.sum() * (v["abs"] - v["aes"])
+    for fuel, by_sector in pj.items():
+        for name, v in by_sector.items():
+            w = jobs[sectors[name]["divisions"]].sum(axis=1)
+            out[f"road_{fuel}_pj_{name}"] = w / w.sum() * (v["abs"] - v["aes"])
     return out

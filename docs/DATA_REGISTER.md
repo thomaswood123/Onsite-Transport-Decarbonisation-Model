@@ -8,7 +8,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 |---|---|---|---|
 | D-01 | CER Safeguard baselines and emissions, 2024-25 | 00_raw/safeguard/cer_baselines_emissions_2024-25_extract.csv | 228 rows, 9 of the 23 published columns plus a site ID and a flag for smaller eligible sites. Copied from the CER website on 22 Dec 2026 and verified by checksum. Source: https://cer.gov.au/document/baselines-and-emissions-table-2024-25 |
 | D-02 | Site baseline | 02_processed/site_baseline_2024-25.csv | Model output: diesel, fuel mix, confidence |
-| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 42 counts at 16 mines, each with date, level, basis and source link |
+| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 46 counts at 20 mines, each with date, level, basis and source link |
 | D-04 | Company-level evidence | 01_evidence/portfolio_evidence.csv | 9 counts: Pilbara trucks, excavators and locomotives |
 | D-05 | Mining contractors | 01_evidence/site_contractors.csv | 7 sites so far |
 | D-06 | Site fleet estimate | 02_processed/site_fleet_2024-25.csv | Model output: low, central, high and evidence level by plant type |
@@ -17,11 +17,17 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-09 | Recon SA2 extract, run 20261202, year 2025 | 00_raw/recon/recon_20261202_sa2_2025.csv | 2,454 SA2s. 2025 is interpolated between 2022 and 2026 |
 | D-10 | Site master list | 02_processed/site_master_2024-25.csv | 4,432 sites with best diesel estimate, range, method, coordinates and SA2 |
 | D-11 | CER to NPI matching table | 02_processed/cer_npi_crosswalk.csv | The join for KILN |
-| D-12 | SA2 activity table | 02_processed/sa2_activity_2025.csv | Off-road diesel by sector, vehicles, kilometres, supermarket trips |
+| D-12 | SA2 activity table | 02_processed/sa2_activity_2025.csv | Off-road diesel and road fuel by sector, vehicles, kilometres |
 | D-13 | Network evidence | 01_evidence/network_evidence.csv | Supermarkets, parcels, waste, ports |
 | D-14 | Off-road machine inventory | 01_evidence/offroad_machine_inventory.csv | 37 machine types; 2005 counts |
 | D-15 | Literature checks | 01_evidence/literature_checks.csv | 11 published diesel figures, with sources |
 | D-16 | State closure and NOx calibration | 02_processed/offroad_closure_by_state.csv, nox_calibration.csv | Checks |
+| D-17 | OpenStreetMap Australia, 20 Dec 2026 | 00_raw/australia-261220.osm.pbf; extracts in 01_interim/osm | 317,375 places; 332,701 km of road. Open Database Licence: credit OpenStreetMap contributors. Publishing a derived database can require sharing it under the same licence, so take advice before releasing site tables |
+| D-18 | ABS Energy Account 2024-25, Table 4 | 00_raw/46040DO0004.xlsx | Diesel, petrol and LPG by owning industry |
+| D-19 | ABS Counts of Australian Businesses, June 2022 to June 2026 | 00_raw/8165DC08.xlsx, 8165DC02.xlsx | By SA2, industry and size. "ABS Energy Account Table 4.xlsx" is a second copy of 8165DC02 and can be deleted |
+| D-20 | Distribution centres | 01_evidence/distribution_centres.csv | 32 sites with role, area served, location quality and source |
+| D-21 | Store network | 02_processed/network_stores_2026, network_deliveries_2026, network_centres_2026 | Model output by store, by store and centre, and by centre |
+| D-22 | Premises | 02_processed/premises_mapped_2026, premises_statistical_2026, premises_coverage_2026 | Model output. Parquet files |
 
 ## Evidence used
 
@@ -39,6 +45,8 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | E-11 | Environment council non-road diesel inventory: https://nepc.gov.au/sites/default/files/2022-09/aq-rpt-non-road-diesel-engines-appendices-270510.pdf | Off-road machines |
 | E-12 | NPI combustion engines manual: https://cwm.unitar.org/publications/publications/cbl/prtr/pdf/cat5/Australia_engines.pdf | NOx factors of 30 to 52 kg per kL by machine, above the 20 seen in reports |
 | E-13 | ABS Energy Account 2024-25: https://www.abs.gov.au/statistics/industry/energy/energy-account-australia/latest-release | Energy use by owning industry |
+| E-14 | ABS Survey of Motor Vehicle Use, 2020: https://abs.gov.au/statistics/industry/tourism-and-transport/survey-motor-vehicle-use-australia/latest-release | Truck fuel rates |
+| E-15 | Coles Redbank and Kemps Creek releases; minister's speech at Woolworths Moorebank: https://minister.infrastructure.gov.au/c-king/speech/address-woolworths-distribution-centre-opening-moorebank-intermodal-sydney | Stores per centre |
 | E-09 | CSIRO State of the Energy Transition, transport: https://www.csiro.au/-/media/Science-Connect/Futures/StateoftheEnergyTransition/SoETT_Technical-Report_Transport-vFINAL_update.pdf | Locomotive costs, to extract |
 
 ## Needed
@@ -46,11 +54,8 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | ID | Dataset | Purpose | Where | Status |
 |---|---|---|---|---|
 | R-01 | NPI facilities, reports, emissions | Coordinates, more sites, second diesel estimate | https://data.gov.au/data/dataset/npi | Done |
-| R-14 | ABS Energy Account Table 4 | Road fuel by industry | docs/DOWNLOADS.md | To download |
-| R-15 | ABS Counts of Australian Businesses, SA2 cube | Small business layer | docs/DOWNLOADS.md | To download |
-| R-16 | OpenStreetMap Australia extract | Stores, distribution centres, roads | docs/DOWNLOADS.md; shared with SERVO R-02 | To download |
 | R-17 | Vehicle census by postcode | Business vehicles | SERVO D-01 | Held; SERVO folder connected |
-| R-18 | Overture Maps places | Business premises with coordinates | docs/DOWNLOADS.md | To download |
+| R-18 | Overture Maps places | Industrial and trade premises the map lacks | docs/DOWNLOADS.md | Access requested by Tom |
 | R-19 | NSW development applications | Building sites | https://data.gov.au/data/dataset/nsw-online-da-data-api | To arrange |
 | R-02 | CER facility tables for earlier years | Diesel trend by site | cer.gov.au | Gas split availability by year to check |
 | R-03 | National Greenhouse Accounts Factors workbook | Confirm OT-001 | dcceew.gov.au | To download |

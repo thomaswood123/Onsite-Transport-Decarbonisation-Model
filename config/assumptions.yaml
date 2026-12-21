@@ -93,12 +93,52 @@
   owner: Claude
   date: 2026-12-22
 - id: OT-011
-  name: supermarket_scaling
-  value: {woolworths_sites: 1300, coles_sites: 861, coles_margin: 0.25}
-  unit: sites; share either side
+  name: store_deliveries
+  value:
+    small_store_weight: 0.5
+    ambient_share: 0.5
+    qld_reach_lat: -31.66
+    same_store_km: 0.12
+    max_snap_km: 5
+    turnaround_hours: 1.5
+    truck_hours_per_week: 84
+    long_haul_round_trip_km: 1500
+    litres_per_100km: {low: 28.6, central: 53.1, high: 53.1}
+  unit: shares; degrees latitude; km; hours; litres per 100 km
   source: >
-    Woolworths 2022 submission and Coles store count. Assumes Coles supermarkets receive the same
-    number of deliveries per site as Woolworths. The margin is a judgement.
+    Fuel rates are the ABS Survey of Motor Vehicle Use 2020 averages for rigid and articulated
+    trucks. Laurieton as the southern limit of Queensland supply is from Coles' Redbank media
+    release, applied to Woolworths as well. The product split, the weight for small stores, one
+    store per trip, turnaround, truck hours and the long-haul cut-off are judgements.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+  notes: >
+    Coles is given Woolworths' deliveries per store. Trips that serve several stores would lower
+    distance and fuel. National centre linehaul, supplier inbound and home delivery are excluded.
+- id: OT-012
+  name: road_speeds_kmh
+  value: [95, 50, 85, 45, 70, 40, 55, 35, 45, 30]
+  unit: km per hour, by class code in the road file (motorway to tertiary, each then its link)
+  source: Judgement for a loaded truck. Used to choose routes, so distance is less sensitive.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-013
+  name: same_place_km
+  value: 0.1
+  unit: km
+  source: Judgement. Two map entries with one name inside this distance are one place.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+- id: OT-014
+  name: same_named_site
+  value: {km: 1.5, common: 40}
+  unit: km; number of named sites using a word before it is ignored
+  source: >
+    Judgement. A mapped place this close to a named site, in the same industry and sharing a
+    distinctive word of its name, is treated as part of it.
   confidence: low
   owner: Claude
   date: 2026-12-22

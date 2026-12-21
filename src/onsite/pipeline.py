@@ -4,7 +4,8 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from onsite.economy import machines, networks, offroad
+from onsite.economy import machines, networks, offroad, premises
+from onsite.economy.roads import Roads
 from onsite.energy.fingerprint import OFFROAD
 from onsite.fleet import estimate
 from onsite.ingest import npi
@@ -83,10 +84,6 @@ def economy(root: Path) -> dict[str, pd.DataFrame]:
     sa2 = pd.read_csv(root / paths["raw"]["recon_sa2"])
     out = offroad.spread(rem, sa2, sec) \
         .merge(offroad.road_own_account(sa2, c["own_account_road_pj"], sec), on="sa2_code")
-    net = pd.read_csv(root / paths["evidence"]["networks"])
-    trips = net[net.measure.str.contains("distribution centre to store")].value.iloc[0]
-    out = out.merge(networks.supermarkets(sa2, float(trips), a["supermarket_scaling"]),
-                    on="sa2_code")
     keep = ["sa2_code", "sa4_name", "population", "cars", "light_commercials", "rigid_trucks",
             "articulated_trucks", "buses", "light_commercial_mkm", "rigid_mkm",
             "articulated_mkm", "bus_mkm", "road_petrol_kl", "road_diesel_kl",
@@ -102,4 +99,48 @@ def economy(root: Path) -> dict[str, pd.DataFrame]:
     for name, t in tables.items():
         t.round(4).to_csv(dest / f"{name}.csv", index=False)
     print(f"NOx factor t/ML {factor}; {len(master)} sites; cap {cap:.1f} ML")
+    return tables
+
+
+def places(root: Path) -> dict[str, pd.DataFrame]:
+    """Store deliveries and every other place of business. Needs site_master from economy()."""
+    paths, a, r = config("paths"), assumptions(), config("premises")
+    raw, dest, sd = paths["raw"], root / paths["processed_dir"], a["store_deliveries"]
+    bounds = root / raw["sa2_boundaries"]
+    osm = pd.read_parquet(root / raw["places"])
+
+    s = networks.stores(osm, config("networks"), sd["same_store_km"])
+    s = locate.add_sa2(s, bounds)
+    s["state"] = locate.state_of(s.sa2_code)
+    dcs = pd.read_csv(root / paths["evidence"]["centres"])
+    roads = Roads.load(root / raw["roads"], a["road_speeds_kmh"])
+    net = pd.read_csv(root / paths["evidence"]["networks"])
+    trips = float(net[net.measure.str.contains("distribution centre to store")].value.iloc[0])
+    d = networks.deliveries(s, networks.assign(s, dcs, roads, sd), trips, sd)
+
+    p = premises.merge_repeats(premises.classify(osm, r), a["same_place_km"])
+    p = p.rename(columns={"lat": "latitude", "lon": "longitude"})
+    p["site_id"] = "OSM-" + p.osm_id.astype(str)
+    p = locate.add_sa2(p, bounds)
+    p["named_site_id"] = premises.link_named(
+        p, pd.read_csv(dest / "site_master_2024-25.csv", dtype={"anzsic": str}),
+        **a["same_named_site"])
+    p["network"] = p.site_id.map(s.set_index("site_id").network)
+    cov = premises.coverage(p, premises.business_counts(root / raw["business_counts"]),
+                            r["home_based_small"])
+    blocks = pd.read_parquet(root / raw["mesh_blocks"])
+    blocks["sa2_code"] = blocks.sa2_code.astype(str)
+    keep = ["site_id", "name", "brand", "operator", "division", "tag", "area_sqm", "latitude",
+            "longitude", "sa2_code", "sa2_name", "named_site_id", "network"]
+    tables = {"network_stores_2026": s, "network_deliveries_2026": d,
+              "network_centres_2026": networks.by_centre(dcs, d),
+              "premises_mapped_2026": p[keep], "premises_coverage_2026": cov,
+              "premises_statistical_2026": premises.place(cov, blocks, r)}
+    for name, t in tables.items():
+        if len(t) > 50_000:
+            t.to_parquet(dest / f"{name}.parquet", index=False)
+        else:
+            t.round(3).to_csv(dest / f"{name}.csv", index=False)
+    print(f"{len(s)} stores; {len(p)} mapped premises, {p.named_site_id.notna().sum()} at named "
+          f"sites; {tables['premises_statistical_2026'].businesses.sum()} placed statistically")
     return tables

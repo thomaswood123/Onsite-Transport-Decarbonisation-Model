@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 0.4, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 0.5, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -85,18 +85,18 @@ Support plant uses ratios from Hunter Valley Operations, Boggabri and Mt Arthur:
 
 | Open-cut Safeguard mines (92) | Low | Central | High |
 |---|---|---|---|
-| Haul trucks | 3,206 | 3,740 | 4,539 |
-| Dozers | 830 | 1,356 | 2,118 |
-| Excavators and shovels | 403 | 651 | 1,008 |
-| Graders | 243 | 389 | 618 |
-| Water carts | 236 | 379 | 595 |
-| Drills | 208 | 330 | 515 |
-| Service trucks | 173 | 280 | 450 |
+| Haul trucks | 3,208 | 3,734 | 4,529 |
+| Dozers | 831 | 1,354 | 2,113 |
+| Excavators and shovels | 404 | 650 | 1,006 |
+| Graders | 244 | 389 | 616 |
+| Water carts | 236 | 379 | 593 |
+| Drills | 207 | 330 | 513 |
+| Service trucks | 171 | 280 | 450 |
 | Wheel loaders | 135 | 230 | 362 |
 
 Lows and highs are summed across sites, so the true national range is narrower.
 
-**Evidence coverage.** Fifteen of the 92 mines have direct truck evidence: nine counts and six stated minimums. The other 77 are modelled.
+**Evidence coverage.** Twenty of the 92 entries have direct truck evidence: 11 counts and nine stated minimums. The other 72 are modelled. Telfer changed owner, so it is two entries and its count is split by diesel use.
 
 **Independent checks, not used in the calibration**
 
@@ -134,8 +134,8 @@ The aim is that every litre of transport and mobile plant fuel in Australia sits
 | Layer | What it holds | Status |
 |---|---|---|
 | 1. Named sites | Safeguard and NPI facilities | Built: 4,432 sites, 1,025 with a diesel estimate |
-| 2. Named networks | Supermarkets, parcels, waste, fuel, concrete, buses | Evidence started; first supermarket estimate |
-| 3. All other business premises | Each shop, depot, factory, farm and building site | Totals by area built; premises list to load |
+| 2. Named networks | Supermarkets, parcels, waste, fuel, concrete, buses | Built for 2,174 Woolworths, Coles and BIG W stores |
+| 3. All other business premises | Each shop, depot, factory, farm and building site | 270,348 places mapped, 611,756 placed statistically; vehicles and fuel not yet assigned |
 | 4. Households | Cars and light commercials | Taken from Recon |
 
 ### The site is the unit of analysis
@@ -199,13 +199,38 @@ Of the 4,204 NPI-only sites, 870 have a diesel estimate. The other 3,334 report 
 
 **Woolworths.** The company told an ACT inquiry in 2022 that it averaged over 28,000 truck movements a week from distribution centres to about 1,300 sites, plus 7,000 inbound. That is about 22 deliveries per site per week. Its fleet was 2,400 haulage trucks and light commercials, including over 1,000 home delivery vehicles.
 
-**Coles.** No published truck or trip count was found. Scaling Woolworths deliveries per site to 861 supermarkets gives about 18,500 trips a week, range 13,900 to 23,200. Coles reports 0.73 Mt CO2-e for all upstream transport in 2025-26.
+**Coles.** No published truck or trip count was found, so Coles is given Woolworths' deliveries per store. Coles reports 0.73 Mt CO2-e for all upstream transport in 2025-26.
 
-These are placed by SA2 using population for now, which is only a placeholder. The next version builds real routes:
-1. Locate every store and distribution centre from OpenStreetMap and company lists.
-2. Assign each store to its nearest distribution centre by state and product type.
-3. Set trips from store size, checked against the weekly totals above.
-4. Route the trips on SERVO's road network, which gives kilometres, truck class and charging location.
+**How each store gets its trips**
+1. Stores come from OpenStreetMap: 1,132 Woolworths, 865 Coles and 177 BIG W, after merging double entries. Published counts are 1,137 and 861 to 874 for the first two.
+2. 32 distribution centres are listed in 01_evidence/distribution_centres.csv with role, area served, source and how precisely each is located. Five are placed only to suburb level.
+3. Each store is linked to the quickest eligible centre for ambient goods and for fresh goods, by driving time on roads of tertiary class and above, both ways.
+4. The published 28,000 trips a week are shared across Woolworths and BIG W stores. Small formats count half.
+5. Trips, distance, truck hours and fuel follow for every store and centre.
+
+**Checks not used to build it**
+
+| Centre | Stores in the model | Published |
+|---|---|---|
+| Coles Redbank | 217 | 219 |
+| Coles Kemps Creek | 233 | 229 at full capacity |
+| Woolworths Moorebank regional | 266 | Over 266 once fully operational |
+
+Redbank's southern limit (Laurieton) was an input, which helps the first two.
+
+**Results, 2026 network, round trips up to 1,500 km**
+
+| | Woolworths and BIG W | Coles |
+|---|---|---|
+| Trips a week | 27,200 | 18,200 |
+| Truck kilometres a year, million | 325 | 191 |
+| Trucks kept busy | 1,360 | 840 |
+| Diesel, ML a year | 93 to 173 | 55 to 102 |
+
+- Woolworths' own 2022 fleet of 2,400 less over 1,000 home delivery vehicles leaves up to about 1,400, close to the model. The published figure also includes supplier haulage, so this is a consistency check only.
+- The high end uses the ABS average for articulated trucks (53.1 L per 100 km) and an empty return. The low end uses the rigid truck average (28.6).
+- Another 80 stores have round trips over 1,500 km, mostly in the NT, north Queensland and north WA. Rail, sea and road trains are likely there, so their trips are kept apart and left out of the table.
+- Left out: supplier inbound, national centre linehaul, liquor, home delivery, and three Tasmanian BIG W stores supplied by sea.
 
 The same recipe suits Aldi, Metcash, Bunnings, Australia Post, fuel tankers, concrete, waste and buses. Fleet evidence so far covers Australia Post (over 12,500 vehicles, 6,832 electric), Cleanaway (over 6,350) and Patrick Terminals (130 straddle carriers).
 
@@ -222,9 +247,23 @@ The same recipe suits Aldi, Metcash, Bunnings, Australia Post, fuel tankers, con
 
 Home-based businesses stay statistical, such as "a sole-trader builder in Blacktown". Businesses with premises are placed at them.
 
-**Built now:** step 6 for off-road diesel, across 2,454 SA2s and six sectors. **Provisional:** road fuel bought by farming (63 PJ), construction (149 PJ) and commercial businesses (250 PJ), worked out from the gap between two national datasets.
+**Built now: where every business is.** ABS counts 2.81 million businesses at June 2026.
+
+| Group | Number | How it is held |
+|---|---|---|
+| Home-based or no premises | 2,019,767 | Totals by SA2, industry and size only |
+| With premises | 793,244 | See the next two rows |
+| Places found on the map | 261,633 | Name, coordinates, industry tag. Another 8,700 are mapped with no clear industry or area |
+| Placed statistically | 611,756 | By mesh block of the right type. 106,633 sit in areas with no suitable mesh block and stay at SA2 |
+
+The last two rows add to more than 793,244 because ABS counts a chain once but the map holds each branch. Non-farm businesses with no employees count as home-based, as do those with one to four employees in construction, transport, professional and administrative services.
+
+Coverage on the map is strong for shops and food (74,894 and 61,052 places) and weak for industry: 3,488 manufacturers against 47,205 with premises. That gap is what Overture Maps should help close.
+
+**Road fuel by industry** now uses ABS Energy Account Table 4. Diesel used by the owning industry less its off-road use leaves 41 PJ for farming, 34 PJ for manufacturing, 101 PJ for construction and 94 PJ for commercial businesses. It is still spread by jobs. The next step moves it to where vehicles are garaged.
 
 ### Known weaknesses in layer 3
+- **Mining diesel differs between official sources.** ABS gives 449 PJ used by the mining industry in 2023-24, while the energy statistics give about 300 PJ used in mining activity. Rail, on-site power and contractors could explain part of the 149 PJ gap (about 3,900 ML), but not clearly all of it. This model sits near the lower figure. It needs resolving before publication.
 - Off-road diesel follows jobs, and construction jobs are often recorded at head offices. Central Sydney is therefore overstated and building sites understated. The site-level design above fixes this once the data is loaded.
 - Utilities diesel (1,054 ML) is mostly remote power stations and should be placed at them.
 - The machine inventory uses 2005 counts. Its construction machines imply about 2,100 ML, against 686 ML in the statistics. Part of the gap is mining machines listed under construction. This needs resolving before machine counts are published.
@@ -235,9 +274,9 @@ Home-based businesses stay statistical, such as "a sole-trader builder in Blackt
 | Wave | Content | Main sources |
 |---|---|---|
 | Done | Locate named sites: 4,407 of 4,432 placed in an SA2. Most of the rest are offshore or national fleets | ABS boundaries |
-| Next | Load the premises list; place remote generators | Overture Maps, OpenStreetMap, NPI point emissions |
-| Next | Supermarket stores, distribution centres and routes | OpenStreetMap, SERVO network |
-| Then | Business counts and vehicles by SA2 | ABS, vehicle census |
+| Done | Store deliveries for three chains; premises from OpenStreetMap and ABS | OpenStreetMap, ABS |
+| Next | Give premises vehicles and fuel; add Overture Maps; place remote generators | Vehicle census, Overture Maps, NPI point emissions |
+| Then | More networks: Aldi, Metcash, Bunnings, parcels, fuel | Company sources, OpenStreetMap |
 | Then | Ports, airports, quarries, concrete, waste, buses, farms | Operator reports, state registers |
 
 ## 5. How assets decarbonise

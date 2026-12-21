@@ -27,6 +27,9 @@
 | OD-21 | 22 Dec 2026 | KILN does not count vehicle or generator diesel, so Onsite owns all of it | Agreed, Tom |
 | OD-22 | 22 Dec 2026 | Place construction at building sites, trades where vehicles are garaged, farms on farmland | Proposed |
 | OD-23 | 22 Dec 2026 | Home-based businesses are shown only as area totals | Proposed |
+| OD-24 | 22 Dec 2026 | Store supply over 1,500 km round trip is reported apart from other trips, because mode and load are unknown | Proposed |
+| OD-25 | 22 Dec 2026 | Businesses not on the map are placed at random in mesh blocks of the right type. Their positions are statistical and must be labelled so | Proposed |
+| OD-26 | 22 Dec 2026 | Mining diesel closes to the energy statistics, not the higher ABS Energy Account figure, until the 149 PJ gap is explained | Open |
 
 ## Session log
 
@@ -53,3 +56,10 @@
 - SERVO folder connected, read only. It supplies area boundaries, mesh blocks and the vehicle census.
 - Named sites placed in SA2s. Method moved to site level.
 - Next: load Overture Maps, OpenStreetMap, ABS business counts and ABS Energy Account; build the premises layer.
+
+### Session 5, 22 Dec 2026
+- ABS and OpenStreetMap files loaded. Store deliveries built for 2,174 stores and 32 centres, replacing the population placeholder.
+- Premises layer built for all 2.81 million businesses: mapped, placed statistically, or home-based totals.
+- Road fuel by industry moved to ABS Table 4. Found a large difference between official mining diesel figures.
+- Fortescue and Telfer truck counts added. Telfer, Moolarben and Goonyella confirmed as open cut or mixed.
+- Next: vehicles and fuel for each premises, Overture Maps when access arrives, then the decision step.

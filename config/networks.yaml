@@ -1,0 +1,14 @@
+# How each named network's stores are found in OpenStreetMap (brand|name).
+Woolworths:
+  shop: [supermarket, convenience]
+  pattern: "Woolworths"
+  exclude: "Partner|Petrol|Caltex|Ampol"
+  small: "Metro|MetroGo"
+Coles:
+  shop: [supermarket]
+  pattern: "Coles"
+  exclude: "Partner|Express"
+  small: "Local|Central"
+BIG W:
+  shop: [department_store]
+  pattern: "(?i:big w)\\b"

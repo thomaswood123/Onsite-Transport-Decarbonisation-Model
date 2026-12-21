@@ -6,6 +6,12 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 
+STATES = dict(zip("123456789", ["NSW", "VIC", "QLD", "SA", "WA", "TAS", "NT", "ACT", "OT"]))
+
+
+def state_of(sa2_code: pd.Series) -> pd.Series:
+    return sa2_code.str[0].map(STATES)
+
 
 def add_sa2(master: pd.DataFrame, boundaries: str | Path) -> pd.DataFrame:
     areas = gpd.read_file(boundaries)[["SA2_CODE21", "SA2_NAME21", "geometry"]]

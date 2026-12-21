@@ -1,0 +1,90 @@
+# OpenStreetMap tags that mark a place of business, and its ANZSIC division. The first column
+# with a match decides. Tags not listed are ignored (car parks, toilets, whole industrial estates).
+# "default" applies to any other value in that column.
+columns: [industrial, man_made, craft, amenity, healthcare, shop, office, tourism, aeroway, landuse, building]
+industrial:
+  A: [agriculture, poultry_farm]
+  B: [mine, quarry, wellsite, coal, oil, mineral_processing]
+  C: [factory, slaughterhouse, sawmill, concrete_plant, manufacturing, chemical, refinery, machine_shop, timber, shipyard, food_processing, potline, asphalt_plant, cement, works, brewery, petrochemical, grinding_mill, cotton_gin]
+  D: [water, sewerage, gas, natural_gas, water_works, wastewater_plant, recycling, scrap_yard, power]
+  F: [auto_wrecker, distributor, fuel_depot]
+  I: [port, warehouse, intermodal_freight_terminal, logistics, transport, vehicle_depot, bus_depot, depot, storage, railway, "port;intermodal_freight_terminal"]
+  J: [data_centre]
+  E: [construction, construction_company]
+man_made:
+  C: [works]
+  D: [wastewater_plant, water_works, pumping_station, desalination_plant]
+craft:
+  C: [winery, brewery, distillery, sawmill, metal_construction, signmaker, boatbuilder, cabinet_maker, upholsterer, pottery, stonemason, confectionery, sailmaker, joiner, welder, blacksmith, bakery]
+  E: [electrician, plumber, builder, hvac, carpenter, glaziery, window_construction, painter, roofer, tiler, floorer, plasterer, insulation, scaffolder, construction, carpet_layer, fence_maker]
+  N: [cleaning, gardener, pest_control]
+  M: [photographer]
+  default: S
+amenity:
+  G: [fuel, pharmacy, marketplace]
+  H: [restaurant, cafe, fast_food, pub, bar, ice_cream, nightclub, food_court, licensed_club]
+  P: [school, kindergarten, college, university, driving_school, music_school, language_school]
+  Q: [childcare, clinic, doctors, dentist, hospital, social_facility, nursing_home]
+  K: [bank, bureau_de_change]
+  I: [post_office, ferry_terminal, bus_station, post_depot]
+  O: [police, fire_station, townhall, courthouse, prison]
+  S: [car_wash, place_of_worship, community_centre, animal_boarding, animal_shelter]
+  M: [veterinary]
+  L: [car_rental]
+  R: [theatre, cinema, arts_centre, events_venue]
+  D: [waste_transfer_station]
+  J: [library, studio]
+healthcare:
+  G: [pharmacy]
+  default: Q
+shop:
+  S: [hairdresser, car_repair, beauty, massage, laundry, dry_cleaning, tattoo, funeral_directors]
+  L: [storage_rental, rental]
+  N: [travel_agency]
+  F: [trade, wholesale, agrarian]
+  none: [vacant, mall, "no", disused]
+  default: G
+office:
+  L: [estate_agent, property_management, coworking]
+  O: [government, diplomatic, administrative, quango]
+  M: [lawyer, accountant, it, architect, consulting, tax_advisor, advertising_agency, engineer, surveyor, research, graphic_design, conveyancer, engineering]
+  K: [financial, insurance, financial_advisor, mortgage]
+  N: [employment_agency, security, travel_agent]
+  P: [educational_institution, tutoring, university]
+  E: [construction_company, construction]
+  I: [logistics, courier, moving_company, transport]
+  J: [newspaper, telecommunication]
+  D: [energy_supplier, water_utility]
+  S: [association, charity, ngo, religion, union, political_party, foundation]
+  Q: [therapist, healthcare]
+  none: [vacant]
+  default: unknown
+tourism:
+  H: [hotel, motel, caravan_site, hostel, guest_house, "hotel;motel", resort]
+  R: [museum, zoo, theme_park, gallery]
+aeroway:
+  I: [aerodrome, terminal]
+landuse:
+  A: [farmyard, vineyard, orchard]
+  B: [quarry]
+  D: [landfill]
+  E: [construction]
+  I: [depot]
+building:
+  I: [warehouse]
+  C: [manufacture]
+  unknown: [industrial, commercial, retail, office]
+# Mesh block types that businesses not found on the map are placed in, in order of preference.
+placement:
+  A: [Primary Production, Other]
+  B: [Primary Production, Industrial, Other]
+  C: [Industrial, Commercial]
+  D: [Industrial, Commercial]
+  E: [Industrial, Commercial]
+  F: [Industrial, Commercial]
+  I: [Industrial, Transport, Commercial]
+  P: [Education, Commercial]
+  Q: [Hospital/Medical, Commercial]
+  default: [Commercial, Industrial]
+# Small employers in these divisions usually work from home or a vehicle. They stay as area totals.
+home_based_small: [E, I, M, N]

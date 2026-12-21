@@ -46,16 +46,19 @@ def haul_trucks(site: pd.Series, ev: pd.DataFrame, cal: dict, margin: dict) -> d
     return {"low": n * (1 - m), "central": n, "high": n * (1 + m), "level": label}
 
 
-def build(sites: pd.DataFrame, ev: pd.DataFrame, a: dict):
+def build(sites: pd.DataFrame, evidence: pd.DataFrame, a: dict):
     """Return (long fleet table, calibration)."""
     diesel = sites.set_index("facility").offroad_ml
     diesel = diesel[~diesel.index.duplicated()]
-    cal = calibrate(ev, diesel)
-    ratios = support_ratios(ev, a["trucks_at_support_count"])
+    cal = calibrate(evidence, diesel)
+    ratios = support_ratios(evidence, a["trucks_at_support_count"])
     spread = a["support_ratio_spread"]
     use = sites[sites.mine_type.eq("open_cut") & sites.confidence.isin(["high", "medium"])]
     rows = []
-    for _, s in use.iterrows():
+    # A mine sold during the year is listed twice. Its count is split by diesel use.
+    part = use.offroad_ml / use.groupby("facility").offroad_ml.transform("sum")
+    for i, s in use.iterrows():
+        ev = evidence.assign(count=evidence["count"] * part[i])
         t = haul_trucks(s, ev, cal, a["count_margin"])
         rows.append((s.site_id, s.facility, "haul_trucks", t["low"], t["central"], t["high"],
                      t["level"]))

@@ -4,9 +4,9 @@ Estimates the onsite vehicles, mobile plant and diesel use of Australian industr
 decarbonise, and how policy changes that. Connects to SERVO (road freight) and KILN (industrial
 energy and grid headroom).
 
-**Status:** diesel at 4,432 named sites, fleets at 92 open-cut mines, and area totals all
-run. Networks have a first supermarket estimate. The decision, policy and reconciliation modules are
-specified in docs/METHOD.md but not yet built.
+**Status:** diesel at 4,432 named sites, fleets at 92 open-cut mines, deliveries to 2,174 stores, and
+a location or area total for every Australian business. The decision, policy and reconciliation
+modules are specified in docs/METHOD.md but not yet built.
 
 - Method: docs/METHOD.md
 - Data register: docs/DATA_REGISTER.md
@@ -18,7 +18,10 @@ specified in docs/METHOD.md but not yet built.
 ```
 pip install -e .[dev]
 python -m onsite baseline   # Safeguard sites and fleets
-python -m onsite economy    # all sites, then every SA2
+python -m onsite economy    # all named sites and national fuel balance
+python -m onsite places     # stores, distribution centres and every other business
 pytest
 ```
 Data is not stored in this repository. Set `data_root` in config/paths.yaml.
+
+Contains data from OpenStreetMap contributors, under the Open Database Licence.

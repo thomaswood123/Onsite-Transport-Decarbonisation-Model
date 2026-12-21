@@ -4,14 +4,10 @@ Keep the original file names. Links marked * were not opened when this list was 
 
 ## Priority 1: unlocks site-level results
 
-The ABS and OpenStreetMap links were read from the publishers' own download pages on 22 Dec 2026.
+ABS and OpenStreetMap files: done.
 
 | File | Link | Save to |
 |---|---|---|
-| ABS Energy Account, Table 4 | https://www.abs.gov.au/statistics/industry/energy/energy-account-australia/2024-25/46040DO0004.xlsx | 00_raw/abs |
-| ABS business counts by area, industry and employment size (7.65 MB) | https://www.abs.gov.au/statistics/economy/business-indicators/counts-australian-businesses-including-entries-and-exits/jul2022-jun2026/8165DC08.xlsx | 00_raw/abs |
-| ABS business counts by state, detailed industry and size (1.94 MB) | https://www.abs.gov.au/statistics/economy/business-indicators/counts-australian-businesses-including-entries-and-exits/jul2022-jun2026/8165DC02.xlsx | 00_raw/abs |
-| OpenStreetMap Australia (938 MB) | https://download.geofabrik.de/australia-oceania/australia/australia-latest.osm.pbf | 00_raw/osm |
 | Overture Maps places for Australia | No single-file link. Run the two commands below, or have the admin allow stac.overturemaps.org and overturemaps-us-west-2.s3.amazonaws.com | 00_raw/overture |
 
 ```
