@@ -1,7 +1,7 @@
 import pytest
 
-from onsite.__main__ import assumptions
 from onsite.energy.fingerprint import GAS, HEAVY, OFFROAD, offroad_from_n2o, solve_fuels
+from onsite.pipeline import assumptions
 
 F = assumptions()["emission_factors"]
 

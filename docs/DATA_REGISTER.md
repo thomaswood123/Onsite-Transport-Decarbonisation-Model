@@ -13,6 +13,15 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-05 | Mining contractors | 01_evidence/site_contractors.csv | 7 sites so far |
 | D-06 | Site fleet estimate | 02_processed/site_fleet_2024-25.csv | Model output: low, central, high and evidence level by plant type |
 | D-07 | Fleet calibration | 02_processed/fleet_calibration.csv | Truck rule and prediction error by mine |
+| D-08 | National Pollutant Inventory facilities, reports and emissions | 00_raw/facilities.csv, reports.csv, emissions.csv | 4,583 facilities reporting in 2024-25. Downloaded by Tom, 22 Dec 2026 |
+| D-09 | Recon SA2 extract, run 20261202, year 2025 | 00_raw/recon/recon_20261202_sa2_2025.csv | 2,454 SA2s. 2025 is interpolated between 2022 and 2026 |
+| D-10 | Site master list | 02_processed/site_master_2024-25.csv | 4,610 sites with best diesel estimate, range and method |
+| D-11 | CER to NPI matching table | 02_processed/cer_npi_crosswalk.csv | The join for KILN |
+| D-12 | SA2 activity table | 02_processed/sa2_activity_2025.csv | Off-road diesel by sector, vehicles, kilometres, supermarket trips |
+| D-13 | Network evidence | 01_evidence/network_evidence.csv | Supermarkets, parcels, waste, ports |
+| D-14 | Off-road machine inventory | 01_evidence/offroad_machine_inventory.csv | 37 machine types; 2005 counts |
+| D-15 | Literature checks | 01_evidence/literature_checks.csv | 11 published diesel figures, with sources |
+| D-16 | State closure and NOx calibration | 02_processed/offroad_closure_by_state.csv, nox_calibration.csv | Checks |
 
 ## Evidence used
 
@@ -26,13 +35,21 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | E-06 | Mining Technology on autonomous trucks: https://www.mining-technology.com/analyst-comment/australia-autonomous-haul-trucks/ | Daunia 34, Goonyella Riverside 95, South Flank 42 |
 | E-07 | IEEFA, Mining's diesel addiction: https://ieefa.org/articles/minings-diesel-addiction-burning-issue | About 1,500 BHP and Rio Tinto trucks in Australia |
 | E-08 | CER fuel combustion guideline: https://cer.gov.au/document/estimating-emissions-and-energy-fuel-combustion-guideline | Off-road vehicles treated as stationary |
+| E-10 | Energy Resource Insights, May 2026: https://www.energyresourceinsights.com/reports/260525-diesel-usage-in-australian-coal-mining.pdf | State fuel by sector, BHP diesel, project diesel |
+| E-11 | Environment council non-road diesel inventory: https://nepc.gov.au/sites/default/files/2022-09/aq-rpt-non-road-diesel-engines-appendices-270510.pdf | Off-road machines |
+| E-12 | NPI combustion engines manual: https://cwm.unitar.org/publications/publications/cbl/prtr/pdf/cat5/Australia_engines.pdf | NOx factors of 30 to 52 kg per kL by machine, above the 20 seen in reports |
+| E-13 | ABS Energy Account 2024-25: https://www.abs.gov.au/statistics/industry/energy/energy-account-australia/latest-release | Energy use by owning industry |
 | E-09 | CSIRO State of the Energy Transition, transport: https://www.csiro.au/-/media/Science-Connect/Futures/StateoftheEnergyTransition/SoETT_Technical-Report_Transport-vFINAL_update.pdf | Locomotive costs, to extract |
 
 ## Needed
 
 | ID | Dataset | Purpose | Where | Status |
 |---|---|---|---|---|
-| R-01 | NPI facilities, reports, emissions | Coordinates, wave 3 sites, second diesel estimate | https://data.gov.au/data/dataset/npi | Found; blocked from the workspace |
+| R-01 | NPI facilities, reports, emissions | Coordinates, more sites, second diesel estimate | https://data.gov.au/data/dataset/npi | Done |
+| R-14 | ABS Energy Account Table 4 | Road fuel by industry | docs/DOWNLOADS.md | To download |
+| R-15 | ABS Counts of Australian Businesses, SA2 cube | Small business layer | docs/DOWNLOADS.md | To download |
+| R-16 | OpenStreetMap Australia extract | Stores, distribution centres, roads | docs/DOWNLOADS.md; shared with SERVO R-02 | To download |
+| R-17 | Vehicle census by postcode | Business vehicles | Already held as SERVO D-01 | Needs access to the SERVO folder |
 | R-02 | CER facility tables for earlier years | Diesel trend by site | cer.gov.au | Gas split availability by year to check |
 | R-03 | National Greenhouse Accounts Factors workbook | Confirm OT-001 | dcceew.gov.au | To download |
 | R-04 | Mine production and waste moved, by mine | Activity check, growth | State statistics, company reports; Mudd dataset to 2021: https://www.nature.com/articles/s41597-023-02275-z | To find |

@@ -1,0 +1,28 @@
+# National totals the model must close to.
+offroad_diesel_ml_fy2024:
+  # Australian Energy Statistics via Energy Resource Insights, May 2026, Table 1.
+  # The source table's column labels were garbled and matched by checking row sums.
+  # Off-site and road use sits in the transport column, which is not used here.
+  NSW: {agriculture: 699, mining: 1495, utilities: 104, commercial: 203, construction: 237, manufacturing: 41}
+  NT: {agriculture: 17, mining: 92, utilities: 127, commercial: 24, construction: 13, manufacturing: 1}
+  QLD: {agriculture: 537, mining: 2688, utilities: 304, commercial: 268, construction: 105, manufacturing: 95}
+  SA: {agriculture: 188, mining: 154, utilities: 58, commercial: 49, construction: 42, manufacturing: 19}
+  TAS: {agriculture: 100, mining: 55, utilities: 4, commercial: 27, construction: 8, manufacturing: 7}
+  VIC: {agriculture: 266, mining: 66, utilities: 36, commercial: 13, construction: 218, manufacturing: 58}
+  WA: {agriculture: 495, mining: 3213, utilities: 501, commercial: 247, construction: 63, manufacturing: 139}
+transport_diesel_ml_fy2024: 19823
+# Road fuel bought by industries outside transport, PJ. Derived as total energy use by the
+# owning industry (ABS Energy Account 2024-25) less use by activity (Australian Energy
+# Statistics 2023-24). Provisional: replace with ABS Table 4 (docs/DOWNLOADS.md).
+own_account_road_pj:
+  agriculture: {abs: 174, aes: 110.9}
+  construction: {abs: 188, aes: 39.1}
+  commercial: {abs: 564, aes: 314.2}
+sectors:
+  # ANZSIC divisions in Recon employment items, and two-digit ANZSIC ranges for named sites.
+  agriculture: {divisions: [A], anzsic2: [1, 5]}
+  mining: {divisions: [B], anzsic2: [6, 10]}
+  manufacturing: {divisions: [C], anzsic2: [11, 25]}
+  utilities: {divisions: [D], anzsic2: [26, 29]}
+  construction: {divisions: [E], anzsic2: [30, 32]}
+  commercial: {divisions: [F, G, H, J, K, L, M, N, O, P, Q, R, S], anzsic2: [33, 96]}

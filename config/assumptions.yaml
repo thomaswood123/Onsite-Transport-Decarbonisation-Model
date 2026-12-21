@@ -50,3 +50,55 @@
   confidence: low
   owner: Claude
   date: 2026-12-22
+- id: OT-006
+  name: nox_factor_percentiles
+  value: {low: 0.10, central: 0.50, high: 0.90}
+  unit: percentile of fugitive NOx per ML of diesel across calibration mines
+  source: Calibrated in code on open-cut Safeguard mines, using NPI and CER data for 2024-25
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+  notes: Mines fall in two clusters, near 20 and near 38 t per ML, probably from different reporting factors.
+- id: OT-007
+  name: diesel_pm25_to_nox_band
+  value: [0.045, 0.11]
+  unit: ratio of fugitive PM2.5 to fugitive NOx
+  source: Range seen at mines with known diesel use, 2024-25
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+- id: OT-008
+  name: gas_method_margin
+  value: 0.10
+  unit: share either side
+  source: Largest gap in the company back-tests
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+- id: OT-009
+  name: safeguard_threshold_t
+  value: 100000
+  unit: t CO2-e scope 1 per year
+  source: Safeguard Mechanism coverage threshold
+  confidence: high
+  owner: Claude
+  date: 2026-12-22
+  notes: Caps diesel at sites outside the mechanism at about 37 ML.
+- id: OT-010
+  name: diesel_litres_per_kwh
+  value: 0.25
+  unit: litres per kWh of engine output
+  source: General knowledge for diesel engines; to replace with a cited value
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-011
+  name: supermarket_scaling
+  value: {woolworths_sites: 1300, coles_sites: 861, coles_margin: 0.25}
+  unit: sites; share either side
+  source: >
+    Woolworths 2022 submission and Coles store count. Assumes Coles supermarkets receive the same
+    number of deliveries per site as Woolworths. The margin is a judgement.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22

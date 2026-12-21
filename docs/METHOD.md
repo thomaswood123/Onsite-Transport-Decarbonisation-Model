@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 0.2, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 0.3, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -27,7 +27,7 @@ The CER guideline treats vehicles not registered for road use as stationary ener
 
 - **Metal mines, rail and road freight:** solve all three gases for the fuel mix, using the simplest mix that fits within 3%.
 - **Open-cut coal:** use N2O only, because fugitive gas distorts CH4 and CO2.
-- **Underground coal:** not reliable, because N2O from flaring and gas engines can look like diesel. These need site evidence.
+- **Underground coal:** not reliable, because N2O from flaring and gas engines can look like diesel. These now use the inventory method below.
 - **Refineries, smelters, gas plants, ports and airports:** not suitable, because process fuels dominate. These need the bottom-up method in section 3.
 
 ### Back-tests
@@ -40,6 +40,17 @@ The CER guideline treats vehicles not registered for road use as stationary ener
 | Open-cut coal, 48 facilities | 3,701 ML | 3,970 ML for all coal mining (IEEFA) | Consistent, narrower coverage |
 
 The published figures are analysts' estimates, not metered data, and may share inputs with the CER data. They are a strong consistency check, not proof.
+
+More checks, including planning documents, are in 02_processed/literature_checks.csv. Actual-use figures sit within 10%. Planning documents for Hunter Valley Operations, Mount Thorley Warkworth and Mount Pleasant show 32% to 46% more diesel than this method, but they describe full production.
+
+### A second method: nitrogen oxides in the pollutant inventory
+
+Mobile diesel plant reports nitrogen oxides (NOx) to the National Pollutant Inventory (NPI) as a fugitive emission. At 81 mines where the CER method already gives diesel, the median is 20.4 tonnes of NOx per ML. The ratio of fine particles to NOx screens out other sources.
+
+- Against the CER method, the median error is 13%, and 64% of mines fall within 25%.
+- Mines form two clusters, near 20 and near 38 tonnes per ML, probably because they use different reporting factors. The range used is 14.8 to 37.1, so a single small site can be out by close to half.
+- A site outside the Safeguard Mechanism emits under 100,000 t, so its diesel is capped at 37 ML. The cap applied at two sites.
+- The CER method is used where both exist.
 
 ### First-pass result, 2024-25
 
@@ -116,19 +127,88 @@ BHP also states about 500 ML of diesel a year at its Pilbara mines and 190 ML in
 | Quarries, landfill, waste | Tonnes | Loaders, articulated trucks, compactors |
 | Underground mines | Tonnes, depth | Loaders, 40 to 65 t trucks, personnel carriers |
 
-## 4. Expanding the site list
+## 4. From named sites to every level of activity
 
-| Wave | Sites | Main sources |
+The aim is that every litre of transport and mobile plant fuel in Australia sits in exactly one of four layers, and the layers add to national statistics.
+
+| Layer | What it holds | Status |
 |---|---|---|
-| 1 | Safeguard mines, rail and road freight | CER table, done for diesel |
-| 2 | Remaining Safeguard sites | CER table plus activity drivers |
-| 3 | National Pollutant Inventory (NPI) sites | NPI facilities, reports and emissions files |
-| 4 | Other mines, quarries, ports, airports, intermodals | Geoscience Australia, state mine registers, port and airport statistics |
-| 5 | All other businesses, by SA2 rather than by site | ABS business counts, Recon jobs and floorspace |
+| 1. Named sites | Safeguard and NPI facilities | Built: 4,610 sites, 1,033 with a diesel estimate |
+| 2. Named networks | Supermarkets, parcels, waste, fuel, concrete, buses | Evidence started; first supermarket estimate |
+| 3. All other businesses | By SA2, industry and business size | Off-road diesel built by SA2 and sector; road split provisional |
+| 4. Households | Cars and light commercials by SA2 | Taken from Recon |
 
-The NPI adds coordinates and industry codes. Reported oxides of nitrogen may also give a second estimate of diesel use, to be tested on wave 1 sites where the answer is known.
+### National diesel balance
 
-Every site gets a permanent `site_id`, separate from CER and NPI identifiers, with a matching table. One physical site can hold several facilities (Solomon mine and Solomon power station, for example), so the hierarchy is site, facility, asset group.
+| Component | ML | Basis |
+|---|---|---|
+| Road vehicles | 16,690 | Recon, 2025 |
+| Off-road diesel at named sites | 8,924 | This model, 2024-25 |
+| Rail operators | 1,106 | This model, 2024-25 |
+| Off-road diesel elsewhere | 5,039 | National statistics less named sites, 2023-24 |
+| **Total** | **31,759** | **97% of the 32,898 ML in national statistics for 2023-24** |
+
+The first three rows are independent of the national total. The fourth is a remainder, so it closes by design within each state and sector. The other 3% may include marine use and timing differences.
+
+### Layer 1 results: mining diesel by state, ML
+
+| State | This model, 2024-25 | National statistics, 2023-24 |
+|---|---|---|
+| NSW | 1,544 | 1,495 |
+| Queensland | 2,937 | 2,688 |
+| Western Australia | 3,613 | 3,213 |
+| South Australia | 148 | 154 |
+| Northern Territory | 93 | 92 |
+| Victoria | 72 | 66 |
+| Tasmania | 52 | 55 |
+
+The model is 9% above the statistics in total. Different years explain some of this. Overstated small sites may explain the rest.
+
+Of the 4,382 NPI-only sites, 887 have a diesel estimate. The other 3,495 report no diesel-like NOx, which usually means they are below the inventory's fuel reporting threshold. They are listed but left to layer 3, not given a made-up number.
+
+### Layer 2: named networks
+
+**Woolworths.** The company told an ACT inquiry in 2022 that it averaged over 28,000 truck movements a week from distribution centres to about 1,300 sites, plus 7,000 inbound. That is about 22 deliveries per site per week. Its fleet was 2,400 haulage trucks and light commercials, including over 1,000 home delivery vehicles.
+
+**Coles.** No published truck or trip count was found. Scaling Woolworths deliveries per site to 861 supermarkets gives about 18,500 trips a week, range 13,900 to 23,200. Coles reports 0.73 Mt CO2-e for all upstream transport in 2025-26.
+
+These are placed by SA2 using population for now, which is only a placeholder. The next version builds real routes:
+1. Locate every store and distribution centre from OpenStreetMap and company lists.
+2. Assign each store to its nearest distribution centre by state and product type.
+3. Set trips from store size, checked against the weekly totals above.
+4. Route the trips on SERVO's road network, which gives kilometres, truck class and charging location.
+
+The same recipe suits Aldi, Metcash, Bunnings, Australia Post, fuel tankers, concrete, waste and buses. Fleet evidence so far covers Australia Post (over 12,500 vehicles, 6,832 electric), Cleanaway (over 6,350) and Patrick Terminals (130 straddle carriers).
+
+### Layer 3: every other business
+
+| Step | Method | Data |
+|---|---|---|
+| 1. Count businesses | Businesses by SA2, industry and size, including sole traders | ABS Counts of Australian Businesses |
+| 2. Give them vehicles | Vehicles per business by industry and size | Fitted so totals match the vehicle census by postcode |
+| 3. Give them kilometres | Kilometres by vehicle type and industry | Recon by SA2; last ABS vehicle use survey (2020) |
+| 4. Give them trips | Trip rates by activity, such as a plumber, cafe supplier or courier | Travel and freight surveys |
+| 5. Give them machines | Off-road machines by industry | Environment council inventory, updated to current fuel use |
+| 6. Close | Fuel matches national statistics by state and industry | Energy statistics and ABS Energy Account |
+
+A business at this level is a statistical one, such as "a sole-trader builder in Blacktown". It is not a record about a real small business or person.
+
+**Built now:** step 6 for off-road diesel, across 2,454 SA2s and six sectors. **Provisional:** road fuel bought by farming (63 PJ), construction (149 PJ) and commercial businesses (250 PJ), worked out from the gap between two national datasets.
+
+### Known weaknesses in layer 3
+- Off-road diesel follows jobs, and construction jobs are often recorded at head offices. Central Sydney is therefore overstated and building sites understated. Dwelling and project data should replace jobs.
+- Utilities diesel (1,054 ML) is mostly remote power stations and should be placed at them.
+- The machine inventory uses 2005 counts. Its construction machines imply about 2,100 ML, against 686 ML in the statistics. Part of the gap is mining machines listed under construction. This needs resolving before machine counts are published.
+- The state fuel table came from a secondary source with garbled headings, matched by checking sums.
+
+### Next sites and sources
+
+| Wave | Content | Main sources |
+|---|---|---|
+| Next | Locate named sites in SA2s; place remote generators | ABS boundaries, NPI point emissions |
+| Next | Supermarket stores, distribution centres and routes | OpenStreetMap, SERVO network |
+| Then | Business counts and vehicles by SA2 | ABS, vehicle census |
+| Then | Ports, airports, quarries, concrete, waste, buses, farms | Operator reports, state registers |
 
 ## 5. How assets decarbonise
 
@@ -225,7 +305,7 @@ The Safeguard decline rate is 4.9% a year to 2030, with an indicative 3.285% aft
 
 Double counting of road freight between Onsite and SERVO is allowed, as you asked, but every such row carries an `overlap_group` so it is counted once in any total. SERVO excludes hydrogen (A-001). For shared road freight, SERVO's technology result stands; hydrogen stays available for off-road assets and private rail.
 
-KILN covers NPI sites, so the NPI facility number is the join between Onsite and KILN. The first task once NPI data arrives is a matching table from CER facility to NPI facility, because names and boundaries differ. The matching table must also record whether KILN already counts any site diesel, so it is not claimed twice.
+KILN covers NPI sites, so the NPI facility number is the join between Onsite and KILN. The matching table is built: 184 of 228 CER facilities link to an NPI record (02_processed/cer_npi_crosswalk.csv). The rest are mostly national transport fleets, pipelines, gas networks and multi-field gas operations. It still needs to record whether KILN already counts any site diesel, so it is not claimed twice.
 
 SERVO runs on calendar years and CER data on financial years. Onsite calculates in financial years, then converts for SERVO and the ledger: calendar year 2025 is half of 2024-25 plus half of 2025-26.
 
@@ -274,7 +354,7 @@ Where the three compete for the same grid headroom, a stated allocation rule is 
 | 3. Pilot | Full decision method on 5 contrasting sites | Results make sense to a mining specialist |
 | 4. Policy | Levers and scenarios across wave 1 | Each lever moves results in the right direction |
 | 5. Connection | Shared ledger with SERVO, then KILN | No site exceeds its emissions ceiling |
-| 6. Expansion | NPI, then all businesses | Fuel totals match national energy statistics |
+| 6. Expansion | NPI, networks, then all businesses | Started. Done when fuel matches national statistics by state and industry |
 
 Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut coal mine (Goonyella Riverside or Peak Downs), one off-grid gold mine using gas and diesel (Tropicana), one private rail system (Pilbara Rail Operations) and one port or alumina refinery.
 

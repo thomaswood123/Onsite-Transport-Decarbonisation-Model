@@ -19,6 +19,10 @@
 | OD-13 | 22 Dec 2026 | Audience: Tom for now, then government, mining clients and investors | Agreed, Tom |
 | OD-14 | 22 Dec 2026 | Repository: thomaswood123/Onsite-Transport-Decarbonisation-Model | Live |
 | OD-15 | 22 Dec 2026 | Stated counts override the model; stated partial counts act as a minimum | Proposed |
+| OD-16 | 22 Dec 2026 | Expand to all inventory sites, named networks such as Coles and Woolworths, and small business | Agreed, Tom |
+| OD-17 | 22 Dec 2026 | Four layers that add to national fuel statistics, with no activity in two layers | Proposed |
+| OD-18 | 22 Dec 2026 | Use fugitive NOx for diesel where the CER method cannot | Proposed |
+| OD-19 | 22 Dec 2026 | Small businesses are modelled as statistical businesses by SA2, industry and size, never as named people or firms | Proposed |
 
 ## Session log
 
@@ -33,3 +37,9 @@
 - Truck rule recalibrated from eight whole-fleet counts: 1.76 ML per truck, replacing 1.9.
 - Checked against Rio Tinto, BHP and Fortescue Pilbara totals.
 - Next: Tom downloads files in DOWNLOADS.md and completes 01_evidence/mine_type_review.csv; Claude continues with the 77 modelled sites, truck size classes, underground fleets and light vehicles.
+
+### Session 3, 22 Dec 2026
+- NPI loaded; 184 of 228 CER facilities matched. NOx method built and calibrated.
+- Economy layer built by SA2. National diesel balance reaches 97%.
+- Literature checks added. First supermarket estimate made.
+- Next: SA2 boundaries, store locations and business counts (DOWNLOADS.md), then supermarket routes and the small business layer.
