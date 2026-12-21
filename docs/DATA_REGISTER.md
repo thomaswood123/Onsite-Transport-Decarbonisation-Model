@@ -1,0 +1,45 @@
+# Onsite transport model: data register
+
+Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
+
+## Held
+
+| ID | Dataset | File | Notes |
+|---|---|---|---|
+| D-01 | CER Safeguard baselines and emissions, 2024-25 | 00_raw/safeguard/cer_baselines_emissions_2024-25_extract.csv | 228 rows, 9 of the 23 published columns plus a site ID and a flag for smaller eligible sites. Copied from the CER website on 22 Dec 2026 and verified by checksum. Source: https://cer.gov.au/document/baselines-and-emissions-table-2024-25 |
+| D-02 | First-pass site baseline | 02_processed/site_baseline_2024-25.csv | Model output: diesel, fuel mix, confidence, indicative plant counts |
+
+## Evidence used
+
+| ID | Source | Used for |
+|---|---|---|
+| E-01 | IEEFA coal appendix, April 2026: https://ieefa.org/sites/default/files/2026-05/APPENDIX_Fuel%20efficiency%20alone%20wont%20dig%20coalminers%20out%20of%20a%20deepening%20diesel%20hole_Apr26.pdf | Company diesel back-tests |
+| E-02 | IEEFA briefing note, October 2026: https://ieefa.org/sites/default/files/2026-10/BN_Digging%20mining%20out%20of%20diesel%20dependence_OCT26.pdf | Diesel by commodity |
+| E-03 | Climate Energy Finance, August 2025: http://climateenergyfinance.org/wp-content/uploads/2025/08/CEF_Transition-Tax-Incentive-Report-FINAL_20August2025.pdf | Rio Tinto and BHP Pilbara diesel |
+| E-04 | Rio Tinto, Transitioning our diesel fleet: https://www.riotinto.com/-/media/content/documents/sustainability/climate-change/rt-transitioning-diesel-fleet.pdf | Global equipment counts: 700 haul trucks, 350 locomotives, 300 loaders, 250 dozers, 150 excavators, 100 graders |
+| E-05 | Mining Technology, quoting GlobalData: https://www.mining-technology.com/features/mining-equipment-carrying-the-load/ | National plant ratios |
+| E-06 | Mining Technology on autonomous trucks: https://www.mining-technology.com/analyst-comment/australia-autonomous-haul-trucks/ | Daunia 34, Goonyella Riverside 95, South Flank 42 |
+| E-07 | IEEFA, Mining's diesel addiction: https://ieefa.org/articles/minings-diesel-addiction-burning-issue | About 1,500 BHP and Rio Tinto trucks in Australia |
+| E-08 | CER fuel combustion guideline: https://cer.gov.au/document/estimating-emissions-and-energy-fuel-combustion-guideline | Off-road vehicles treated as stationary |
+| E-09 | CSIRO State of the Energy Transition, transport: https://www.csiro.au/-/media/Science-Connect/Futures/StateoftheEnergyTransition/SoETT_Technical-Report_Transport-vFINAL_update.pdf | Locomotive costs, to extract |
+
+## Needed
+
+| ID | Dataset | Purpose | Where | Status |
+|---|---|---|---|---|
+| R-01 | NPI facilities, reports, emissions | Coordinates, wave 3 sites, second diesel estimate | https://data.gov.au/data/dataset/npi | Found; blocked from the workspace |
+| R-02 | CER facility tables for earlier years | Diesel trend by site | cer.gov.au | Gas split availability by year to check |
+| R-03 | National Greenhouse Accounts Factors workbook | Confirm OT-001 | dcceew.gov.au | To download |
+| R-04 | Mine production and waste moved, by mine | Activity check, growth | State statistics, company reports; Mudd dataset to 2021: https://www.nature.com/articles/s41597-023-02275-z | To find |
+| R-05 | Mine life and approved end dates | Investment gate | Company reserves statements, state approvals | To find |
+| R-06 | Planning document fleet lists | Vehicle counts | NSW Planning Portal, Queensland and WA assessment portals | To collect, 20 largest sites first |
+| R-07 | Mine contractors by site | Who decides | Company and contractor reports | To find |
+| R-08 | Equipment prices, hours, burn rates, lives | Costs and diesel balance | Manufacturer handbooks, CSIRO, state cost guides | To find |
+| R-09 | Australian Energy Statistics, tables F and O | National totals | dcceew.gov.au | To download |
+| R-10 | Fuel tax credit claims by entity | Cross-check of company diesel | ATO data on data.gov.au | To check |
+| R-11 | Port and airport activity | Waves 2 and 4 | BITRE, Ports Australia | To find |
+| R-12 | SA2 2021 boundaries | Link to SERVO and Recon | ABS; shared with SERVO R-01 | To find |
+| R-13 | KILN site list, identifiers and load outputs | Shared ledger | Tom | Requested |
+
+## Access needed
+Automated downloads need these hosts allowed by the organisation admin: cer.gov.au, data.gov.au, dcceew.gov.au, abs.gov.au, services.ga.gov.au. Several are already in SERVO request DEC-11. Otherwise, files can be saved by hand into 00_raw.

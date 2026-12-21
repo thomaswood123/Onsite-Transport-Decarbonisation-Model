@@ -1,0 +1,53 @@
+# Every number the model uses that is not data lives here. IDs are prefixed OT so they never
+# clash with SERVO (A-) or KILN. Fields match SERVO's register.
+- id: OT-001
+  name: emission_factors
+  value:
+    diesel_offroad: {co2: 69.9, ch4: 0.1, n2o: 0.2}
+    diesel_rail_heavy_road: {co2: 69.9, ch4: 0.1, n2o: 0.4}
+    diesel_light_road: {co2: 69.9, ch4: 0.01, n2o: 0.5}
+    natural_gas: {co2: 51.4, ch4: 0.1, n2o: 0.03}
+  unit: kg CO2-e per GJ
+  source: >
+    National Greenhouse Accounts Factors 2025. Combined diesel totals (70.2 off-road, 70.41 light
+    road) checked against secondary listings. The rail and heavy road split was inferred from
+    reported gas ratios at five rail operators and two road freight operators. Natural gas from
+    general knowledge.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+  notes: Check all four rows against the official workbook (data request R-03).
+- id: OT-002
+  name: diesel_gj_per_kl
+  value: 38.6
+  unit: GJ per kL
+  source: National Greenhouse Accounts Factors 2025 (secondary listing)
+  confidence: high
+  owner: Claude
+  date: 2026-12-22
+- id: OT-003
+  name: site_diesel_ml_per_haul_truck
+  value: {low: 1.2, central: 1.9, high: 2.4}
+  unit: ML of total off-road site diesel per haul truck per year
+  source: >
+    Daunia, 62 ML and 34 trucks (whole fleet), gives 1.8. Goonyella Riverside, 180 to 187 ML and 95
+    autonomous trucks, gives 1.9 to 2.0. Rio Tinto global, about 1,600 ML less about 240 ML Pilbara
+    rail over 700 trucks, gives 1.9. The low end
+    reflects IEEFA's 1,500 trucks for BHP and Rio Tinto in Australia, which implies about 1.2.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+  notes: >
+    Placeholder until site fleet evidence is collected. Includes support plant and generators, so
+    it is not the fuel burn of one truck. Biased where trucks are small or generators large.
+- id: OT-004
+  name: units_per_haul_truck
+  value: {dozers: 0.33, excavators: 0.18, graders: 0.14, wheel_loaders: 0.12}
+  unit: machines per haul truck
+  source: >
+    GlobalData estimate for Australian surface mines: 5,994 trucks, 1,956 dozers, 1,064 excavators,
+    868 graders, 747 wheel loaders, via Mining Technology
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+  notes: National average. Replace with ratios by commodity.

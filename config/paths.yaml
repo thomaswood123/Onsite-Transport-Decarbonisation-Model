@@ -1,0 +1,6 @@
+# Data lives outside git.
+data_root: "C:/Users/ThomasWood/OneDrive - Rennie Partners/Documents/Tom's Models/Onsite Transport Decarbonisation Model"
+raw:
+  safeguard_facilities: "00_raw/safeguard/cer_baselines_emissions_2024-25_extract.csv"
+processed_dir: "02_processed"
+outputs_dir: "03_outputs"
