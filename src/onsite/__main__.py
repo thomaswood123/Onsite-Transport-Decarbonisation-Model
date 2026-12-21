@@ -2,8 +2,10 @@
 import argparse
 from pathlib import Path
 
+import pandas as pd
 import yaml
 
+from onsite.fleet import estimate
 from onsite.ingest.safeguard import load
 from onsite.sites.baseline import build
 
@@ -27,11 +29,22 @@ def main() -> None:
     missing = ug - set(sites.facility)
     if missing:
         raise ValueError(f"underground.yaml names not in the facility table: {missing}")
-    out = build(sites, assumptions(), ug)
+    a = assumptions()
+    out = build(sites, a, ug)
     dest = root / paths["processed_dir"] / "site_baseline_2024-25.csv"
     dest.parent.mkdir(parents=True, exist_ok=True)
     out.round(3).to_csv(dest, index=False)
     print(f"{len(out)} facilities written to {dest}")
+
+    ev = pd.read_csv(root / paths["evidence"]["fleet"])
+    unknown = set(ev.facility) - set(out.facility)
+    if unknown:
+        raise ValueError(f"evidence names not in the facility table: {unknown}")
+    fleet, cal = estimate.build(out, ev, a)
+    fleet.to_csv(dest.with_name("site_fleet_2024-25.csv"), index=False)
+    cal["sites"][["facility", "count", "ml", "ml_per_truck", "loo_count", "loo_error"]].round(3) \
+        .to_csv(dest.with_name("fleet_calibration.csv"), index=False)
+    print(f"ML per haul truck: {cal['low']:.2f} / {cal['central']:.2f} / {cal['high']:.2f}")
 
 
 if __name__ == "__main__":

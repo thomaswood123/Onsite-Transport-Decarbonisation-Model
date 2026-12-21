@@ -7,7 +7,12 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | ID | Dataset | File | Notes |
 |---|---|---|---|
 | D-01 | CER Safeguard baselines and emissions, 2024-25 | 00_raw/safeguard/cer_baselines_emissions_2024-25_extract.csv | 228 rows, 9 of the 23 published columns plus a site ID and a flag for smaller eligible sites. Copied from the CER website on 22 Dec 2026 and verified by checksum. Source: https://cer.gov.au/document/baselines-and-emissions-table-2024-25 |
-| D-02 | First-pass site baseline | 02_processed/site_baseline_2024-25.csv | Model output: diesel, fuel mix, confidence, indicative plant counts |
+| D-02 | Site baseline | 02_processed/site_baseline_2024-25.csv | Model output: diesel, fuel mix, confidence |
+| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 37 counts at 15 mines, each with date, level, basis and source link |
+| D-04 | Company-level evidence | 01_evidence/portfolio_evidence.csv | 9 counts: Pilbara trucks, excavators and locomotives |
+| D-05 | Mining contractors | 01_evidence/site_contractors.csv | 7 sites so far |
+| D-06 | Site fleet estimate | 02_processed/site_fleet_2024-25.csv | Model output: low, central, high and evidence level by plant type |
+| D-07 | Fleet calibration | 02_processed/fleet_calibration.csv | Truck rule and prediction error by mine |
 
 ## Evidence used
 
@@ -39,7 +44,9 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-10 | Fuel tax credit claims by entity | Cross-check of company diesel | ATO data on data.gov.au | To check |
 | R-11 | Port and airport activity | Waves 2 and 4 | BITRE, Ports Australia | To find |
 | R-12 | SA2 2021 boundaries | Link to SERVO and Recon | ABS; shared with SERVO R-01 | To find |
-| R-13 | KILN site list, identifiers and load outputs | Shared ledger | Tom | Requested |
+| R-13 | KILN output table with NPI facility numbers | Shared ledger | Tom | Coverage confirmed as NPI sites; sample table requested |
+
+Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.
 
 ## Access needed
 Automated downloads need these hosts allowed by the organisation admin: cer.gov.au, data.gov.au, dcceew.gov.au, abs.gov.au, services.ga.gov.au. Several are already in SERVO request DEC-11. Otherwise, files can be saved by hand into 00_raw.

@@ -1,7 +1,7 @@
 # Onsite transport model: method
 
-Draft for discussion. Version 0.1, 22 Dec 2026. Owner: Tom Wood. Built with Claude.
-Material changes are recorded in DECISION_LOG.md. Working name "Onsite" is a placeholder.
+Version 0.2, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
 
@@ -62,13 +62,48 @@ Four levels of evidence, best first. Each vehicle count stores its level, source
 
     sum over types ( units x hours per year x litres per hour ) + generators + pumps = off-road diesel
 
-Hours and burn rates carry ranges by equipment class. Known counts are fixed, and unknown counts are adjusted as little as possible from commodity-typical ratios until the balance closes. If it cannot close within the ranges, the site is flagged for review.
+Next build: hours and burn rates carry ranges by equipment class. Known counts are fixed, and unknown counts are adjusted as little as possible from commodity-typical ratios until the balance closes. If it cannot close within the ranges, the site is flagged for review.
 
 **Activity cross-check.** Material moved (ore plus waste), haul distance and strip ratio should imply a similar truck count.
 
-**Placeholder in the code today.** One haul truck per 1.9 ML of total site off-road diesel, range 1.2 to 2.4, with national ratios for other plant. For 92 open-cut mines this gives about 3,500 large haul trucks, range 2,700 to 5,500.
+**What the code does today.** Evidence is used where it exists. Elsewhere, a rule of one haul truck per 1.76 ML of off-road site diesel applies, range 1.43 to 2.07.
 
-This count is weak. BHP and Rio Tinto reportedly run about 1,500 haul trucks in Australia, while the central rule gives about 970 at their 20 modelled mines (range 770 to 1,540). Treat the central value as probably low. Site evidence is the next job.
+The rule is calibrated on eight mines with whole-fleet counts (seven stated, one from a planning document): Roy Hill, Hunter Valley Operations, Boggabri, Wilpinjong, Mt Arthur, Blackwater, Daunia and Boddington. Predicting each mine from the other seven gives errors between -22% and +19%.
+
+Support plant uses ratios from Hunter Valley Operations, Boggabri and Mt Arthur: about 0.36 dozers, 0.17 excavators, 0.11 graders and 0.10 water carts per haul truck.
+
+| Open-cut Safeguard mines (92) | Low | Central | High |
+|---|---|---|---|
+| Haul trucks | 3,206 | 3,740 | 4,539 |
+| Dozers | 830 | 1,356 | 2,118 |
+| Excavators and shovels | 403 | 651 | 1,008 |
+| Graders | 243 | 389 | 618 |
+| Water carts | 236 | 379 | 595 |
+| Drills | 208 | 330 | 515 |
+| Service trucks | 173 | 280 | 450 |
+| Wheel loaders | 135 | 230 | 362 |
+
+Lows and highs are summed across sites, so the true national range is narrower.
+
+**Evidence coverage.** Fifteen of the 92 mines have direct truck evidence: nine counts and six stated minimums. The other 77 are modelled.
+
+**Independent checks, not used in the calibration**
+
+| Group | Modelled trucks | Published |
+|---|---|---|
+| Rio Tinto Pilbara, 10 facilities | 381 (317 to 469) | 430 across all 17 mines, 2023 |
+| BHP Pilbara, 4 facilities | 266 (226 to 327) | About 300, 2022 |
+| Fortescue, 5 facilities | 317 (271 to 390) | More than 300 battery replacements planned by 2030 |
+
+BHP also states about 500 ML of diesel a year at its Pilbara mines and 190 ML in rail. The gas method gives 511 ML and 203 ML for 2024-25.
+
+**Known weaknesses**
+- Counts range from 2018 to 2026, but diesel is for 2024-25.
+- Truck size is not yet modelled. A 90 t and a 360 t truck count the same.
+- Support ratios come only from NSW coal mines.
+- Electric shovels and draglines are not in the counts for every site.
+- Light vehicles, buses, lighting towers, generators and pumps have no usable evidence yet and are not estimated.
+- Underground mines are not estimated.
 
 **Sites without a usable gas signal**
 
@@ -190,13 +225,17 @@ The Safeguard decline rate is 4.9% a year to 2030, with an indicative 3.285% aft
 
 Double counting of road freight between Onsite and SERVO is allowed, as you asked, but every such row carries an `overlap_group` so it is counted once in any total. SERVO excludes hydrogen (A-001). For shared road freight, SERVO's technology result stands; hydrogen stays available for off-road assets and private rail.
 
+KILN covers NPI sites, so the NPI facility number is the join between Onsite and KILN. The first task once NPI data arrives is a matching table from CER facility to NPI facility, because names and boundaries differ. The matching table must also record whether KILN already counts any site diesel, so it is not claimed twice.
+
+SERVO runs on calendar years and CER data on financial years. Onsite calculates in financial years, then converts for SERVO and the ledger: calendar year 2025 is half of 2024-25 plus half of 2025-26.
+
 ### Shared site ledger
 
 Each model writes rows to one table. No model reads another's internals.
 
 | Field | Meaning |
 |---|---|
-| site_id, sa2_code_2021, year, scenario | Keys. SA2 matches SERVO and Recon |
+| site_id, npi_facility_id, sa2_code_2021, calendar_year, scenario | Keys. NPI matches KILN; SA2 matches SERVO and Recon |
 | source_model | onsite, servo or kiln |
 | activity, energy_carrier | Such as haulage, diesel |
 | energy_tj, peak_mw, emissions_t | Quantities |
@@ -231,7 +270,7 @@ Where the three compete for the same grid headroom, a stated allocation rule is 
 | Stage | Content | Done when |
 |---|---|---|
 | 1. Diesel baseline | CER table, gas method, back-tests | Built; needs your review |
-| 2. Fleet evidence | Counts for the 20 largest diesel sites, then the rest of wave 1 | Diesel balance closes at each of the 20 |
+| 2. Fleet evidence | Counts for the 20 largest diesel sites, then the rest of wave 1 | In progress. Done when the diesel balance closes at each of the 20 |
 | 3. Pilot | Full decision method on 5 contrasting sites | Results make sense to a mining specialist |
 | 4. Policy | Levers and scenarios across wave 1 | Each lever moves results in the right direction |
 | 5. Connection | Shared ledger with SERVO, then KILN | No site exceeds its emissions ceiling |

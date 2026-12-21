@@ -1,4 +1,4 @@
-"""First-pass baseline: diesel by site, then an indicative fleet count for open-cut mines."""
+"""Diesel by site, with method and confidence."""
 from __future__ import annotations
 
 import pandas as pd
@@ -42,12 +42,4 @@ def build(df: pd.DataFrame, a: dict, underground: set[str]) -> pd.DataFrame:
     ef = a["emission_factors"][OFFROAD]
     df["diesel_t_co2e"] = ml * a["diesel_gj_per_kl"] * sum(ef.values())
     df["diesel_share_of_covered"] = df.diesel_t_co2e / df.covered_t
-    # Indicative haul trucks (about 220 t class equivalents), open-cut mines only.
-    ok = df.mine_type.eq("open_cut") & df.confidence.isin(["high", "medium"])
-    lpt = a["site_diesel_ml_per_haul_truck"]
-    df["haul_trucks_central"] = (df.offroad_ml / lpt["central"]).where(ok).round()
-    df["haul_trucks_low"] = (df.offroad_ml / lpt["high"]).where(ok).round()
-    df["haul_trucks_high"] = (df.offroad_ml / lpt["low"]).where(ok).round()
-    for k, v in a["units_per_haul_truck"].items():
-        df[f"{k}_central"] = (df.haul_trucks_central * v).round()
     return df
