@@ -8,7 +8,7 @@ raw:
   sa2_boundaries: "../SERVO Model/02_processed/SA2_2021_AUST_SHP_GDA2020.zip"
   places: "01_interim/osm/places_osm_2026-12-20.parquet"
   roads: "01_interim/osm/roads_osm_2026-12-20.npz"
-  business_counts: "00_raw/abs/8165DC08.xlsx"
+  business_counts: "00_raw/8165DC08.xlsx"
   mesh_blocks: "../SERVO Model/02_processed/mesh_blocks.parquet"
 evidence:
   centres: "01_evidence/distribution_centres.csv"
