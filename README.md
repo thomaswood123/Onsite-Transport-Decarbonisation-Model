@@ -4,7 +4,7 @@ Estimates the onsite vehicles, mobile plant and diesel use of Australian industr
 decarbonise, and how policy changes that. Connects to SERVO (road freight) and KILN (industrial
 energy and grid headroom).
 
-**Status:** diesel at 4,610 named sites, fleets at 92 open-cut mines, and off-road diesel by SA2 all
+**Status:** diesel at 4,432 named sites, fleets at 92 open-cut mines, and area totals all
 run. Networks have a first supermarket estimate. The decision, policy and reconciliation modules are
 specified in docs/METHOD.md but not yet built.
 

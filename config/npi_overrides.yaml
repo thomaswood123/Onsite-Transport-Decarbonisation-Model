@@ -1,5 +1,6 @@
 # CER facility name -> NPI facility numbers. Checked by eye on 22 Dec 2026.
-# "partial" means the NPI record covers only part of the CER facility.
+# "networks" are operators with many depots or stations: one CER facility, many NPI records.
+# "no_match" lists facilities with no NPI record found, with the reason.
 mines:
   Murrin Murrin Operations: [536810, 579558, 536790]
   Mount Isa Mines Copper and Zinc Operations: [502206, 502226]
@@ -20,7 +21,27 @@ mines:
   Mt Owen Glendell Complex: [490876, 555368]
   SIMEC Mining - Middleback Range Iron Ore Mine (Whyalla): [520224, 585932, 518182]
   Vales Point Power Station: [641678]
-no_match: [South West Synthetic Rutile Operations]
+no_match:
+  AusNet Gas Services Pty Ltd: gas pipes, no reporting site
+  Australian Gas Networks (Vic) Pty Ltd: gas pipes, no reporting site
+  JGN: gas pipes, no reporting site
+  Multinet Principal Distribution Network and South Gippsland Pipeline: gas pipes, no reporting site
+  CTC WA Facility: trucks on public roads
+  WA Transport facility: trucks on public roads
+  Onslow Haul Road: private haul road
+  Rio Tinto Marine - Qld: ships
+  Virgin Australia Holdings National Transport Facility: aircraft
+networks:
+  Aurizon National Transport Facility: ^AURIZON
+  Pacific National National Transport Facility: ^PACIFIC NATIONAL
+  V/Line: ^V/LINE
+  Qantas Airways Limited - National Facility: ^QANTAS
+  DBNGP: ^DBNGP
+  Goldfields Gas Transmission Pipeline: ^GOLDFIELDS GAS
+  South West Queensland Pipeline: ^APA \(SWQP\)
+  Gippsland Basin facility: ^ESSO
+  QGC Upstream: ^QGC PTY
+  Arrow Surat Operations: ^ARROW
 others:
   Angaston Operations: [514886]
   APLNG Facility: [623418]
@@ -86,3 +107,28 @@ others:
   Yarnima Power Station: [612506]
   Yarwun Nitrates: [508076]
   YPF AMMONIA PLANT: [547078]
+  South West Synthetic Rutile Operations: [543618]
+  "2. Solid Waste Services - MRL": [533928]
+  Beaudesert Plant - A J Bush & Sons (Mfrs) P/L: [507468]
+  Beharra Springs: [540320]
+  CEM NSW Berrima Maldon: [489190, 489332]
+  Cockburn Operations: [540632, 540650]
+  Condabri Talinga Orana: [592038, 499674]
+  Kemerton Silicon Smelter: [542330]
+  Moomba Plant: [514748]
+  North West Shelf Project: [539920, 539900, 539880, 558234, 542312]
+  Nowra Plant: [495518]
+  Pilbara Rail Operations: [540858]
+  Pluto LNG: [549004, 567936]
+  Port Bonython Plant: [514766]
+  Qenos Altona Manufacturing: [527022]
+  Qenos Botany Manufacturing: [484590, 484556]
+  Queensland Alumina Limited Refinery: [500586]
+  Rail: [558146]
+  Refinery Qld Lytton: [500074]
+  Sewerage West: [529030]
+  Spring Gully Reedy Creek Combabula: [499686, 596456]
+  Start up and Operations of the Ichthys LNG Project: [648318, 648322]
+  TT-Line - Victorian Operation: [684030]
+  Vincent Project Venture: [558236]
+  Western Port Works: [526686]

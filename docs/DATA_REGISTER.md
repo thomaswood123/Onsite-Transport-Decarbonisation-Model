@@ -15,7 +15,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-07 | Fleet calibration | 02_processed/fleet_calibration.csv | Truck rule and prediction error by mine |
 | D-08 | National Pollutant Inventory facilities, reports and emissions | 00_raw/facilities.csv, reports.csv, emissions.csv | 4,583 facilities reporting in 2024-25. Downloaded by Tom, 22 Dec 2026 |
 | D-09 | Recon SA2 extract, run 20261202, year 2025 | 00_raw/recon/recon_20261202_sa2_2025.csv | 2,454 SA2s. 2025 is interpolated between 2022 and 2026 |
-| D-10 | Site master list | 02_processed/site_master_2024-25.csv | 4,610 sites with best diesel estimate, range and method |
+| D-10 | Site master list | 02_processed/site_master_2024-25.csv | 4,432 sites with best diesel estimate, range, method, coordinates and SA2 |
 | D-11 | CER to NPI matching table | 02_processed/cer_npi_crosswalk.csv | The join for KILN |
 | D-12 | SA2 activity table | 02_processed/sa2_activity_2025.csv | Off-road diesel by sector, vehicles, kilometres, supermarket trips |
 | D-13 | Network evidence | 01_evidence/network_evidence.csv | Supermarkets, parcels, waste, ports |
@@ -49,7 +49,9 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-14 | ABS Energy Account Table 4 | Road fuel by industry | docs/DOWNLOADS.md | To download |
 | R-15 | ABS Counts of Australian Businesses, SA2 cube | Small business layer | docs/DOWNLOADS.md | To download |
 | R-16 | OpenStreetMap Australia extract | Stores, distribution centres, roads | docs/DOWNLOADS.md; shared with SERVO R-02 | To download |
-| R-17 | Vehicle census by postcode | Business vehicles | Already held as SERVO D-01 | Needs access to the SERVO folder |
+| R-17 | Vehicle census by postcode | Business vehicles | SERVO D-01 | Held; SERVO folder connected |
+| R-18 | Overture Maps places | Business premises with coordinates | docs/DOWNLOADS.md | To download |
+| R-19 | NSW development applications | Building sites | https://data.gov.au/data/dataset/nsw-online-da-data-api | To arrange |
 | R-02 | CER facility tables for earlier years | Diesel trend by site | cer.gov.au | Gas split availability by year to check |
 | R-03 | National Greenhouse Accounts Factors workbook | Confirm OT-001 | dcceew.gov.au | To download |
 | R-04 | Mine production and waste moved, by mine | Activity check, growth | State statistics, company reports; Mudd dataset to 2021: https://www.nature.com/articles/s41597-023-02275-z | To find |
@@ -60,7 +62,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-09 | Australian Energy Statistics, tables F and O | National totals | dcceew.gov.au | To download |
 | R-10 | Fuel tax credit claims by entity | Cross-check of company diesel | ATO data on data.gov.au | To check |
 | R-11 | Port and airport activity | Waves 2 and 4 | BITRE, Ports Australia | To find |
-| R-12 | SA2 2021 boundaries | Link to SERVO and Recon | ABS; shared with SERVO R-01 | To find |
+| R-12 | SA2 2021 boundaries, mesh blocks | Control totals | SERVO folder | Held |
 | R-13 | KILN output table with NPI facility numbers | Shared ledger | Tom | Coverage confirmed as NPI sites; sample table requested |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.

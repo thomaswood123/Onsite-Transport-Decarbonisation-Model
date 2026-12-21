@@ -9,7 +9,7 @@ from onsite.energy.fingerprint import OFFROAD
 from onsite.fleet import estimate
 from onsite.ingest import npi
 from onsite.ingest.safeguard import load
-from onsite.sites import crosswalk, diesel
+from onsite.sites import crosswalk, diesel, locate
 from onsite.sites.baseline import build
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -68,7 +68,7 @@ def economy(root: Path) -> dict[str, pd.DataFrame]:
     sites = baseline(root)
     inv = npi.load(root / paths["raw"]["npi_folder"], YEAR)
     ov = config("npi_overrides")
-    check_names([*ov["mines"], *ov["others"], *ov["no_match"]], sites.facility, "npi_overrides")
+    check_names([n for part in ov.values() for n in part], sites.facility, "npi_overrides")
     cross = crosswalk.build(sites, inv, ov)
     cal = diesel.calibrate(sites, inv, cross)
     q = a["nox_factor_percentiles"]
@@ -77,6 +77,7 @@ def economy(root: Path) -> dict[str, pd.DataFrame]:
     cap = a["safeguard_threshold_t"] / (ef * a["diesel_gj_per_kl"])
     master = diesel.combine(sites, diesel.npi_diesel(inv, factor, a["diesel_pm25_to_nox_band"]),
                             cross, a["gas_method_margin"], cap)
+    master = locate.add_sa2(master, root / paths["raw"]["sa2_boundaries"])
     sec = c["sectors"]
     rem = offroad.remainder(master, c["offroad_diesel_ml_fy2024"], sec)
     sa2 = pd.read_csv(root / paths["raw"]["recon_sa2"])

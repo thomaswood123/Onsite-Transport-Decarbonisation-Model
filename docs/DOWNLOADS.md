@@ -2,14 +2,24 @@
 
 Keep the original file names. Links marked * were not opened when this list was made.
 
-## Priority 1: unlocks supermarkets and small business
+## Priority 1: unlocks site-level results
+
+The ABS and OpenStreetMap links were read from the publishers' own download pages on 22 Dec 2026.
 
 | File | Link | Save to |
 |---|---|---|
-| ABS Energy Account, Table 4 (fuel by owning industry) | https://www.abs.gov.au/statistics/industry/energy/energy-account-australia/2024-25/46040DO0004.xlsx * | 00_raw/abs |
-| ABS Counts of Australian Businesses: the data cubes with SA2 by industry by employment size | https://www.abs.gov.au/statistics/economy/business-indicators/counts-australian-businesses-including-entries-and-exits * | 00_raw/abs |
-| OpenStreetMap Australia (australia-latest.osm.pbf, large) | https://download.geofabrik.de/australia-oceania/australia.html * | 00_raw/osm |
-| SA2 2021 boundaries (GeoPackage or shapefile, GDA2020) | https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026/access-and-downloads/digital-boundary-files * | 00_raw/abs |
+| ABS Energy Account, Table 4 | https://www.abs.gov.au/statistics/industry/energy/energy-account-australia/2024-25/46040DO0004.xlsx | 00_raw/abs |
+| ABS business counts by area, industry and employment size (7.65 MB) | https://www.abs.gov.au/statistics/economy/business-indicators/counts-australian-businesses-including-entries-and-exits/jul2022-jun2026/8165DC08.xlsx | 00_raw/abs |
+| ABS business counts by state, detailed industry and size (1.94 MB) | https://www.abs.gov.au/statistics/economy/business-indicators/counts-australian-businesses-including-entries-and-exits/jul2022-jun2026/8165DC02.xlsx | 00_raw/abs |
+| OpenStreetMap Australia (938 MB) | https://download.geofabrik.de/australia-oceania/australia/australia-latest.osm.pbf | 00_raw/osm |
+| Overture Maps places for Australia | No single-file link. Run the two commands below, or have the admin allow stac.overturemaps.org and overturemaps-us-west-2.s3.amazonaws.com | 00_raw/overture |
+
+```
+pip install overturemaps
+overturemaps download --bbox=112.9,-43.8,153.7,-9.1 -f geoparquet --type=place -o australia_places.parquet
+```
+
+Area boundaries are no longer needed; the SERVO folder has them.
 
 ## Priority 2: checks and factors
 

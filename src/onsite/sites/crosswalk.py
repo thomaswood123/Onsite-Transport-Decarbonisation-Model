@@ -23,6 +23,12 @@ def build(sites: pd.DataFrame, npi: pd.DataFrame, overrides: dict) -> pd.DataFra
             ids = [i for i in manual[s.facility] if i in known]
             rows += [(s.site_id, s.facility, i, "checked by eye") for i in ids]
             continue
+        if s.facility in overrides["networks"]:
+            hit = npi.registered_business_name.fillna("").str.contains(
+                overrides["networks"][s.facility], case=False, regex=True)
+            rows += [(s.site_id, s.facility, i, "network, by operator name")
+                     for i in npi[hit].npi_facility_id]
+            continue
         if s.anzsic not in ("060", "080") or s.facility in overrides["no_match"]:
             continue
         t = tokens(s.facility)

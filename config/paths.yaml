@@ -4,6 +4,8 @@ raw:
   safeguard_facilities: "00_raw/safeguard/cer_baselines_emissions_2024-25_extract.csv"
   npi_folder: "00_raw"
   recon_sa2: "00_raw/recon/recon_20261202_sa2_2025.csv"
+  # Shared with SERVO; read only.
+  sa2_boundaries: "../SERVO Model/02_processed/SA2_2021_AUST_SHP_GDA2020.zip"
 evidence:
   literature: "01_evidence/literature_checks.csv"
   machines: "01_evidence/offroad_machine_inventory.csv"

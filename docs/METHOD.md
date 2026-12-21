@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 0.3, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 0.4, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -133,20 +133,49 @@ The aim is that every litre of transport and mobile plant fuel in Australia sits
 
 | Layer | What it holds | Status |
 |---|---|---|
-| 1. Named sites | Safeguard and NPI facilities | Built: 4,610 sites, 1,033 with a diesel estimate |
+| 1. Named sites | Safeguard and NPI facilities | Built: 4,432 sites, 1,025 with a diesel estimate |
 | 2. Named networks | Supermarkets, parcels, waste, fuel, concrete, buses | Evidence started; first supermarket estimate |
-| 3. All other businesses | By SA2, industry and business size | Off-road diesel built by SA2 and sector; road split provisional |
-| 4. Households | Cars and light commercials by SA2 | Taken from Recon |
+| 3. All other business premises | Each shop, depot, factory, farm and building site | Totals by area built; premises list to load |
+| 4. Households | Cars and light commercials | Taken from Recon |
+
+### The site is the unit of analysis
+
+Results are calculated and reported for each site. Areas such as SA2s have two jobs only: they hold official totals that the sites must add up to, and they link to SERVO and Recon.
+
+| Step | What happens |
+|---|---|
+| 1. List premises | Load every business location with its coordinates, category and brand. Overture Maps holds roughly 1.3 million Australian places, including low-confidence ones, against 2.8 million trading businesses. OpenStreetMap fills gaps and adds building outlines |
+| 2. Remove duplicates | Match against named sites, then between sources, by distance and name |
+| 3. Classify | Turn each category into an industry and an activity type, such as supermarket, concrete plant or cafe |
+| 4. Size | Use floor area from building outlines, then scale so jobs match official totals for that industry and area |
+| 5. Assign activity | Deliveries, vehicles and machines from rates for that activity type and size |
+| 6. Balance | Scale each area and industry so fuel, vehicles and business counts match official statistics |
+
+Every site carries an evidence level: stated, measured, or modelled. A modelled cafe is a reasonable typical cafe at a real address, not a record of that cafe's actual deliveries.
+
+**Privacy rule.** Businesses at commercial premises are shown at their location. Businesses run from homes are kept as totals for a postcode or area. The model does not publish a record about a private person.
+
+### Fixing the small business problem
+
+Jobs are recorded at offices, but plant and vehicles work elsewhere. Three groups need different treatment:
+
+| Group | Where activity is placed | Data |
+|---|---|---|
+| Builders and civil contractors | At building sites, weighted by project value | Development applications with coordinates in NSW; councils and ABS building approvals elsewhere |
+| Trades and mobile services | Base: where vehicles are garaged. Trips: to homes and building sites nearby | Vehicle census by postcode (held in the SERVO folder), light commercials only |
+| Farms | On farmland, by crop and herd | Land use maps; mesh blocks marked primary production as a start |
+
+Businesses with premises, such as cafes and workshops, are placed from the premises list. Business counts by area, industry and size then set the totals for all four groups. Roughly 1.8 million of the 2.8 million businesses have no employees, so most of what the premises list misses should be sole traders without a shopfront.
 
 ### National diesel balance
 
 | Component | ML | Basis |
 |---|---|---|
 | Road vehicles | 16,690 | Recon, 2025 |
-| Off-road diesel at named sites | 8,924 | This model, 2024-25 |
+| Off-road diesel at named sites | 8,918 | This model, 2024-25 |
 | Rail operators | 1,106 | This model, 2024-25 |
-| Off-road diesel elsewhere | 5,039 | National statistics less named sites, 2023-24 |
-| **Total** | **31,759** | **97% of the 32,898 ML in national statistics for 2023-24** |
+| Off-road diesel elsewhere | 5,040 | National statistics less named sites, 2023-24 |
+| **Total** | **31,754** | **97% of the 32,898 ML in national statistics for 2023-24** |
 
 The first three rows are independent of the national total. The fourth is a remainder, so it closes by design within each state and sector. The other 3% may include marine use and timing differences.
 
@@ -164,7 +193,7 @@ The first three rows are independent of the national total. The fourth is a rema
 
 The model is 9% above the statistics in total. Different years explain some of this. Overstated small sites may explain the rest.
 
-Of the 4,382 NPI-only sites, 887 have a diesel estimate. The other 3,495 report no diesel-like NOx, which usually means they are below the inventory's fuel reporting threshold. They are listed but left to layer 3, not given a made-up number.
+Of the 4,204 NPI-only sites, 870 have a diesel estimate. The other 3,334 report no diesel-like NOx, which usually means they are below the inventory's fuel reporting threshold. They are listed but left to layer 3, not given a made-up number.
 
 ### Layer 2: named networks
 
@@ -191,12 +220,12 @@ The same recipe suits Aldi, Metcash, Bunnings, Australia Post, fuel tankers, con
 | 5. Give them machines | Off-road machines by industry | Environment council inventory, updated to current fuel use |
 | 6. Close | Fuel matches national statistics by state and industry | Energy statistics and ABS Energy Account |
 
-A business at this level is a statistical one, such as "a sole-trader builder in Blacktown". It is not a record about a real small business or person.
+Home-based businesses stay statistical, such as "a sole-trader builder in Blacktown". Businesses with premises are placed at them.
 
 **Built now:** step 6 for off-road diesel, across 2,454 SA2s and six sectors. **Provisional:** road fuel bought by farming (63 PJ), construction (149 PJ) and commercial businesses (250 PJ), worked out from the gap between two national datasets.
 
 ### Known weaknesses in layer 3
-- Off-road diesel follows jobs, and construction jobs are often recorded at head offices. Central Sydney is therefore overstated and building sites understated. Dwelling and project data should replace jobs.
+- Off-road diesel follows jobs, and construction jobs are often recorded at head offices. Central Sydney is therefore overstated and building sites understated. The site-level design above fixes this once the data is loaded.
 - Utilities diesel (1,054 ML) is mostly remote power stations and should be placed at them.
 - The machine inventory uses 2005 counts. Its construction machines imply about 2,100 ML, against 686 ML in the statistics. Part of the gap is mining machines listed under construction. This needs resolving before machine counts are published.
 - The state fuel table came from a secondary source with garbled headings, matched by checking sums.
@@ -205,7 +234,8 @@ A business at this level is a statistical one, such as "a sole-trader builder in
 
 | Wave | Content | Main sources |
 |---|---|---|
-| Next | Locate named sites in SA2s; place remote generators | ABS boundaries, NPI point emissions |
+| Done | Locate named sites: 4,407 of 4,432 placed in an SA2. Most of the rest are offshore or national fleets | ABS boundaries |
+| Next | Load the premises list; place remote generators | Overture Maps, OpenStreetMap, NPI point emissions |
 | Next | Supermarket stores, distribution centres and routes | OpenStreetMap, SERVO network |
 | Then | Business counts and vehicles by SA2 | ABS, vehicle census |
 | Then | Ports, airports, quarries, concrete, waste, buses, farms | Operator reports, state registers |
@@ -305,7 +335,13 @@ The Safeguard decline rate is 4.9% a year to 2030, with an indicative 3.285% aft
 
 Double counting of road freight between Onsite and SERVO is allowed, as you asked, but every such row carries an `overlap_group` so it is counted once in any total. SERVO excludes hydrogen (A-001). For shared road freight, SERVO's technology result stands; hydrogen stays available for off-road assets and private rail.
 
-KILN covers NPI sites, so the NPI facility number is the join between Onsite and KILN. The matching table is built: 184 of 228 CER facilities link to an NPI record (02_processed/cer_npi_crosswalk.csv). The rest are mostly national transport fleets, pipelines, gas networks and multi-field gas operations. It still needs to record whether KILN already counts any site diesel, so it is not claimed twice.
+KILN covers NPI sites, so the NPI facility number is the join between Onsite and KILN. The matching table is built: 219 of 228 CER facilities, with 97% of their emissions, link to an NPI record (02_processed/cer_npi_crosswalk.csv). The nine without a record are gas pipe networks (4), truck and haul road operations (3), a shipping fleet and an airline. KILN does not count vehicle or generator diesel (Tom, 22 Dec 2026), so all of it belongs to Onsite.
+
+Matching is not one to one, for four reasons:
+- **Different reporters.** CER lists the company that controls the facility; the NPI often lists the owner or brand under another name.
+- **Different boundaries.** One CER facility can be many NPI records. Aurizon has 26 and the Dampier to Bunbury pipeline 49.
+- **Different purposes.** CER covers large greenhouse emitters. The NPI covers 93 pollutants above set thresholds, so trucks and ships on public routes are left out.
+- **No shared number.** Neither list carries the other's identifier, so matching relies on names and locations.
 
 SERVO runs on calendar years and CER data on financial years. Onsite calculates in financial years, then converts for SERVO and the ledger: calendar year 2025 is half of 2024-25 plus half of 2025-26.
 

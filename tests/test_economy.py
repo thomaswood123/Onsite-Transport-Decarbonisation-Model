@@ -39,5 +39,5 @@ def test_crosswalk_keeps_states_apart():
                       "state": ["NSW"]})
     n = pd.DataFrame({"npi_facility_id": [7, 8], "facility_name": ["Acme", "Acme"],
                       "state": ["QLD", "NSW"], "anzsic": ["0600", "0600"]})
-    x = build(s, n, {"mines": {}, "others": {}, "no_match": []})
+    x = build(s, n, {"mines": {}, "others": {}, "no_match": {}, "networks": {}})
     assert x.npi_facility_id.tolist() == [8]

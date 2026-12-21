@@ -23,6 +23,10 @@
 | OD-17 | 22 Dec 2026 | Four layers that add to national fuel statistics, with no activity in two layers | Proposed |
 | OD-18 | 22 Dec 2026 | Use fugitive NOx for diesel where the CER method cannot | Proposed |
 | OD-19 | 22 Dec 2026 | Small businesses are modelled as statistical businesses by SA2, industry and size, never as named people or firms | Proposed |
+| OD-20 | 22 Dec 2026 | The site is the unit of analysis. SA2 is used only for control totals and links to other models | Agreed, Tom |
+| OD-21 | 22 Dec 2026 | KILN does not count vehicle or generator diesel, so Onsite owns all of it | Agreed, Tom |
+| OD-22 | 22 Dec 2026 | Place construction at building sites, trades where vehicles are garaged, farms on farmland | Proposed |
+| OD-23 | 22 Dec 2026 | Home-based businesses are shown only as area totals | Proposed |
 
 ## Session log
 
@@ -43,3 +47,9 @@
 - Economy layer built by SA2. National diesel balance reaches 97%.
 - Literature checks added. First supermarket estimate made.
 - Next: SA2 boundaries, store locations and business counts (DOWNLOADS.md), then supermarket routes and the small business layer.
+
+### Session 4, 22 Dec 2026
+- CER to NPI matches raised from 184 to 219 of 228. Earlier matching was too cautious.
+- SERVO folder connected, read only. It supplies area boundaries, mesh blocks and the vehicle census.
+- Named sites placed in SA2s. Method moved to site level.
+- Next: load Overture Maps, OpenStreetMap, ABS business counts and ABS Energy Account; build the premises layer.
