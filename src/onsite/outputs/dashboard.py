@@ -197,13 +197,8 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
     register = pd.read_csv(root / paths["evidence"]["register"])
     moves = pd.read_csv(proc / "transport_moves_2026.csv")
     archetypes = pd.read_csv(proc / "transport_archetypes_2026.csv")
-    pilot = {n: pd.read_csv(proc / f"pilot_{n}.csv") for n in (
-        "years", "ranges", "summary", "costs", "sensitivity", "cases")}
-    pilot["years"] = pilot["years"][["pilot", "run", "year", "battery_share", "diesel_trucks",
-                                     "battery_trucks", "due", "diesel_ml", "power_gwh"]]
-    at = pilot["summary"].set_index(["pilot", "run"])
     fleetwide = {n: pd.read_csv(proc / f"mines_{n}.csv") for n in (
-        "years", "sites", "refine", "narrowed", "groups")}
+        "years", "sites", "refine", "narrowed", "groups", "cases")}
     mine = moves.archetype.eq("site_haul") | moves.move.isin(["mine_support", "ug_crew"])
     light = moves.archetype.eq("light")
     other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
@@ -551,10 +546,6 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "light_vehicle_share": float(moves[light].vehicle_share.sum()),
         "light_fuel_share": float(moves[light].fuel_share.sum()),
         "inputs": len(register), "inputs_confirmed": int(register.status.eq("Confirmed").sum()),
-        **{f"{p}_{r}_2040": float(at.share_2040[p, r]) for p in ("jimblebar", "goonyella")
-           for r in ("current", "tax_cap", "carbon")},
-        "jimblebar_gwh_now": float(d.set_index("facility").electricity_gwh["Jimblebar Mine"]),
-        "jimblebar_gwh_2050": float(at.power_gwh_2050["jimblebar", "tax_cap"]),
         **mine_facts(fleetwide, allsites), **path_facts(pt), "abs_excess": abs_mining / float(new.published[0]) - 1,
         "coal_2051": float(coal[2051] / coal[2026]),
         "coal_drop_2026": float(1 - coal[2026] / coal[2025]),
@@ -606,11 +597,12 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "machines": clean(machines[["sector", "machine", "count"]]), "basemap": bm["states"],
         "road": clean(road_total), "premises": clean(prem), **biz,
         "input_register": clean(register), "moves": clean(moves), "archetypes": clean(archetypes),
-        **{f"pilot_{n}": clean(t) for n, t in pilot.items()},
         **{k: clean(pt[k]) for k in ("paths_groups", "paths_total", "paths_policy", "paths_costs", "paths_tests", "coal_mines",
                                      "site_paths")},
-        "mines_years": clean(fleetwide["years"].drop(columns=["p50", "credits_m"])),
-        "mines_sites": clean(fleetwide["sites"].drop(columns=["group", "life_known"])),
+        "mines_years": clean(fleetwide["years"][["run", "year", "share", "p10", "p90", "swap", "hybrid",
+                                                 "mines", "lost_m"]].round(4)),
+        "mines_sites": clean(fleetwide["sites"].drop(columns=["group", "life_known", "due_early"]).round(3)),
+        "mines_cases": clean(fleetwide["cases"].round(2)),
         "mines_refine": clean(fleetwide["refine"].drop(columns=["diesel"])),
         "trials": clean(trial[["facility", "type", "name", "published", "low", "central", "high",
                                "ratio", "within", "test"]])}
@@ -655,7 +647,7 @@ def path_tables(proc: Path, moves: pd.DataFrame) -> dict:
     now = s[s.run.eq("current")]
     gwh = now.pivot(index="site_id", columns="year", values="power_gwh")
     open_ = now.pivot(index="site_id", columns="year", values="open")
-    lost = pd.read_csv(proc / "mines_sites.csv").set_index("site_id")[["lost_m", "lost_each_m"]]
+    lost = pd.read_csv(proc / "mines_sites.csv").set_index("site_id")[["lost_m", "bear_current", "bear_tax_cap"]]
     site = pd.concat([*wide, gwh[[2040, 2050]].rename(columns=lambda y: f"g{y}"),
                       open_[[2035, 2050]].rename(columns=lambda y: f"o{y}"), lost], axis=1) \
         .reindex(wide[0].index).reset_index()
@@ -741,35 +733,33 @@ def mine_facts(t: dict[str, pd.DataFrame], sites: pd.DataFrame) -> dict[str, flo
     """Single figures for the page from the run over every large mine."""
     y, s = t["years"].set_index(["run", "year"]), t["sites"]
     n, g, r = s.trucks.sum(), t["groups"], t["refine"].set_index("input")
-    bhp = s[s.owners.eq("BHP") & s.region.eq("pilbara")]
-    old = bhp[bhp.facility.ne("Jimblebar Mine")]
     over = g[g.over_cap]
     kiln = sites.set_index("site_id").electricity_gwh.reindex(s.site_id)
     w = t["narrowed"]
     out = {f"m_{run}_{yr}{tag}": float(y.loc[(run, yr), col])
-           for run in ("current", "tax_cap", "carbon", "fast", "fast_cap", "hold", "no_plan")
+           for run in ("current", "tax_cap", "carbon", "fast", "fast_cap", "no_plan", "short", "short_cap", "long", "long_cap",
+                       "no_hybrid")
            for yr in (2030, 2035, 2040, 2045, 2050) for tag, col in (("", "share"), ("_lo", "p10"), ("_hi", "p90"))}
     return out | {
         "m_hybrid_2040": float(y.hybrid["current", 2040]), "m_swap_2040": float(y.swap["current", 2040]),
         "m_hybrid_2050": float(y.hybrid["current", 2050]), "m_swap_2050": float(y.swap["current", 2050]),
-        "m_lost_bn": float(s.lost_m.sum() / 1000),
-        "m_lost_iron": float(s.lost_each_m[s.mineral.eq("iron")].iloc[0]),
-        "m_lost_coal": float(s.lost_each_m[s.mineral.eq("coal")].iloc[0]),
-        **{f"m_cheapest_{k}": float(s.trucks[s.cheapest.eq(k)].sum() / n) for k in (
-            "diesel", "battery", "swap", "hybrid")},
+        **{f"m_lost_{k}": float(s.lost_m[s.mineral.eq(k)].median()) for k in ("iron", "coal")},
+        "m_bear_iron": float(s.bear_tax_cap[s.mineral.eq("iron")].median()),
+        "m_best_iron": float(s.bear_tax_cap[s.mineral.eq("iron")].max()),
+        "m_top_coal": float(s.bear_tax_cap[s.mineral.eq("coal")].quantile(0.75)),
+        **{f"m_can_{n}_{r}": int(s[f"bear_{r}"].ge(d).sum()) for r in ("current", "tax_cap")
+           for n, d in (("any", 0.05), ("full", t["cases"].days.iloc[0]))},
+        "m_days": float(t["cases"].days.iloc[0]),
+        **{f"m_mean_{r}_2050": float(y["mean"][r, 2050]) for r in ("current", "tax_cap")},
+        **{f"m_sites_{r}": float(y.mines[r, 2050]) for r in ("current", "tax_cap")},
         "m_mines": len(s), "m_trucks": float(n), "m_haul_ml": float(s.haul_ml.sum()),
-        "m_cheap_now": float(s.trucks[s.gap_current.lt(0)].sum() / n),
-        "m_cheap_cap": float(s.trucks[s.gap_tax_cap.lt(0)].sum() / n),
         "m_over_trucks": float(s.trucks[s.over_cap].sum() / n),
-        "m_due_early": float(s.due_early.sum()), "m_due_early_share": float(s.due_early.sum() / n),
         "m_groups_over": len(over), "m_groups_over_ml": float(over.ml.sum() / g.ml.sum()),
         "m_cap_saving_bn": float((over.credits_m - 35).sum() / 1000),
-        "m_bhp_old_2040": float((old.share_current_2040 * old.trucks).sum() / old.trucks.sum()),
-        "m_jimblebar_2040": float(s.set_index("facility").share_current_2040["Jimblebar Mine"]),
         "m_power_2050_twh": float(y.power_gwh["current", 2050] / 1000),
         "m_power_2050_cap_twh": float(y.power_gwh["tax_cap", 2050] / 1000),
         "m_power_now_twh": float(kiln.sum() / 1000),
-        "m_site_facts": float(r.site["Truck ages"] + r.site["Mine life"]),
+        "m_site_facts": float(r.site["Mine life"]),
         "m_width": float(w.width.iloc[0]), "m_width_known": float(w.width.iloc[-1]),
         "m_site_width": float(w.site_width.iloc[0]),
         "m_site_width_known": float(w.site_width.iloc[-1]),
@@ -843,8 +833,8 @@ def by_industry(cover: pd.DataFrame, mapped: pd.DataFrame, left_out: Path) -> pd
     return out
 
 
-BIG = {"coal_mines", "sites", "detail", "sources", "vehicles", "areas", "premises_fleet", "pilot_years", "pilot_ranges",
-       "mines_years", "mines_sites",
+BIG = {"coal_mines", "sites", "detail", "sources", "vehicles", "areas", "premises_fleet",
+       "mines_years", "mines_sites", "mines_cases",
        "paths_groups", "site_paths"}  # stored by column order to stay small
 
 

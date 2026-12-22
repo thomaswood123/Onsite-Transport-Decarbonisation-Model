@@ -39,7 +39,8 @@ def table(master: pd.DataFrame, cfg: dict, years_left: dict, mineral: dict, star
         known = cfg["known"].get(r.facility)
         if kind == "power":
             known = [cfg["power_stations"][r.facility]] * 3
-        low, mid, high = known or [start + v for v in life]
+        bound = cfg["queensland_coal_by_2050"] if code[:1] == "6" and r.state == "QLD" else None
+        low, mid, high = known or bound or [start + v for v in life]
         rows.append({"site_id": r.site_id, "facility": r.facility, "kind": kind, "known": known is not None,
                      "low": low, "mid": mid, "high": high,
                      "size": 0.0 if np.isnan(r.diesel_ml) else r.diesel_ml})

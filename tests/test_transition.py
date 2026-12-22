@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from onsite.decision import engine, options
+from onsite.decision import options
 from onsite.pipeline import config
 from onsite.policy import transition as tr
 from onsite.reconcile import ledger
@@ -31,9 +31,48 @@ def test_every_move_has_costs_and_every_growth_name_exists():
     assert {m for d in tr.FOLLOWS.values() for m in d.values()} <= named
 
 
-def test_s_curve_matches_the_haul_truck_engine():
-    for y in (-1, 0, 3, 5, 12):
-        assert options.s_curve(np.array(float(y)), 10) == pytest.approx(engine.limit(y, 10))
+def test_s_curve_by_hand():
+    hand = {-1: 0, 0: 0.018, 3: 0.168, 5: 0.5, 12: 0.996}
+    for y, share in hand.items():
+        assert options.s_curve(np.array(float(y)), 10) == pytest.approx(share, abs=0.001)
+
+
+def test_support_machines_need_a_converted_site():
+    g = groups(["mine_support"], big=True, kind="mine")
+    size = np.ones((1, 25))
+    a, half, b = (tr.simulate(g, size, REG, CFG["runs"]["tax_cap"], POL, CFG, ready={0: np.full((1, 25), v)})
+                  for v in (0.0, 0.5, 1.0))
+    assert a["electric"][0, 0].max() == 0 and a["hybrid"][0, 0, -1] > 0
+    assert half["electric"][0, 0] == pytest.approx(b["electric"][0, 0] / 2)
+    assert (half["diesel"] + sum(half[k] for k in tr.OPTIONS))[0, 0] == pytest.approx(1)
+
+
+def test_small_mines_plug_in_support_machines_only_as_haulage_converts():
+    g = groups(["pit_haul", "mine_support"], big=False, kind="mine", over_cap=True, safeguard=True)
+    o = tr.simulate(g, np.ones((2, 25)), REG, CFG["runs"]["tax_cap"], POL, CFG)
+    alone = tr.simulate(g[1:].reset_index(drop=True), np.ones((1, 25)), REG, CFG["runs"]["tax_cap"], POL, CFG)
+    assert 0 < o["electric"][0, 1, -1] < alone["electric"][0, 0, -1]
+
+
+def test_large_mine_support_adds_up_to_its_group():
+    m = pd.DataFrame({"site_id": ["a", "b"], "over_cap": True})
+    s = pd.DataFrame({"site_id": ["a", "b"], "move": "mine_support", "ml": [6.0, 4.0], "over_cap": True,
+                      "safeguard": True, "kind": "coal", "big": True})
+    g = groups(["mine_support"], big=True, kind="coal", over_cap=True, safeguard=True)
+    ready = np.zeros((1, 2, 25))
+    ready[0, 0, 5:] = 1
+    ramp = np.zeros((1, 2, 25))
+    ramp[0, 0, 5:] = np.minimum(1, (np.arange(20) + 1) / 12)
+    h = {"work": np.ones((1, 2, 25)), "ready": ready, "ramp": ramp, "new_electric": np.zeros((1, 2, 25))}
+    size, run = np.ones((1, 25)), CFG["runs"]["tax_cap"]
+    c = tr.converted(h, m, s, g, True)
+    assert c[0]["ready"][0, 10] == pytest.approx(0.6)
+    o = tr.simulate(g, size, REG, run, POL, CFG, ready={0: c[0]["ready"]})
+    never = tr.simulate(g, size, REG, run, POL, CFG, ready={0: np.zeros((1, 25))})
+    got = tr.big_support(s, m, g, size, o, never, c, h, True)
+    for k in ("fossil_ml", "power_gwh"):
+        assert got[k].sum(1)[0] == pytest.approx(o[k][0, 0])
+    assert got["fossil_ml"][0, 0, -1] / 6 < got["fossil_ml"][0, 1, -1] / 4
 
 
 def test_stock_adds_up_every_year():
@@ -65,7 +104,7 @@ def test_diesel_cost_by_hand():
 
 
 def test_policies_reach_only_who_they_should():
-    g = groups(["mine_support", "mine_support", "local_freight"], over_cap=[True, False, False],
+    g = groups(["pit_haul", "pit_haul", "local_freight"], over_cap=[True, False, False],
                safeguard=[True, True, False])
     a = {r: sim(r, g)["electric"][0, :, -1] for r in CFG["runs"]}
     assert a["tax_cap"][0] > a["current"][0]
@@ -152,7 +191,7 @@ def test_no_option_does_work_it_does_not_suit():
 
 
 def test_distance_split_keeps_trucks_and_fuel():
-    g = groups(["local_freight", "long_freight", "trains"], named=False, kind="", band="", use=1.0)
+    g = groups(["local_freight", "long_freight", "trains"], named=False, kind="", big=False, band="", use=1.0)
     d = tr.by_distance(g, REG)
     assert d.groupby("move").ml.sum().to_dict() == pytest.approx(dict.fromkeys(g.move, 10.0))
     assert d.groupby("move").vehicles.sum().to_dict() == pytest.approx(dict.fromkeys(g.move, 100.0))
@@ -163,7 +202,7 @@ def test_distance_split_keeps_trucks_and_fuel():
 
 
 def test_long_trips_take_their_electric_share_from_servo():
-    g = tr.by_distance(groups(["long_freight"], named=False, kind="", band="", use=1.0), REG)
+    g = tr.by_distance(groups(["long_freight"], named=False, kind="", big=False, band="", use=1.0), REG)
     e = np.linspace(0, 0.2, 25)
     servo = {"current": {"articulated": np.array([0 * e, e, 2 * e])}}
     o = tr.simulate(g, np.ones((len(g), 25)), REG, CFG["runs"]["current"], POL, CFG, servo=servo)

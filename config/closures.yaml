@@ -66,6 +66,29 @@ known:
   Yandicoogina Mine: [2036, 2039, 2045]             # trade list, at least 2039
   Christmas Creek Mine: [2031, 2036, 2050]          # trade list has 2031; reserves suggest longer
   Jimblebar Mine: [2050, 2060, 2062]
+  # Queensland. Government list of mines whose own plans ran past 2050 (January 2022, released 2022),
+  # unless a later source is named.
+  Carmichael Coal Mine: [2050, 2062, 2062]          # 2071 or later
+  Yancoal - Cameby Downs: [2050, 2062, 2062]        # 2100
+  Batchfire Resources No.1: [2040, 2062, 2062]      # 2070; low end because Callide's older units shut in 2031
+  Yarrabee Coal Mine (Open Cut): [2045, 2055, 2060] # 2055
+  Byerwen Mine: [2040, 2050, 2060]                  # 2060; Global Energy Monitor has 2040
+  Blackwater Coal Mine: [2050, 2055, 2062]          # extension sought to 2055 (May 2026); owner says over 50 years
+  Lake Vermont Mine: [2030, 2048, 2061]             # winds down from 2028 unless the extension to 2048 is approved
+  Poitrel Mine: [2033, 2035, 2042]                  # Global Energy Monitor
+  Daunia Coal Mine: [2035, 2040, 2045]              # owner, about 2040
+  # Western Australia
+  Fimiston Operations: [2032, 2034, 2042]           # approved to 2034
+  Newmont Boddington Gold Operation: [2039, 2041, 2046]    # approved to 2041, 2046 proposed
+  West Angelas Mine: [2036, 2038, 2048]             # Rio Tinto, October 2025 extension
+  Roy Hill Mine: [2032, 2035, 2045]                 # owner's greenhouse plan runs to 2031-32; 20 years from 2015
+  Newman Operations: [2040, 2052, 2060]             # trade list, 2052
+  ARC01 Mining Area C - MNG Facility: [2045, 2060, 2062]   # trade list, 2067, with South Flank to 2047
+  Eliwana Mine: [2038, 2044, 2050]                  # 24 years from 2020
+  Solomon Mine: [2036, 2041, 2062]                  # Fortescue group 20 years from 2021; approval allows 55 years
+  Cloudbreak Mine: [2033, 2041, 2050]               # Fortescue group 20 years from 2021
+# Queensland coal mines left off that list had plans ending by 2050. Middle and low are judgement.
+queensland_coal_by_2050: [2030, 2041, 2050]
 # Coal power stations, on owners' dates given to the market operator, July 2026.
 power_stations:
   EnergyAustralia Yallourn: 2028

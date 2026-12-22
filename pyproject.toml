@@ -3,7 +3,7 @@ name = "onsite"
 version = "0.1.0"
 description = "Site-level onsite transport fleets, diesel use and decarbonisation in Australia"
 requires-python = ">=3.11"
-dependencies = ["pandas>=2.2", "numpy", "scipy", "pyyaml", "geopandas"]
+dependencies = ["pandas>=2.2", "numpy", "scipy", "pyyaml", "geopandas", "numba"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]

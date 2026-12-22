@@ -13,8 +13,8 @@ from onsite.ingest import kiln, npi, overture
 from onsite.ingest.safeguard import load
 from onsite.outputs import archetypes as moves
 from onsite.outputs import dashboard as board
-from onsite.policy import levers, transition
 from onsite.policy import mines as fleetwide
+from onsite.policy import transition
 from onsite.reconcile import ledger
 from onsite.sites import closure, crosswalk, diesel, locate
 from onsite.sites.baseline import build
@@ -306,39 +306,6 @@ def archetypes(root: Path) -> pd.DataFrame:
     return out
 
 
-def pilots(root: Path) -> dict[str, pd.DataFrame]:
-    """The decision step on the pilot cases, under each policy. Needs baseline() and places()."""
-    proc, cfg, policy = root / config("paths")["processed_dir"], config("pilots"), config("policy")
-    register, a = {i["name"]: i for i in config("assumptions")}, assumptions()
-    arc = config("archetypes")
-    cfg |= {"truck_share": arc["truck_share_surface"]["central"],
-            "city_round_trip_km": arc["city_round_trip_km"]}
-    cases, group_ml = levers.load(proc, cfg), levers.group_fuel(proc, cfg["groups"])
-    central, span = levers.pick(register, {}), (cfg["start"], cfg["end"])
-    years, heads, parts, tests, even = [], [], [], [], []
-    for key, p in cases.items():
-        base = levers.simulate(p, central, policy["runs"]["current"], policy, group_ml, a, *span)
-        for r, run in policy["runs"].items():
-            d = levers.simulate(p, central, run, policy, group_ml, a, *span)
-            years.append(d.assign(pilot=key, run=r))
-            heads.append({"pilot": key, "run": r, **levers.summary(p, d, base, run, policy)})
-            parts.append(levers.breakdown(p, central, run, policy, group_ml, a,
-                                          cfg["compare_year"]).assign(pilot=key, run=r))
-        tests.append(levers.sensitivity(p, register, policy, group_ml, a, cfg).assign(pilot=key))
-        even.append({"pilot": key, "name": p["name"], "what": p["what"], "trucks": p["trucks"],
-                     "haul_ml": p["ml"], "last_year": p["last_year"],
-                     **levers.break_even(p, register, policy, group_ml, a, cfg["compare_year"])})
-    out = {"pilot_years": pd.concat(years), "pilot_summary": pd.DataFrame(heads),
-           "pilot_costs": pd.concat(parts), "pilot_sensitivity": pd.concat(tests),
-           "pilot_cases": pd.DataFrame(even),
-           "pilot_ranges": levers.ranges(cases, register, policy, group_ml, a, cfg)}
-    for name, t in out.items():
-        t.round(5).to_csv(proc / f"{name}.csv", index=False)
-    print(out["pilot_summary"][["pilot", "run", "share_2035", "share_2040", "share_2050",
-                                "half_year", "gap_2031"]].round(2).to_string(index=False))
-    return out
-
-
 def closures(proc: Path, start: int):
     """The table of sites that will shut, and a maker of random last years. Coal closures add up to the
     coal output path."""
@@ -351,9 +318,16 @@ def closures(proc: Path, start: int):
     return master, ends, lives, cfg["draws"]
 
 
+def plug_in(proc: Path, m: pd.DataFrame, reg: dict, share: dict):
+    """Saving on support machines once a large mine has converted, for any policy."""
+    q = pd.read_csv(proc / "transport_moves_2026.csv").set_index("move").loc["mine_support"]
+    return transition.plug_in(m, reg, config("policy"), config("transition"), q.fuel_ml * 1000 / q.vehicles,
+                              1 - share["central"], fleetwide.LONG)
+
+
 def mines(root: Path) -> dict[str, pd.DataFrame]:
     """The decision step on every large open-cut mine, tests against published figures, and how much
-    each missing fact matters. Needs baseline() and places()."""
+    each missing fact matters. Needs archetypes()."""
     paths, cfg, policy = config("paths"), config("mines"), config("policy")
     proc, register = root / paths["processed_dir"], {i["name"]: i for i in config("assumptions")}
     a, share = assumptions(), config("archetypes")["truck_share_surface"]
@@ -365,17 +339,22 @@ def mines(root: Path) -> dict[str, pd.DataFrame]:
     def last(n, rng):
         return lives(n, rng, u=rng.random((n, 1)))[:, at]
     runs = {k: v for k, v in policy["runs"].items() if k != "voucher"} | cfg["extra_runs"]
-    choice = register["choice"]["value"]
-    central = fleetwide.settle(m, None, register, share, cfg, a, lives(k, np.random.default_rng(5))[:, at])
+    support = plug_in(proc, m, register, share)
+    some = lives(k, np.random.default_rng(5))[:, at]
+    central = fleetwide.settle(m, None, register, share, cfg, a, some)
     draws = fleetwide.sample(m, register, share, cfg, cfg["draws"], np.random.default_rng(1), last)
     years, runs_out = fleetwide.by_year(m, central, fleetwide.settle(m, draws, register, share, cfg, a),
-                                        runs, policy, choice, cfg)
-    refine, facts = fleetwide.value_of_facts(m, register, share, policy, choice, cfg, a, last)
+                                        runs, policy, cfg, support)
+    refine, facts = fleetwide.value_of_facts(m, register, share, policy, cfg, a, support, last)
     refine = refine.assign(**{k: refine.input.map(lambda n, k=k: cfg["refine"][n][k])
                               for k in ("kind", "get", "where")})
-    out = {"mines_years": years, "mines_groups": groups, "mines_refine": refine,
-           "mines_sites": fleetwide.by_mine(m, central, runs_out, facts, cfg),
-           "mines_narrowed": fleetwide.narrowed(m, register, share, policy, choice, cfg, a, last),
+    # One plain case for each mine: its middle closing date and an average owner.
+    plain = fleetwide.settle(m, None, register, share, cfg, a, np.median(some, 0, keepdims=True)) \
+        | {n: np.full((1, len(m)), 0.5) for n in fleetwide.HIDDEN}
+    case = fleetwide.cases(m, plain, policy["runs"], policy, cfg, support, cfg["compare_year"])
+    out = {"mines_years": years, "mines_groups": groups, "mines_refine": refine, "mines_cases": case,
+           "mines_sites": fleetwide.by_mine(m, central, runs_out, facts, case, cfg),
+           "mines_narrowed": fleetwide.narrowed(m, register, share, policy, cfg, a, support, last),
            "mines_checks": fleetwide.checks(
                m, groups, proc, pd.read_csv(root / paths["evidence"]["mining"]), cap)}
     for name, t in out.items():
@@ -392,7 +371,7 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
     proc, cfg, mcfg = root / where["processed_dir"], config("transition"), config("mines")
     policy, reg = config("policy"), {i["name"]: i for i in config("assumptions")}
     arch, a = config("archetypes"), assumptions()
-    share, choice = arch["truck_share_surface"], reg["choice"]["value"]
+    share = arch["truck_share_surface"]
     other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
     moves_ = pd.read_csv(proc / "transport_moves_2026.csv")
     first, years = cfg["start"], np.arange(cfg["start"], cfg["end"] + 1)
@@ -415,6 +394,7 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
     last_c, last_r = lives(many, np.random.default_rng(5)), lives(n, rng, u=u["coal"])
     um = fleetwide.sample(m, reg, share, {**mcfg, "draws": n}, n, rng) | transition.link(u)
     xr = fleetwide.settle(m, um, reg, share, mcfg, a, last_r[:, at])
+    support, big_g = plug_in(proc, m, reg, share), g.big.to_numpy()
     t = cfg["tonnes_per_kl"]["diesel"]
     keep = [y - first for y in cfg["ledger_years"]]
     big, still = s[s.move.eq("large_haul")].set_index("site_id").ml, s[s.move.eq("fixed")]
@@ -429,15 +409,16 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
 
     def central(run, last):
         size, lasting = transition.left_open(g, s, ends, last, cfg)
-        o = transition.simulate(g, size.mean(0) * grow, reg, run, policy, cfg, None, lasting, servo)
-        x = fleetwide.settle(m, None, reg, share, mcfg, a, last[:, at])
-        h = fleetwide.simulate(m, x, run, policy, choice, mcfg)
-        total = {k: v.mean(0) for k, v in transition.haul_total(
-            h, coal, np.broadcast_to(x["trucks"], x["shape"])).items()}
+        h = fleetwide.simulate(m, fleetwide.settle(m, None, reg, share, mcfg, a, last[:, at]), run, policy, mcfg,
+                               support)
+        conv = transition.converted(h, m, s, g, True)
+        o = transition.simulate(g, size.mean(0) * grow, reg, run, policy, cfg, None, lasting, servo,
+                                {i: q["ready"] for i, q in conv.items()})
+        total = {k: v.mean(0) for k, v in transition.haul_total(h, coal).items()}
         z = transition.costs(g, reg, run, policy, cfg)[1]
         green = z["renewable"][0][g.move.eq("mine_support").to_numpy()][0]
         nat = transition.national(g, size.mean(0) * grow, o, total, opened(last), green, t)
-        return o, h, total, green, nat, z, size, lasting
+        return o, h, conv, green, nat, z, size, lasting
 
     size_r, _ = transition.left_open(g, s, ends, last_r, cfg)
     lasting_c = transition.left_open(g, s, ends, last_c, cfg)[1]
@@ -448,9 +429,24 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
         ["public", "truck_grant"]].sum().sum(axis=1)
     nat, rng_rows, sites, money = [], [], [], []
     for name, run in cfg["runs"].items():
-        o, h, _, green, one, z, size, _ = central(run, last_c)
-        r = transition.simulate(g, size_r * grow, reg, run, policy, cfg, u, lasting_c, servo)
-        hr = fleetwide.simulate(m, xr, run, policy, choice, mcfg)
+        o, h, conv, green, one, z, size, _ = central(run, last_c)
+        hr = fleetwide.simulate(m, xr, run, policy, mcfg, support)
+        conv_r = transition.converted(hr, m, s, g, False)
+        r = transition.simulate(g, size_r * grow, reg, run, policy, cfg, u, lasting_c, servo,
+                                {i: q["ready"] for i, q in conv_r.items()})
+        aid = {}                                    # support machines at each large mine
+        for one_, more, cv, hh, mean in ((o, None, conv, h, True), (r, u, conv_r, hr, False)):
+            sz = size.mean(0) * grow if mean else size_r * grow
+            idle = {i: np.zeros_like(cv[i]["ready"]) for i in cv}
+            never = transition.simulate(g[big_g].reset_index(drop=True), sz[..., big_g, :], reg, run, policy,
+                                        cfg, more, lasting_c[big_g], None, dict(enumerate(idle.values())))
+            got = transition.big_support(s, m, g, sz, one_, never, cv, hh, mean)
+            aid |= got if mean else {"low": np.percentile(got["fossil_ml"], 10, axis=0),
+                                     "high": np.percentile(got["fossil_ml"], 90, axis=0)}
+        where_ = s[s.big].set_index("site_id").reindex(m.site_id)
+        aid["group"] = g[g.big].reset_index().set_index(transition.KEY)["index"].reindex(
+            pd.MultiIndex.from_frame(where_[transition.KEY])).to_numpy()
+        aid["part"] = where_.ml.to_numpy() / g.ml.to_numpy()[aid["group"]]
         trucks = np.broadcast_to(xr["trucks"], xr["shape"])
         left = hr["burn"] / trucks[..., None]
         haul = {"sites": m.site_id.to_numpy(), "ml": m.site_id.map(big).to_numpy(),
@@ -458,7 +454,7 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
                 "lost_m": h["lost_m"].mean(0), "low": np.percentile(left, 10, axis=0),
                 "high": np.percentile(left, 90, axis=0)}
         nat.append(one.assign(run=name))
-        whole = r["emissions_kt"].sum(1) + (transition.haul_total(hr, coal, trucks)["liquid"] + fixed_r) \
+        whole = r["emissions_kt"].sum(1) + (transition.haul_total(hr, coal)["liquid"] + fixed_r) \
             * (1 - green) * t
         # Credits kept back from capped owners: every litre above the first $35 million a group.
         rich = g.over_cap.to_numpy()
@@ -475,7 +471,7 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
         lo, mid, hi = np.percentile(whole, [10, 50, 90], axis=0)
         rng_rows.append(pd.DataFrame({"run": name, "year": years, "low": lo, "median": mid, "high": hi}))
         sites.append(transition.by_site(s, g, size.mean(0) * grow, o, r, size_r * grow, chance, haul, green,
-                                        t, keep).assign(run=name))
+                                        t, keep, aid).assign(run=name))
         if name == "current":
             now, z_now = o, z
         del r, hr

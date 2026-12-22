@@ -2,7 +2,7 @@
 draws: 2000
 start: 2026
 end: 2050
-compare_year: 2031
+compare_year: 2035      # year of the business case shown for each mine
 # Who owns whom. Owner names in the regulator's table are matched on these words. Ownership is from
 # general knowledge and has not been checked against company filings. Where a joint venture is split,
 # the shares are given. Anything not listed is treated as its own group.
@@ -71,17 +71,21 @@ announced:
   Fortescue: {trucks: 300, years: [2028, 2029, 2030]}   # company plan, more than 300 by 2030
 # Extra cases on top of config/policy.yaml.
 extra_runs:
-  hold:     {name: Keep old trucks four more years, hold: 4}
-  hold_cap: {name: Tax credit cap and keep old trucks four more years, hold: 4, mining_credit_cap_m: 35, from: 2028}
-  fast:     {name: Trucks and chargers ramp up in four years, rollout_years: 4}
-  fast_cap: {name: Tax credit cap and a four-year ramp-up, rollout_years: 4, mining_credit_cap_m: 35, from: 2028}
-  no_plan:  {name: Current settings without the Fortescue plan, no_plan: true}
+  fast:      {name: Trucks and chargers ramp up in four years, rollout_years: 4}
+  fast_cap:  {name: Tax credit cap and a four-year ramp-up, rollout_years: 4, mining_credit_cap_m: 35, from: 2028}
+  short:     {name: Five days of output lost, days_times: 0.25}
+  short_cap: {name: Tax credit cap and five days of output lost, days_times: 0.25, mining_credit_cap_m: 35, from: 2028}
+  long:      {name: Sixty days of output lost, days_times: 3}
+  long_cap:  {name: Tax credit cap and sixty days of output lost, days_times: 3, mining_credit_cap_m: 35, from: 2028}
+  no_hybrid: {name: No hybrids or battery swap, battery_only: true}
+  no_plan:   {name: Current settings without the Fortescue plan, no_plan: true}
 # Facts that exist today, in the order they are added in the test of what better data would buy.
 facts:
   Truck ages and orders: [Truck ages]
   Mine plans: [Mine life]
   Truck price quotes: [Diesel truck price, Battery truck price]
   Power and charging prices: [Electricity price, Charging equipment]
+  Conversion plans: [Output lost while converting, Shared site works]
   Fuel and fleet logs: ["Haul trucks' share of mine diesel", Trucks at each mine, Electricity per litre replaced]
 # What each input would take to pin down. kind: now = can be found out today; later = only time tells.
 refine:
@@ -103,7 +107,8 @@ refine:
   Year battery trucks are on sale: {kind: later, get: "First year of normal orders", where: "Trial results and maker announcements, checked twice a year"}
   Years to full rollout: {kind: later, get: "How fast supply and sites can ramp up", where: "Fortescue's rollout from 2028 is the first real test"}
   Growth in carbon price: {kind: later, get: "Safeguard unit price path", where: "2026-27 Safeguard review"}
-  Output lost while switching: {kind: now, get: "Days of output lost for each truck switched", where: "Miners' own shutdown plans; Fortescue's rollout and the BHP and Rio Tinto trials"}
+  Output lost while converting: {kind: now, get: "Days of the whole mine's output lost during a conversion", where: "Miners' own shutdown plans; Fortescue's rollout and the BHP and Rio Tinto trials"}
+  Shared site works: {kind: now, get: "Cost of the power connection, substations, lines and haul road changes", where: "Network connection quotes; Fortescue's and PLS's project reports"}
   Added cost of battery swap: {kind: now, get: "Price of a swap station and spare batteries for large trucks", where: "Chinese and Swedish suppliers; no 200 tonne swap truck is on sale yet"}
   Hybrid kit price: {kind: now, get: "Price of a hybrid kit for a 220 tonne truck", where: "Cummins First Mode, Rolls-Royce mtu"}
   Fuel a hybrid saves: {kind: now, get: "Fuel saved on Australian haul profiles, with and without plugging in", where: "Cummins trial at Caserones, scaled to pit depth"}

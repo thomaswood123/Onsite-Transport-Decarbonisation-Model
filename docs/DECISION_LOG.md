@@ -66,6 +66,11 @@
 | OD-60 | 23 Dec 2026 | Mines closed to fit coal demand are picked at random and shown as a chance of being open, never as a forecast | Proposed |
 | OD-61 | 23 Dec 2026 | Road trucks are split at 100 km from base. SERVO's electric share stands beyond that | Proposed, follows OD-10 |
 | OD-62 | 23 Dec 2026 | SERVO's highway program is run as a fifth policy, at SERVO's cost | Proposed |
+| OD-63 | 23 Dec 2026 | A mine converts as a whole site, so lost output falls on the whole mine. This replaces the truck-by-truck choice in OD-43 to OD-50 and the days in OD-57 | Agreed, Tom |
+| OD-64 | 23 Dec 2026 | A conversion loses 20 days of the mine's output, range 5 to 60, and pays for shared site works | Proposed |
+| OD-65 | 23 Dec 2026 | Support machines at open cuts can plug in only once the site has converted, and their saving counts towards the choice | Proposed |
+| OD-66 | 23 Dec 2026 | Underground mines, trains, depots and road fleets are still decided vehicle by vehicle | Proposed |
+| OD-67 | 23 Dec 2026 | Queensland coal mines left off the government's list of plans past 2050 are taken to end by 2050 | Proposed |
 
 ## Session log
 
@@ -161,3 +166,12 @@
 - Correction: earlier notes said SERVO had no truck results. It has national results from 18 to 22 December 2026, now used here.
 - Vehicle emissions fall 30% by 2050 on current settings (was 34%) and 44% with five policies (was 48% with four).
 - Next: end dates for mines without one, days of output lost from someone who has run a conversion, and yearly paths from KILN.
+
+### Session 15, 23 Dec 2026
+- Tom pointed out that a mine must convert as a whole. The mine decision was rebuilt as one choice for the site, and the four pilots were retired.
+- Large mines on batteries in 2050 fall from 45% to 3% of haulage on current settings, and from 70% to 66% with the credit cap.
+- Vehicle emissions fall 24% by 2050 on current settings (was 30%) and 42% with five policies (was 44%). The credit cap now cuts 47 Mt (was 22).
+- New output for each mine: the most days of output it could lose and still gain.
+- End dates added for nine Queensland coal mines and nine large WA mines.
+- Two faults were found and fixed before release: mines that gain by waiting were pushed to convert in 2050, and the truck price table stopped at 2050.
+- Next: days of output lost from someone who has run a conversion, end dates for Rio Tinto's mines, and yearly paths from KILN.

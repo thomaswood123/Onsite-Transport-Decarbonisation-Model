@@ -27,6 +27,8 @@ def weigh(cost: dict, can: dict, spread: float) -> dict:
     out = {k: np.where(can[k], pull(cost[k], spread), 0.0) for k in cost
            if k != "diesel" and k not in ELECTRIC}
     pair = [k for k in ELECTRIC if k in cost]
+    if not pair:
+        return out
     if len(pair) == 1:
         return out | {pair[0]: np.where(can[pair[0]], pull(cost[pair[0]], spread), 0.0)}
     a, b = (np.broadcast_to(can[k], np.broadcast_shapes(np.shape(can[k]), np.shape(d))) for k in pair)
@@ -116,4 +118,6 @@ def roll(now: np.ndarray, turnover: np.ndarray, size: np.ndarray, shares: dict) 
             due[k][:, at, np.minimum(y + turnover.astype(int), years + longest)] += new
             out[k][..., y] = stock[k]
         out["bought"][..., y] = need
+    total = np.maximum(sum(out[k] for k in names), 1e-12)
+    out["electric_share"] = 1 - (out["diesel"] + out.get("hybrid", 0.0)) / total
     return out

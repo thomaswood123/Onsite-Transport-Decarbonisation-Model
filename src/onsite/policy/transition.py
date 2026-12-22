@@ -10,7 +10,7 @@ from onsite.policy.mines import tri
 
 RANGED = ["extra", "power", "diesel_price", "ramp", "hydrogen_price", "hydrogen_extra", "hurdle",
           "swap", "hybrid", "lost", "servo", "coal"]
-KEY = ["move", "over_cap", "safeguard", "kind"]
+KEY = ["move", "over_cap", "safeguard", "kind", "big"]
 OPTIONS = ["battery", "swap", "hybrid", "hydrogen"]
 ELECTRIC = ["battery", "swap"]
 
@@ -56,7 +56,7 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
     def pick(r, name):
         r = [r["low"], r["central"], r["high"]] if isinstance(r, dict) else r
         lo, mid, hi = (np.atleast_1d(np.asarray(q, float))[None] for q in r)
-        return mid if u is None else tri(lo, mid, hi, u[name])
+        return mid if u is None or name not in u else tri(lo, mid, hi, u[name])
     dist = reg["truck_distance"]["value"]
     by_band = np.array([dist["price"].get(b, 1.0) for b in band])
     extra = pick(np.array([k["extra"] for k in kind]).T * by_band, "extra")
@@ -99,25 +99,29 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
     air = np.where(c.move.isin(cfg["underground"]), more["ventilation_per_litre"], 0.0)[None, :, None]
     swap, hyb, lost = (reg[k]["value"] for k in ("battery_swap", "plug_in_hybrid", "lost_output"))
     # Revenue lost while one vehicle is switched, A$ thousand, repaid over the years a buyer counts.
-    scale = 0.0 if run.get("lost") == "none" else pick(lost["range"], "lost")[..., None]
+    scale = 0.0 if run.get("lost") == "none" else pick(lost["range"], "lost")[..., None] * run.get("days_times", 1.0)
     worth = np.array([lost["moves"][m]["value"] for m in c.move])
     if run.get("lost") == "profit":
         worth = worth * lost["profit"]["other"]
     stop = {k: (worth * np.array([lost["moves"][m][k] for m in c.move]))[None, :, None] * scale
             for k in OPTIONS}
+    # A smaller open cut also converts as a whole: site works and trucks scrapped early, for each truck. Its support machines can then plug in, which counts towards the choice.
+    con = reg["site_conversion"]["value"]["small"]
+    whole = np.array([con[m]["works"] + con[m]["written_off"] * v[m]["price"] if m in con else 0.0
+                      for m in c.move])[None, :, None]
     spare = 1 + more["spare_battery_vehicles"]
     station = (x["charger"] * annuity(rate, 15))[..., None]
     drive = kl * x["kwh"][None, :, None] * power[..., None] / 1000
     keep = upkeep * (1 - x["saving"][None, :, None])
     out = {"diesel": p * own + kl * net + upkeep,
            "battery": spare * p * (1 + gap) * own + keep + drive - kl * air + station
-           + stop["battery"] * own}
+           + (stop["battery"] + whole) * own}
     never = np.full((1, len(c), years), 1e9)
     has = np.array([m in swap["moves"] for m in c.move])
     out["swap"] = np.where(
         has[None, :, None], (1 + swap["extra_vehicles"]["other"]) * p
         * (1 + gap * pick(swap["added_price"], "swap")[..., None]) * own + keep + drive * swap["power"]
-        - kl * air + station * swap["station"] + stop["swap"] * own, never)
+        - kl * air + station * swap["station"] + (stop["swap"] + whole) * own, never)
     hy = [hyb["moves"].get(m) for m in c.move]
     has_h = np.array([k is not None for k in hy])
     hz = {k: np.array([q[k] if q else 0.0 for q in hy], float) for k in ("extra", "cut", "plug", "on_sale",
@@ -133,7 +137,7 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
     cell = pick(h2["extra"], "hydrogen_extra")[..., None] * (1 - h2["extra_fall"]) ** y
     out["hydrogen"] = np.where(fits[None, :, None],
                                p * (1 + cell) * own + upkeep + kl * h2["kg_per_litre"] * gas - kl * air
-                               + stop["hydrogen"] * own, 1e9)
+                               + (stop["hydrogen"] + whole) * own, 1e9)
     now = np.arange(s, e + 1)
     reach = np.clip((now - s) / (cfg["suits_by"] - s), 0, 1)
     lasts = np.ones((len(c), years)) if lasting is None else lasting
@@ -171,10 +175,19 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
 
 
 def simulate(c: pd.DataFrame, size: np.ndarray, reg: dict, run: dict, policy: dict, cfg: dict,
-             u: dict | None = None, lasting: np.ndarray | None = None, servo: dict | None = None) -> dict:
+             u: dict | None = None, lasting: np.ndarray | None = None, servo: dict | None = None,
+             ready: dict | None = None) -> dict:
     """c needs move, vehicles, ml (fuel today), over_cap, safeguard, kl_each. size: groups x years, or
-    draws x groups x years. servo: electric share of long trips by run and truck type, from SERVO."""
+    draws x groups x years. servo: electric share of long trips by run and truck type, from SERVO. ready: for
+    groups of support machines at large mines, the share of their work at sites that have converted, draws x
+    years. Support machines can take electric options only at a converted site."""
     cost, z = costs(c, reg, run, policy, cfg, u, lasting)
+    pairs = support_pairs(c)
+    for g, h, litres in pairs:              # haulage counts what its support machines would save
+        gain = np.maximum(0, np.minimum(cost["diesel"], cost["hybrid"])[:, h] - cost["battery"][:, h])
+        gain = gain * z["suits"]["battery"][:, h] * litres / c.kl_each.iloc[h]
+        for k in ("battery", "swap", "hydrogen"):
+            cost[k][:, g] = cost[k][:, g] - gain
     v = reg["vehicle_costs"]["value"]
     far = (c.band.eq("far") if "band" in c else pd.Series(False, c.index)).to_numpy()
     now = np.where(far, 0.0, [v[m]["now"] for m in c.move])
@@ -185,6 +198,24 @@ def simulate(c: pd.DataFrame, size: np.ndarray, reg: dict, run: dict, policy: di
     shares = options.split(cost, z["suits"], z["limits"], reg["choice"]["value"]["spread"], floor)
     shape = np.broadcast_shapes(*(q.shape for q in shares.values()), (len(size) if size.ndim == 3 else 1, 1, 1))
     shares = {k: np.broadcast_to(q, shape) for k, q in shares.items()}
+    shares = {k: q.copy() for k, q in shares.items()}
+
+    def gate(h, open_):
+        for k in ("battery", "swap", "hydrogen"):
+            shut = shares[k][:, h] * (1 - open_)
+            shares[k][:, h] -= shut
+            back[:, h] += shut
+    back = np.zeros(shape)
+    for h, open_ in (ready or {}).items():
+        gate(h, open_)
+    for g, h, _ in pairs:
+        gate(h, options.roll(now[[g]], z["turnover"][[g]], size[..., [g], :], {
+            k: q[:, [g]] for k, q in shares.items()})["electric_share"][:, 0])
+    # What a site that has not converted would have bought: hybrids or diesel, in the usual proportions.
+    free = options.split({k: cost[k] for k in ("diesel", "hybrid")}, z["suits"], z["limits"],
+                         reg["choice"]["value"]["spread"])
+    for k in ("diesel", "hybrid"):
+        shares[k] += back * free[k]
     out = options.roll(now, z["turnover"], size, shares)
     bought = {k: out["bought"] * shares[k] for k in OPTIONS}
     if servo is not None and far.any():
@@ -214,6 +245,21 @@ def simulate(c: pd.DataFrame, size: np.ndarray, reg: dict, run: dict, policy: di
     out["lost_m"] = sum(np.maximum(0, np.diff(out[k], prepend=out[k][..., :1])) * z["stop"][k]
                         for k in OPTIONS) * many
     return out | {"cost": cost, "sales": shares}
+
+
+def support_pairs(c: pd.DataFrame) -> list[tuple[int, int, float]]:
+    """Rows of small surface mines' haulage and support machines that go together, and the support machines'
+    fuel for each haul truck, kL."""
+    if "big" not in c:
+        return []
+    key = [k for k in KEY if k != "move"]
+    haul = {tuple(r): i for i, r in enumerate(c[key].itertuples(index=False)) if c.move.iloc[i] == "pit_haul"}
+    out = []
+    for h, r in enumerate(c[key].itertuples(index=False)):
+        if c.move.iloc[h] == "mine_support" and tuple(r) in haul:
+            g = haul[tuple(r)]
+            out.append((g, h, c.ml.iloc[h] / c.ml.iloc[g] * c.kl_each.iloc[g]))
+    return out
 
 
 def site_groups(master: pd.DataFrame, classes: pd.DataFrame, road_sites: set, cfg: dict,
@@ -256,7 +302,8 @@ def site_groups(master: pd.DataFrame, classes: pd.DataFrame, road_sites: set, cf
         main = max(who, key=who.get)
         mine = code[:1] in ("6", "7", "8") or "trains" in got
         rows += [{"site_id": r.site_id, "move": k, "ml": v, "over_cap": bool(mine and main in over),
-                  "safeguard": "Safeguard" in str(r.source_list), "kind": shuts.get(r.site_id, "")} for k, v in got.items() if v > 0]
+                  "safeguard": "Safeguard" in str(r.source_list), "kind": shuts.get(r.site_id, ""),
+                  "big": k == "mine_support" and c == "open_cut"} for k, v in got.items() if v > 0]
     return pd.DataFrame(rows)
 
 
@@ -271,6 +318,7 @@ def groups(sites: pd.DataFrame, moves: pd.DataFrame, reg: dict, haul_kl: float) 
     skip = ["pit_haul", "mine_support", "ug_haul", "ug_crew", "trains"]        # all at named sites
     b = pd.DataFrame({"move": [k for k in m.index if k not in skip]})
     b["ml"], b["over_cap"], b["safeguard"], b["kind"] = b.move.map(rest), False, False, ""
+    b["big"] = False
     out = pd.concat([g.assign(named=True), b.assign(named=False)], ignore_index=True)
     v = reg["vehicle_costs"]["value"]
     kl = m.fuel_ml * 1000 / m.vehicles
@@ -335,7 +383,7 @@ def left_open(g: pd.DataFrame, sites: pd.DataFrame, ends: pd.DataFrame, last: np
     for i, r in enumerate(g.itertuples()):
         if not r.named or r.kind == "":
             continue
-        s = sites[(sites[KEY] == [r.move, r.over_cap, r.safeguard, r.kind]).all(axis=1)]
+        s = sites[(sites[KEY] == [getattr(r, k) for k in KEY]).all(axis=1)]
         w, k = s.ml.to_numpy() / s.ml.sum(), at.get_indexer(s.site_id)
         on = (last[:, k, None] >= years) * w[None, :, None]
         long = (last[:, k, None] >= years + 6) * w[None, :, None]
@@ -367,11 +415,82 @@ def servo_shares(classes: pd.DataFrame, totals: pd.DataFrame, cfg: dict) -> dict
     return out
 
 
+LINKS = {"Diesel price": "diesel_price", "Electricity price": "power", "Return buyers need": "hurdle",
+         "Output lost while converting": "lost", "Added cost of battery swap": "swap",
+         "Fuel a hybrid saves": "hybrid"}
+
+
 def link(u: dict) -> dict:
-    """The haul truck run shares its draws with the rest, so a high diesel price is high for all."""
-    return {"Diesel price": u["diesel_price"], "Electricity price": u["power"],
-            "Return buyers need": u["hurdle"], "Output lost while switching": u["lost"],
-            "Added cost of battery swap": u["swap"], "Fuel a hybrid saves": u["hybrid"]}
+    """The large mine run shares its draws with the rest, so a high diesel price is high for all."""
+    return {name: u[k] for name, k in LINKS.items()}
+
+
+def plug_in(m: pd.DataFrame, reg: dict, policy: dict, cfg: dict, kl_each: float, part: float, long: int):
+    """Makes the function that gives the yearly saving at each large mine if its support machines that suit
+    batteries run on them, A$ million (draws x mines x years), against the cheaper of diesel and hybrid. Only a
+    converted site can plug them in. part: support machines' share of site diesel. After the last year the
+    saving is held."""
+    c = pd.DataFrame({"move": "mine_support", "over_cap": [False, True], "safeguard": True, "kl_each": kl_each,
+                      "ml": 1.0, "vehicles": 1.0})
+    which, ml = m.over_cap.astype(int).to_numpy(), m.diesel_ml.to_numpy() * part
+
+    def saving(run, drawn=None):
+        u = drawn and {k: drawn[name][:, :1] for name, k in LINKS.items() if k != "lost"}
+        cost, z = costs(c, reg, run, policy, cfg, u)
+        other = cost["diesel"] if run.get("battery_only") else np.minimum(cost["diesel"], cost["hybrid"])
+        each = np.maximum(0, other - cost["battery"]) / kl_each * z["suits"]["battery"]            # A$ m per ML
+        each = np.concatenate([each, np.repeat(each[..., -1:], long - each.shape[-1], -1)], -1)
+        return each[:, which] * ml[None, :, None]
+    return saving
+
+
+def converted(h: dict, m: pd.DataFrame, sites: pd.DataFrame, g: pd.DataFrame, mean: bool) -> dict:
+    """For each group of support machines at large mines: the share of its work at sites that have converted
+    (ready) and the same with machines renewed over the years since (ramp), draws x years. Work that moves to a new
+    mine counts as converted if that mine is electric. mean: use the average of all draws."""
+    b = sites[sites.big].set_index("site_id").reindex(m.site_id)
+    if b.ml.isna().any():
+        raise ValueError("a large mine has no support machines")
+    group = pd.MultiIndex.from_frame(b[KEY])
+    ml, out = b.ml.to_numpy()[None, :, None], {}
+    new = (h["new_electric"] > 0).astype(float)
+    fresh = {"ready": new, "ramp": new}
+    for i in np.flatnonzero(g.big):
+        on = np.flatnonzero(group == tuple(g.loc[i, KEY]))
+        still = (h["work"][:, on] > 0) * ml[:, on]
+        coal = g.kind[i] == "coal"
+        top = {k: h[k][:, on] * ml[:, on] + (0 if coal else fresh[k][:, on] * ml[:, on]) for k in fresh}
+        low = still if coal else np.broadcast_to(ml[:, on], still.shape)
+        if mean:
+            low, top = low.mean(0, keepdims=True), {k: v.mean(0, keepdims=True) for k, v in top.items()}
+        out[i] = {k: v.sum(1) / np.maximum(low.sum(1), 1e-9) for k, v in top.items()}
+    return out
+
+
+def big_support(s: pd.DataFrame, m: pd.DataFrame, g: pd.DataFrame, size: np.ndarray, o: dict, never: dict,
+                conv: dict, h: dict, mean: bool) -> dict:
+    """Support machines at each large mine: draws x mines x years. A site's result lies between that of a
+    site that never converts and its group's, by how long ago the site converted. never: result of simulate
+    for the big groups alone, with no site converted."""
+    b = s[s.big].set_index("site_id").reindex(m.site_id)
+    rows = np.flatnonzero(g.big)
+    at = pd.MultiIndex.from_frame(g.loc[rows, KEY]).get_indexer(pd.MultiIndex.from_frame(b[KEY]))
+    size = (size if size.ndim == 3 else size[None])
+    if mean:
+        size = size.mean(0, keepdims=True)
+    unit = np.maximum(size[:, rows], 1e-9) * g.ml.to_numpy()[None, rows, None]
+    open_, ramp = (h["work"] > 0).astype(float), h["ramp"]
+    if mean:
+        open_, ramp = open_.mean(0, keepdims=True), ramp.mean(0, keepdims=True)
+    group_ramp = np.stack([conv[i]["ramp"] for i in rows], 1)
+    ml, out = b.ml.to_numpy()[None, :, None], {}
+    for k in ("fossil_ml", "renewable_ml", "power_gwh", "hydrogen_kt"):
+        if not mean and k != "fossil_ml":
+            continue
+        f, f0 = o[k][:, rows] / unit, never[k] / unit
+        per = np.where(group_ramp > 1e-6, (f - f0) / np.maximum(group_ramp, 1e-6), 0.0)
+        out[k] = ml * np.maximum(0, f0[:, at] * open_ + per[:, at] * ramp)
+    return out
 
 
 def national(g: pd.DataFrame, size: np.ndarray, o: dict, haul: dict, fixed_ml: np.ndarray,
@@ -397,32 +516,32 @@ def national(g: pd.DataFrame, size: np.ndarray, o: dict, haul: dict, fixed_ml: n
     return pd.concat(rows).groupby(["move", "band", "step"], as_index=False).sum()
 
 
-def haul_total(h: dict, coal: np.ndarray, trucks: np.ndarray) -> dict:
-    """Haulage at every large mine by draw and year. Work at mines other than coal that close is taken up
-    by others with the same mix."""
+def haul_total(h: dict, coal: np.ndarray) -> dict:
+    """Haulage at every large mine by draw and year. Work at mines other than coal that close moves to new
+    mines, which choose their trucks afresh."""
+    new = {"liquid": "new_ml", "work": "new_work", "power_gwh": "new_gwh", "electric": "new_electric",
+           "battery": "new_electric", "hybrid": "new_hybrid"}
     out = {}
-    for name, k in (("liquid", "diesel_ml"), ("work", "work"), ("power_gwh", "power_gwh"),
-                    ("lost_m", "lost_m"), *((q, q) for q in ("electric", *OPTIONS))):
-        v = h[k]
-        rest = ~coal
-        still = h["work"][:, rest].sum(1)
-        back = trucks[:, rest].sum(1)[:, None] / np.maximum(still, 1e-9)
-        out[name] = v[:, coal].sum(1) + v[:, rest].sum(1) * back
+    for name in ("liquid", "work", "power_gwh", "lost_m", "electric", *OPTIONS):
+        out[name] = h["diesel_ml" if name == "liquid" else name].sum(1)
+        if name in new:
+            out[name] = out[name] + h[new[name]][:, ~coal].sum(1)
     return out
 
 
 def by_site(s: pd.DataFrame, g: pd.DataFrame, size: np.ndarray, o: dict, spread: dict, size_r: np.ndarray,
             open_: pd.DataFrame, haul: dict, renewable: np.ndarray, tonnes: float,
-            steps: list[int]) -> pd.DataFrame:
+            steps: list[int], support: dict) -> pd.DataFrame:
     """Each site takes the path of its groups, times the chance that it is still open. haul: by large mine,
-    share of today's fuel still burnt and power drawn, by year."""
+    share of today's fuel still burnt and power drawn, by year. support: the same for support machines at
+    those mines, from big_support, with low and high in ML."""
     key = g[g.named].reset_index().set_index(KEY)["index"]
     per = g.ml.to_numpy()
     mean = (size if size.ndim == 3 else size[None]).mean(0)
     unit = np.maximum(mean, 1e-9) * per[:, None]                  # today's fuel for the work still running
     ends_ = np.percentile(spread["fossil_ml"] / np.maximum(size_r, 1e-9), [10, 90], axis=0) \
         / per[None, :, None]
-    named = s[~s.move.isin(["large_haul", "fixed"])]
+    named = s[~s.move.isin(["large_haul", "fixed"]) & ~s.big]
     at = key.reindex(pd.MultiIndex.from_frame(named[KEY])).to_numpy()
     f = s[s.move.eq("fixed")]
     everyone = np.ones(mean.shape[1])
@@ -448,6 +567,12 @@ def by_site(s: pd.DataFrame, g: pd.DataFrame, size: np.ndarray, o: dict, spread:
         h["low_t"], h["high_t"] = (haul["ml"] * q[:, y] * (1 - renewable[y]) * tonnes * 1000
                                    for q in (haul["low"], haul["high"]))
         out.append(h)
+        b = pd.DataFrame({"site_id": haul["sites"], "move": "mine_support", "step": y,
+                          "lost_m": o["lost_m"].mean(0)[:, y][support["group"]] * support["part"]})
+        for k in ("fossil_ml", "renewable_ml", "power_gwh", "hydrogen_kt"):
+            b[k] = support[k][0, :, y]
+        b["low_t"], b["high_t"] = (support[q][:, y] * tonnes * 1000 for q in ("low", "high"))
+        out.append(b)
         still, ml = chance(f.site_id, y), f.ml.to_numpy()
         burnt = ml * (1 - renewable[y])
         out.append(pd.DataFrame({

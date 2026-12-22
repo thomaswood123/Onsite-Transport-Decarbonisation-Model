@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 1.4, 23 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 1.5, 23 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -460,7 +460,7 @@ Large battery trucks are not yet a normal purchase option. BHP and Rio Tinto beg
 
 Decisions are made for each **asset group**: one site, one equipment class, one age band.
 
-**Step 1. Is there a decision this year?** Triggers are end of life, engine rebuild, fleet expansion, mining contract renewal, or a policy obligation. Early retirement is allowed only if the full cost of a new option beats the running cost alone of the old asset.
+**Step 1. Is there a decision this year?** Triggers are end of life, engine rebuild, fleet expansion, mining contract renewal, or a policy obligation. At large mines, trucks are retired early only as part of a whole-site conversion.
 
 **Step 2. Which options are possible?** Each must pass every gate:
 - commercially available in that class and year
@@ -469,7 +469,7 @@ Decisions are made for each **asset group**: one site, one equipment class, one 
 - power or fuel available by then, using KILN headroom and connection lead time
 - within manufacturer supply limits for Australia
 
-**Step 3. What does each cost?** Annualised cost per unit of work:
+**Step 3. What does each cost?** For large mines, see the next heading. For the rest, annualised cost per unit of work:
 
     capital + maintenance + energy + infrastructure share + lost productivity
       + carbon cost - grants - tax effects
@@ -490,21 +490,28 @@ Infrastructure is shared across the site and lumpy, so step 3 compares whole-sit
 
 **Step 6. Update the site.** Roll stock, fuel, electricity and emissions forward a year, then repeat.
 
-### Pilots: diesel against fixed charging
+### Large mines: one decision for the whole site
 
-Four pilot cases compare diesel with fixed-charging battery trucks only. Run `python -m onsite pilots`. Inputs are OT-020 to OT-036 and OT-045.
+A mine cannot switch one truck at a time (Tom, 23 Dec 2026). Power supply, chargers, haul roads, crews and workshops change together. So each large open-cut mine makes one choice for the site (src/onsite/decision/site.py, OT-045 and OT-047).
 
-| Pilot | Trucks | Battery truck cost against diesel, 2031 | Battery share 2040, current settings | With fuel tax credit cap | With $88 carbon price |
-|---|---|---|---|---|---|
-| Jimblebar | 75 | 17% more | 17% (2 to 31%) | 48% (14 to 52%) | 21% (2 to 33%) |
-| Goonyella Riverside | 107 | 6% more | 23% (7 to 29%) | 31% (15 to 38%) | 25% (9 to 31%) |
-| Tropicana | 32 | Over twice as much | 0% | 0% | 0% |
-| City store runs | 1,036 | 13% less | 84% | Not affected | Not affected |
+1. **Carry on.** Each truck is renewed after 14 years with diesel or a hybrid, whichever is cheaper. Hybrids need no site conversion.
+2. **Convert in a given year.** The whole fleet changes over two years.
+3. **Gain** = what carrying on would cost, less what converting costs, over the years the mine has left and at the return the owner needs:
 
-Brackets hold 80% of 600 random runs. Counting lost output took Jimblebar's central share from 35% to 17%. Tropicana's open pit is planned to end in 2027, so nothing could be paid back.
+       fuel, power and upkeep saved on haul trucks
+       + saving on support machines, which can plug in only once the site has converted
+       - price of battery trucks - value lost in trucks replaced early
+       - chargers - shared site works - output lost by the whole mine
 
-- **The cap is the stronger lever.** At BHP's and BMA's fuel use, every litre loses 53.7 cents. That matches a $198 carbon price, against $39 today.
-- **Truck replacement dates set the timing.** BHP bought 62 new diesel trucks for Jimblebar, due from 2037 to 2041.
+4. The mine converts in the year that gains most, no sooner than its place in the supply queue. Years up to 2060 are compared, so a mine that gains by waiting is not pushed to convert by 2050.
+5. Owners differ. Each gets a random leaning, so some convert at a small loss and some hold out for more.
+6. When a mine other than coal closes, a new mine takes over the work and chooses afresh. It loses no output and scraps nothing.
+
+Shared site works are $40 million plus $0.7 million for each ML of site diesel. With chargers that is about $1.6 to 1.9 million per ML at a large mine, against about $1.9 million in Fortescue's budget. Trucks due up to four years before a conversion are kept going until then.
+
+**Who else converts as a whole.** Smaller open cuts carry the same costs, spread over their trucks, and their support machines follow haulage. Underground mines are decided machine by machine, because the Macassa mine in Canada built up its battery fleet from 2011 with diesel still running. So are trains, depots and road fleets.
+
+This replaces the four pilots, which compared one truck with another.
 
 ### The options each buyer has
 
@@ -520,23 +527,22 @@ Fixed charging and swap are compared with each other first, then stand as one ch
 
 ### Opportunity cost: output lost while a site converts
 
-Switching stops work for a while, and that is charged to each option at full revenue, as Tom asked (OT-045).
+Lost output is charged at full revenue, as Tom asked (OT-045). At a mine it falls on the whole site, not on the trucks being changed.
 
-    lost output = days lost x revenue one vehicle's work brings in a day
+    lost output = days of the whole mine's output lost x value of a day's output
 
-- A haul truck moving to fixed charging costs six days of its output, swap five, a hybrid three and hydrogen ten. The days are net of stockpiles and spare trucks.
-- Revenue is national export earnings by mineral, spread over the model's haul trucks: $270,000 a day for iron ore, $200,000 for gold and $75,000 for coal.
-- That is $1.6 million for each truck switched at an iron ore mine and $0.45 million at a coal mine.
-- Lost output and chargers must be paid back before the site shuts.
-- **No public figure for days lost was found.** The days are judgement, with a range of 0.3 to 2.5 times. Only one conversion time is published: six days for a Janus road truck.
+- **Days.** 20 for fixed charging, 18 for swap and 25 for hydrogen, with a range of 5 to 60. They are net of stockpiles, spare trucks and extra shifts. **No public figure was found, so this is a judgement.** For scale, Rio Tinto planned a two-week shutdown at Hope Downs 4 in 2017.
+- **Value of a day.** National export earnings by mineral, spread over the model's haul trucks: $270,000 a truck a day for iron ore, $200,000 for gold and $75,000 for coal.
+- **Result.** 20 days costs a typical iron ore mine $205 million and a typical coal mine $62 million.
+- **Other vehicles** lose the output of the vehicle being changed: 6 days for an underground truck, 10 for a locomotive, 2 to 4 for a road truck.
 
-Leaving lost output out would cut a further 13 Mt by 2050. Counting lost profit instead of revenue would cut 7 Mt.
+Because the days are so uncertain, the model also gives the most days each mine could lose and still gain (02_processed/mines_cases.csv). Ore not dug this year could be sold later, which would lower the true cost. That is not counted.
 
 ### When sites shut
 
 Settings are in config/closures.yaml, and results by site in 02_processed/site_closures.csv.
 
-1. 39 of 95 coal mines with diesel have a published end date, mostly from the NSW consent table of May 2024. Each has a range, because consents are often extended.
+1. 48 of 95 coal mines with diesel have a published end date. NSW dates come from the consent table of May 2024. Queensland dates come from owners, Global Energy Monitor and a government list of the 12 mines whose plans ran past 2050 (January 2022). Queensland mines left off that list are taken to end by 2050. Nine large WA mines also have dates, such as the Super Pit in 2034 and Roy Hill in about 2035. Each date has a range, because consents are often extended.
 2. Total coal output follows a path half way between the government's emissions projections and Treasury's net zero modelling, which differ widely (total coal down 15 to 26% against 42 to 51% by 2035). Thermal and metallurgical coal have separate paths.
 3. Where dates and demand do not match, mines are closed or extended at random, 300 times. A mine's result is the chance that it is still open, not a forecast.
 4. Coal work that ends is not replaced. Other mines draw a life from reserves, and their work moves to new mines in the national total.
@@ -550,24 +556,30 @@ Weighted by fuel, 61% of today's coal mining is still running in 2040 and 50% in
 
 | Case | Battery share 2035 | 2040 (likely range) | 2050 (likely range) | Hybrid share 2040 |
 |---|---|---|---|---|
-| Current settings | 12% | 19% (10 to 26%) | 45% (16 to 68%) | 27% |
-| Fuel tax credit cap | 13% | 29% (16 to 35%) | 70% (35 to 85%) | 32% |
-| $88 carbon price | 12% | 20% (11 to 28%) | 48% (18 to 71%) | 28% |
-| Cap and four-year ramp-up | 17% | 33% (17 to 43%) | 72% (36 to 87%) | 29% |
-| Without Fortescue's plan | 3% | 11% (2 to 19%) | 39% (8 to 65%) | 29% |
+| Current settings | 9% | 8% (6 to 21%) | 3% (1 to 55%) | 24% |
+| Fuel tax credit cap | 14% | 44% (11 to 48%) | 66% (18 to 84%) | 16% |
+| $88 carbon price | 9% | 8% (6 to 23%) | 6% (1 to 57%) | 25% |
+| Cap and four-year ramp-up | 24% | 47% (14 to 58%) | 67% (22 to 87%) | 15% |
+| Five days lost | 9% | 8% (7 to 29%) | 27% (1 to 82%) | 23% |
+| Cap and five days lost | 18% | 61% (16 to 67%) | 88% (44 to 96%) | 10% |
+| Cap and sixty days lost | 9% | 19% (7 to 30%) | 45% (1 to 56%) | 23% |
+| No hybrids or battery swap | 9% | 8% (6 to 24%) | 32% (1 to 57%) | 0% |
+| Without Fortescue's plan | 0% | 0% (0 to 13%) | 0% (0 to 53%) | 27% |
 
-Shares are for mines still open. Battery counts fixed charging and swap.
+Shares are for mines still open. Battery counts fixed charging and swap. The central line sits low in its range: the average of all random runs is 18% in 2050 on current settings and 54% with the cap.
 
-- **Hybrids take early orders.** They are expected on sale in 2029 and cost less to fit. No plug-in hybrid haul truck is on sale yet: kits on trial recover braking energy only, and the plug-in part is a judgement.
-- **Battery swap is level with fixed charging** at large iron ore, gold and lithium mines, and dearer at coal mines.
-- **The end date is now the fact to find first.** Alone it causes 28% of the uncertainty at one mine, and truck ages 10%. Nationally, the two truck prices cause 15% and 14%.
+- **On current settings no large mine could bear 20 days of lost output.** Ten could bear any at all. Only Fortescue's plan puts battery trucks to work, and that share falls as its mines close.
+- **With the cap, 20 mines could, all of them coal.** A quarter of coal mines could bear more than 55 days. The best iron ore mine could bear 19 and a typical one 13.
+- **Fortescue's plan loses money on these inputs.** Either its costs are lower or it counts things left out here.
+- **Hybrids work against conversion.** They take away much of the saving that would pay for it. Without hybrids or swap, 32% of haulage would be on batteries in 2050, not 3%.
+- **The end date is the fact to find first.** Alone it causes 70% of the uncertainty at one mine and 10% nationally, the most in both cases. Diesel price and the two truck prices cause 7% each nationally.
 - **The cap falls on few companies.** 27 groups claim more than $35 million a year on this model's figures, and burn 82% of mine diesel.
 
-**Outside check.** Grattan has 18% of haul trucks on batteries in 2050 without new policy, and 64% under its full plan. This model is at 45% and 70% with the cap. Grattan compares only diesel and battery, and has coal mines burning 11% more diesel in 2050 than now.
+**Outside check.** Grattan has 18% of haul trucks on batteries in 2050 without new policy, and 64% under its full plan. This model is at 3% and 66% with the cap. Grattan compares only diesel and battery, one truck at a time, and has coal mines burning 11% more diesel in 2050 than now.
 
 ### Paths to 2050 for every vehicle group and site
 
-`python -m onsite paths` gives every vehicle group and named site a yearly path. Inputs are OT-037 to OT-046 and settings are in config/transition.yaml.
+`python -m onsite paths` gives every vehicle group and named site a yearly path. Inputs are OT-037 to OT-047 and settings are in config/transition.yaml.
 
 1. Each year, vehicles that reach the end of their life, plus growth, are bought new.
 2. Buyers compare the yearly cost of every option. Near-equal costs split the choice.
@@ -578,13 +590,13 @@ Shares are for mines still open. Battery counts fixed charging and swap.
 
 | Policy | Emissions 2040, Mt | 2050, Mt | Cut 2026 to 2050, Mt | Cost |
 |---|---|---|---|---|
-| Current settings (75.8 Mt in 2026) | 61.9 | 53.1 (50 to 59) | | |
-| Fuel tax credit cap | 60.9 | 50.9 | 22 | Saves government $30 billion |
-| $88 carbon price | 61.8 | 52.9 | 3 | Small |
-| Electric truck vouchers | 60.6 | 51.1 | 26 | $5.6 billion, $217 a tonne |
-| 10% renewable diesel mandate | 56.0 | 48.0 | 116 | $71 billion to fuel users, $609 a tonne |
-| SERVO's highway program | 61.4 | 51.5 | 13 | $1.1 billion, $80 a tonne |
-| All five | 53.2 | 42.4 | 175 | |
+| Current settings (75.8 Mt in 2026) | 64.0 | 57.4 (53 to 63) | | |
+| Fuel tax credit cap | 61.5 | 53.1 | 47 | Saves government $32 billion |
+| $88 carbon price | 64.0 | 57.2 | 3 | Small |
+| Electric truck vouchers | 62.7 | 55.5 | 26 | $5.6 billion, $217 a tonne |
+| 10% renewable diesel mandate | 57.8 | 51.9 | 121 | $74 billion to fuel users, $609 a tonne |
+| SERVO's highway program | 63.5 | 55.8 | 13 | $1.1 billion, $80 a tonne |
+| All five | 53.7 | 44.2 | 203 |  |
 
 Costs are not discounted, and lost fuel excise is not counted. SERVO supplies the cost of its program and of grants for long-trip trucks.
 
@@ -592,19 +604,21 @@ Costs are not discounted, and lost fuel excise is not counted. SERVO supplies th
 
 | Change | 2050, Mt | 2026 to 2050, Mt |
 |---|---|---|
-| No coal mine or coal power station shuts | +1.9 | +52 |
-| No battery swap or hybrids | -0.5 | +36 |
-| Coal follows the official emissions projections | +0.9 | +29 |
-| Lost profit counted, not revenue | -0.7 | -7 |
-| No output lost while switching | -1.2 | -13 |
-| Coal follows Treasury's modelling | -0.9 | -28 |
+| No coal mine or coal power station shuts | +4.5 | +72 |
+| Coal follows the official emissions projections | +2.0 | +38 |
+| No battery swap or hybrids | -0.7 | +34 |
+| Three times the days lost, so 60 at a mine | +1.2 | +14 |
+| Lost profit counted instead of lost revenue | -1.7 | -15 |
+| A quarter of the days lost, so 5 at a mine | -1.8 | -16 |
+| No output lost while switching | -2.7 | -24 |
+| Coal follows Treasury's net zero modelling | -2.0 | -38 |
 
 **What it shows**
-- **Hybrids help early and cost a little later.** They cut 36 Mt over 25 years, but 2050 emissions are slightly higher with them, because some buyers would otherwise have waited for a full battery truck.
+- **Hybrids help early and cost a little later.** They cut 34 Mt over 25 years, but 2050 emissions are slightly higher with them, because some buyers would otherwise have waited for a full battery truck.
 - **Closures matter more than most policies.** Only the renewable diesel mandate cuts more.
 - **The busiest freight trucks switch first.** For the hardest-working third, battery is cheaper from between 2028 and 2038 in most freight groups. For the middle third it mostly does not pay before 2050.
-- **The problem moves from mines to freight and farms.** Mines go from 30% of these emissions to 16% by 2050. Road trucks go from 30% to 45%.
-- **Trolley lines** pay if they cost under $1.7 million a haul truck at a typical large mine, or $2.7 million with the cap. No public cost was found, so trolley is not in the paths.
+- **The problem moves from mines to freight and farms.** Mines go from 30% of these emissions to 22% by 2050. Road trucks go from 30% to 41%.
+- **Trolley lines** pay if they cost under $1.5 million a haul truck at a typical large mine, or $2.7 million with the cap. No public cost was found, so trolley is not in the paths.
 
 **Outside checks**
 
@@ -706,7 +720,7 @@ Metal mines are not a fair test, because their diesel was worked out from the sa
 
 **By year.** The test now runs to 2050 on the shared table, for the 143 fair sites with rows from the models (02_processed/limit_test.csv). The same 17 sites are over in every year and no new one goes over. They stay over because KILN's heat is held flat.
 
-**Power.** At 27 of 165 sites with a KILN figure, charging in 2040 would use more power than the whole site does now. By 2050 it is 61 of 181 (02_processed/power_test.csv, low confidence).
+**Power.** At 15 of 141 sites with a KILN figure, charging in 2040 would use more power than the whole site does now. By 2050 it is 16 of 153 (02_processed/power_test.csv, low confidence).
 
 **Electricity.** Replacing off-road diesel at the 92 open-cut mines with batteries would need about 20 to 33 TWh a year, against 7.7 TWh of current use in KILN, or up to 4.3 times (OT-016, low confidence). The high figure takes diesel engines as 40% efficient; the low figure uses 24%, measured from tank to wheel.
 
@@ -725,27 +739,27 @@ Where the three compete for the same grid headroom, a stated allocation rule is 
 |---|---|---|
 | 1. Diesel baseline | CER table, gas method, back-tests | Built; needs your review |
 | 2. Fleet evidence | Counts for the 20 largest diesel sites, then the rest of wave 1 | In progress. Done when the diesel balance closes at each of the 20 |
-| 3. Pilot | Full decision method on contrasting sites | First version built for haul trucks at three mines and city store runs. Done when a mining specialist agrees the results make sense |
+| 3. Pilot | Full decision method on contrasting sites | Four pilots were built, then replaced by the whole-mine decision at 92 mines. Done when a mining specialist agrees the results make sense |
 | 4. Policy | Levers and scenarios across wave 1 | First version built for every vehicle group: credit cap, carbon price, vouchers, a renewable diesel mandate and SERVO's highway program |
 | 5. Connection | Shared ledger with SERVO, then KILN | Onsite and KILN rows and SERVO's long-trip share are in. Done when KILN gives yearly paths and no site exceeds its emissions ceiling |
 | 6. Expansion | NPI, networks, then all businesses | Started. Done when fuel matches national statistics by state and industry |
 
 Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut coal mine (Goonyella Riverside or Peak Downs), one off-grid gold mine using gas and diesel (Tropicana), one private rail system (Pilbara Rail Operations) and one port or alumina refinery.
 
-**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles`, `business`, `archetypes`, `pilots`, `mines` and `paths` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN. Live page: https://claude.ai/artifact/KNMeAJzUB81tA2FtHK7DTY
+**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles`, `business`, `archetypes`, `mines` and `paths` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN. Live page: https://claude.ai/artifact/KNMeAJzUB81tA2FtHK7DTY
 
 ## 9. Are the inputs confirmed?
 
-01_evidence/input_register.csv lists 132 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
+01_evidence/input_register.csv lists 136 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
 
 | Result | Inputs | High effect |
 |---|---|---|
 | Confirmed by two independent sources | 20 | 11 |
 | Set by rule, so others can only repeat it | 5 | 2 |
 | Second source rests on the same data or people | 11 | 4 |
-| Sources differ | 31 | 15 |
-| One source | 40 | 10 |
-| Judgement | 25 | 8 |
+| Sources differ | 33 | 17 |
+| One source | 41 | 11 |
+| Judgement | 26 | 8 |
 
 Single published counts at 28 other sites are one line in the register.
 
@@ -756,6 +770,6 @@ The differences that matter most are mining diesel (7,763 to about 9,600 ML, wit
 - **Generators inside the diesel total.** Remote sites may burn much of their diesel for power, which would overstate trucks.
 - **Published factors versus site methods.** The gas method assumes default factors. Sites using other methods will be misread.
 - **Emission factors.** The rail and heavy road split was inferred from operator data, and all four rows need checking against the official workbook.
-- **Mine life.** The largest uncertainty at a single mine. 56 of 95 coal mines have no published end date here, and the two official coal outlooks differ widely.
-- **Days of output lost.** Rests on judgement alone, and matters most at iron ore mines.
+- **Mine life.** The largest uncertainty at a single mine. 47 of 95 coal mines have no published end date here, and the two official coal outlooks differ widely.
+- **Days of output lost.** Rests on judgement alone. At 5 days a quarter of large mine haulage is electric by 2050 without new policy; at 20 or more almost none is.
 - **Mine type list.** The underground and mixed lists were set from general knowledge and need review. They now decide the fleet at 64 sites.

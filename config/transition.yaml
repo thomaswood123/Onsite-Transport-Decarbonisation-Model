@@ -16,6 +16,8 @@ runs:
 # One change at a time to the current settings, central case only.
 tests:
   battery_only:   {name: No battery swap or hybrids, battery_only: true}
+  short:          {name: "A quarter of the days lost, so 5 at a mine", days_times: 0.25}
+  long:           {name: "Three times the days lost, so 60 at a mine", days_times: 3}
   no_lost:        {name: No output lost while switching, lost: none}
   lost_profit:    {name: Lost profit counted instead of lost revenue, lost: profit}
   coal_slow:      {name: Coal follows the official emissions projections, coal: slow}

@@ -588,19 +588,21 @@
   date: 2026-12-23
 - id: OT-045
   name: lost_output
-  # days: days of one vehicle's output lost for each vehicle switched, after stockpiles and spare
-  # vehicles are used, for site works, commissioning and learning. haul_value and value: revenue that one
-  # vehicle's work brings in, A$ thousand a day. profit: share of that revenue that is profit, used only
+  # site_days: days of the whole mine's output lost when it converts, after stockpiles, spare trucks and
+  # extra shifts are used. A mine converts once, as a whole. haul_value: revenue that one haul truck's work
+  # brings in, A$ thousand a day, so a mine's day is that times its trucks. moves: for other vehicles, the
+  # days of one vehicle's output lost for each vehicle switched. Smaller open cuts also convert as a whole, so
+  # pit_haul carries the full site_days. Underground mines have changed over a few machines at a time (Macassa). profit: share of that revenue that is profit, used only
   # in the test where lost profit is counted in place of lost revenue.
   value:
-    range: {low: 0.3, central: 1.0, high: 2.5}
-    haul_days: {battery: 6, swap: 5, hybrid: 3, hydrogen: 10}
+    range: {low: 0.25, central: 1.0, high: 3.0}
+    site_days: {battery: 20, swap: 18, hydrogen: 25}
     haul_value: {iron: 270, coal: 75, gold: 200, lithium: 200, bauxite: 110, other: 100}
     profit: {iron: 0.65, coal: 0.25, gold: 0.50, lithium: 0.40, bauxite: 0.30, other: 0.30}
     moves:
-      pit_haul:       {value: 15,  battery: 6, swap: 5, hybrid: 3, hydrogen: 10}
-      ug_haul:        {value: 100, battery: 6, swap: 4, hybrid: 2, hydrogen: 10}
-      mine_support:   {value: 30,  battery: 3, swap: 3, hybrid: 1, hydrogen: 5}
+      pit_haul:       {value: 15,  battery: 20, swap: 18, hybrid: 1, hydrogen: 25}
+      ug_haul:        {value: 100, battery: 6, swap: 5, hybrid: 1, hydrogen: 10}
+      mine_support:   {value: 30,  battery: 0, swap: 0, hybrid: 0.5, hydrogen: 0}
       farm_machines:  {value: 0.6, battery: 2, swap: 2, hybrid: 0.5, hydrogen: 4}
       construction:   {value: 1.5, battery: 2, swap: 1, hybrid: 0.5, hydrogen: 4}
       yard_handling:  {value: 0.3, battery: 1, swap: 1, hybrid: 0, hydrogen: 3}
@@ -625,8 +627,10 @@
     the Resources and Energy Quarterly of September 2026, spread over this model's haul trucks: iron ore
     about $120 billion, thermal coal $31 billion, gold $72 billion. Metallurgical coal, about $40 billion,
     is worked out from 150 Mt and a judged price. Road vehicles use typical daily hire. Days. No public
-    figure was found. The one published conversion time is six days for a Janus truck, used for swap on
-    the road. All other days are judgement.
+    figure was found, so they are judgement. Twenty days is under 3% of output over a two-year changeover.
+    Reference points: Rio Tinto took a planned two-week shutdown at Hope Downs 4 in 2017. In driverless truck
+    conversions, one mine reached full ramp-up in six months and others took years. BHP says every part of the
+    mine is touched. Janus takes six days to convert a road truck.
   confidence: low
   owner: Claude
   date: 2026-12-23
@@ -647,6 +651,47 @@
     Near base. ABS vehicle use survey 2019-20, table 27, as set out in Grattan's method note (table 2.4).
     Average distance by band, spread between users and price by band are judgement. Work beyond 100 km
     takes its electric share from SERVO.
+  confidence: low
+  owner: Claude
+  date: 2026-12-23
+- id: OT-047
+  name: site_conversion
+  # works: shared site works in A$ million, fixed plus per ML of site diesel: connection, substations, lines
+  # to the pit, haul road and workshop changes. Chargers are extra (OT-026). window: years to change the fleet
+  # over. hold: longest a due truck is kept waiting for the conversion. hold_cost: yearly cost of keeping it
+  # going, as a share of a new truck's yearly cost. resale: share of remaining value got back on a truck sold
+  # early. spread: how far owners differ from the plain cost answer, as a share of haulage cost; half of OT-034,
+  # because a board looks harder at a whole site than a buyer at one truck. small: for smaller open cuts, share of a
+  # truck's price written off and site works for each truck, A$ thousand.
+  # charger_life and support_life: years chargers last, and years to renew all support machines onto batteries
+  # once a site has converted. plan_window: years for a planned conversion. wait: years
+  # past 2050 a mine may put off converting. new_mine: share of site works a new
+  # mine still pays, and years it looks ahead. hydrogen_later: years after other hydrogen trucks that haul
+  # trucks go on sale. hydrogen_station: cost of fuelling equipment against a charger.
+  value:
+    works: {low: 0.4, central: 1.0, high: 2.0}
+    works_fixed: 40
+    works_per_ml: 0.7
+    window: 2
+    hold: 4
+    hold_cost: 0.35
+    resale: 0.30
+    spread: 0.04
+    charger_life: 20
+    support_life: 12
+    plan_window: 3
+    wait: 10
+    new_mine: {works: 0.5, years: 25}
+    hydrogen_later: 5
+    hydrogen_station: 0.5
+    small: {pit_haul: {written_off: 0.35, works: 400}}
+  unit: see the notes above; works range multiplies both parts
+  source: >
+    Fortescue's budget has US$0.9 billion of on-site infrastructure for about 700 ML of diesel a year, or
+    about A$1.9 million per ML with chargers. With chargers at A$1.25 million a truck, this gives A$1.6
+    to 1.9 million per ML at a large mine. Pilgangoora, A$150 million for a connection of over 100 MW with
+    25 km of line. Underground is left out because Macassa in Canada built up
+    its battery fleet from 2011 while diesel kept running. All the other figures are judgement.
   confidence: low
   owner: Claude
   date: 2026-12-23

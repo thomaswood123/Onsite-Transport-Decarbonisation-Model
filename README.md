@@ -23,8 +23,7 @@ python -m onsite places     # stores, distribution centres and every other busin
 python -m onsite vehicles   # vehicle counts from site diesel, and road vehicles to 2051
 python -m onsite business   # vehicles at every business premises
 python -m onsite archetypes # transport moves and the groups they fall into
-python -m onsite pilots     # when fleets switch, on four pilot cases, under each policy
-python -m onsite mines      # the same decision at every large open-cut mine, and which facts to find next
+python -m onsite mines      # whole-site choice at every large open-cut mine, and which facts to find next
 python -m onsite paths      # yearly path to 2050 for every vehicle group and site, and the table SERVO and KILN read
 python -m onsite dashboard  # tables behind the dashboard page in dashboard/
 pytest
