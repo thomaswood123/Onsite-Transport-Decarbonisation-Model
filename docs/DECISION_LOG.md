@@ -46,6 +46,10 @@
 | OD-40 | 22 Dec 2026 | Boggabri uses its December 2022 count of 61 trucks, not 49 from 2021. The truck rule moves from 1.76 to 1.72 ML | Proposed |
 | OD-41 | 22 Dec 2026 | Yearly distance for utes, vans and buses is cut to match national fuel by vehicle type | Proposed |
 | OD-42 | 22 Dec 2026 | Twenty transport moves in eight archetypes, grouped by where and when a vehicle can take on energy | Proposed |
+| OD-43 | 22 Dec 2026 | Pilot the decision step on Jimblebar, Goonyella Riverside, Tropicana and city store runs, before other sites | Agreed, Tom |
+| OD-44 | 22 Dec 2026 | Buyers compare the yearly cost of the same work at their own required return. Near-equal costs split the choice | Proposed |
+| OD-45 | 22 Dec 2026 | Fuel tax credit cap tested at $35 million a corporate group, as the Grattan Institute proposes | Proposed |
+| OD-46 | 22 Dec 2026 | Results are shown with a likely range from random draws, never as one number alone | Proposed |
 
 ## Session log
 
@@ -110,3 +114,10 @@
 - Transport moves and archetypes added, with a bubble chart on the dashboard.
 - Kinds of business are 35, not 36 as first written.
 - Next: settle mining diesel, second sources for the 28 single-source fleets, and use the archetypes to set up the decision step.
+
+### Session 11, 22 Dec 2026
+- Decision step built and run on four pilots, with 17 new cost and timing assumptions (OT-020 to OT-036).
+- Fuel tax credit cap, $88 carbon price and truck vouchers tested. The cap moves large mines most.
+- Found that BHP bought 62 new diesel trucks for Jimblebar, and that Tropicana's open pit is planned to end in 2027.
+- Levels come out above the Grattan Institute's national figures, so they are probably optimistic.
+- Next: get truck prices, truck ages and power costs reviewed by someone in mining; add trolley and whole-site packages; then extend to all large mines.

@@ -13,6 +13,7 @@ from onsite.ingest import npi, overture
 from onsite.ingest.safeguard import load
 from onsite.outputs import archetypes as moves
 from onsite.outputs import dashboard as board
+from onsite.policy import levers
 from onsite.sites import crosswalk, diesel, locate
 from onsite.sites.baseline import build
 
@@ -300,6 +301,39 @@ def archetypes(root: Path) -> pd.DataFrame:
     groups.round(4).to_csv(proc / "transport_archetypes_2026.csv", index=False)
     print(groups[["name", "vehicles", "fuel_ml", "fuel_share", "vehicle_share"]].round(3)
           .to_string(index=False))
+    return out
+
+
+def pilots(root: Path) -> dict[str, pd.DataFrame]:
+    """The decision step on the pilot cases, under each policy. Needs baseline() and places()."""
+    proc, cfg, policy = root / config("paths")["processed_dir"], config("pilots"), config("policy")
+    register, a = {i["name"]: i for i in config("assumptions")}, assumptions()
+    arc = config("archetypes")
+    cfg |= {"truck_share": arc["truck_share_surface"]["central"],
+            "city_round_trip_km": arc["city_round_trip_km"]}
+    cases, group_ml = levers.load(proc, cfg), levers.group_fuel(proc, cfg["groups"])
+    central, span = levers.pick(register, {}), (cfg["start"], cfg["end"])
+    years, heads, parts, tests, even = [], [], [], [], []
+    for key, p in cases.items():
+        base = levers.simulate(p, central, policy["runs"]["current"], policy, group_ml, a, *span)
+        for r, run in policy["runs"].items():
+            d = levers.simulate(p, central, run, policy, group_ml, a, *span)
+            years.append(d.assign(pilot=key, run=r))
+            heads.append({"pilot": key, "run": r, **levers.summary(p, d, base, run, policy)})
+            parts.append(levers.breakdown(p, central, run, policy, group_ml, a,
+                                          cfg["compare_year"]).assign(pilot=key, run=r))
+        tests.append(levers.sensitivity(p, register, policy, group_ml, a, cfg).assign(pilot=key))
+        even.append({"pilot": key, "name": p["name"], "what": p["what"], "trucks": p["trucks"],
+                     "haul_ml": p["ml"], "last_year": p["last_year"],
+                     **levers.break_even(p, register, policy, group_ml, a, cfg["compare_year"])})
+    out = {"pilot_years": pd.concat(years), "pilot_summary": pd.DataFrame(heads),
+           "pilot_costs": pd.concat(parts), "pilot_sensitivity": pd.concat(tests),
+           "pilot_cases": pd.DataFrame(even),
+           "pilot_ranges": levers.ranges(cases, register, policy, group_ml, a, cfg)}
+    for name, t in out.items():
+        t.round(5).to_csv(proc / f"{name}.csv", index=False)
+    print(out["pilot_summary"][["pilot", "run", "share_2035", "share_2040", "share_2050",
+                                "half_year", "gap_2031"]].round(2).to_string(index=False))
     return out
 
 

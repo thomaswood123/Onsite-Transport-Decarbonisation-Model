@@ -16,6 +16,7 @@
   <div class="ot-tabs" role="tablist" aria-label="Dashboard sections">
     <button class="ot-tab" role="tab" data-page="map" aria-selected="true" aria-controls="map">Map and sites</button>
     <button class="ot-tab" role="tab" data-page="moves" aria-selected="false" aria-controls="moves">Transport moves</button>
+    <button class="ot-tab" role="tab" data-page="pilots" aria-selected="false" aria-controls="pilots">When fleets switch</button>
     <button class="ot-tab" role="tab" data-page="types" aria-selected="false" aria-controls="types">Vehicle types</button>
     <button class="ot-tab" role="tab" data-page="checks" aria-selected="false" aria-controls="checks">Reconciliation</button>
     <button class="ot-tab" role="tab" data-page="evidence" aria-selected="false" aria-controls="evidence">Evidence</button>
@@ -164,6 +165,59 @@
           <thead><tr><th data-field="name">Move</th><th data-field="archetype_name">Archetype</th><th class="n" data-field="vehicles">Vehicles</th><th class="n" data-field="km_day">Km on a working day</th><th class="n" data-field="km_low">Range</th><th data-field="km_basis">Distance from</th><th class="n" data-field="weight_t">Loaded weight, t</th><th class="n" data-field="days">Days a year</th><th class="n" data-field="litres_day">Litres a day, each</th><th class="n" data-field="fuel_ml">Fuel, ML a year</th></tr></thead>
           <tbody data-draw="move-rows"></tbody></table></div>
         <p class="ot-muted ot-small">Fuel is diesel, petrol and gas counted as litres. At surface mines, half the diesel is given to haul trucks, because sources range from about a third to well over half. At underground mines, 45% of the diesel is taken as power and surface machines and left out. Store runs assume a truck works 12 hours a day. Private cars, ships and aircraft are not included.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ot-page" id="pilots" hidden>
+    <div class="ot-stack">
+      <div class="ot-card" id="pilot-card" data-embeddable>
+        <h2>Capping the fuel tax credit moves big mines more than an $88 carbon price</h2>
+        <p>First run of the decision step, on four pilot cases. At Jimblebar, the cap lifts battery trucks from <span data-draw="fact" data-key="jimblebar_current_2040" data-fmt="pct">—</span> to <span data-draw="fact" data-key="jimblebar_tax_cap_2040" data-fmt="pct">—</span> of haulage in 2040. The carbon price lifts them to <span data-draw="fact" data-key="jimblebar_carbon_2040" data-fmt="pct">—</span>. Costs are close, so small changes in the inputs move the result a lot.</p>
+        <div class="ot-filters">
+          <label class="ot-field">Pilot
+            <select class="dash-select" id="pilot-site" aria-label="Pilot"><option value="jimblebar">Jimblebar</option><option value="goonyella">Goonyella Riverside</option><option value="tropicana">Tropicana</option><option value="city_stores">City store runs</option></select></label>
+          <label class="ot-field">Policy
+            <select class="dash-select" id="pilot-run" aria-label="Policy"><option value="current">Current settings</option><option value="tax_cap">Fuel tax credit cap</option><option value="carbon">$88 carbon price</option><option value="both">Cap and carbon price</option><option value="voucher">Electric truck vouchers</option></select></label>
+        </div>
+        <p data-draw="pilot-says" data-source="pilot_cases pilot_summary">—</p>
+        <h3>Share of haulage done by battery trucks</h3>
+        <div class="ot-chart" data-draw="pilot-chart" data-source="pilot_years pilot_ranges" style="min-height:320px"></div>
+        <p class="ot-muted ot-small">The solid line uses the central value of every input. The shaded band holds 80% of 600 runs with inputs drawn at random from their ranges, for the chosen policy. For one mine, read a share as the odds of switching, not a forecast of a mixed fleet.</p>
+      </div>
+      <div class="ot-card" id="pilot-cost-card" data-embeddable>
+        <h2>What each truck costs a year, bought in 2031</h2>
+        <p class="ot-muted ot-small">A$ million a year for the work of one diesel truck, at the return each buyer needs. The pilot and policy are the ones chosen above.</p>
+        <div class="ot-chart" data-draw="pilot-cost" data-source="pilot_costs" style="min-height:150px"></div>
+        <h3>What would make the two trucks cost the same</h3>
+        <p class="ot-muted ot-small">Each row changes one price alone, under current settings.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="pilot_cases" data-row-key="pilot">
+          <thead><tr><th>Price</th><th class="n">Used now</th><th class="n">Needed for equal cost</th></tr></thead>
+          <tbody data-draw="even-rows"></tbody></table></div>
+      </div>
+      <div class="ot-card" id="pilot-test-card" data-embeddable>
+        <h2>Which inputs matter most</h2>
+        <p class="ot-muted ot-small">Extra yearly cost of a battery truck over diesel in 2031, with one input at a time moved across its range. Left of the dashed line, battery is cheaper. Current settings.</p>
+        <div class="ot-chart" data-draw="pilot-test" data-source="pilot_sensitivity" style="min-height:300px"></div>
+      </div>
+      <div class="ot-card" id="pilot-table-card" data-embeddable>
+        <h2>All pilots and policies</h2>
+        <div class="ot-scroll"><table class="ot-table" data-source="pilot_summary" data-row-key="pilot,run">
+          <thead><tr><th data-field="pilot">Pilot</th><th data-field="run">Policy</th><th class="n" data-field="share_2035">Battery share 2035</th><th class="n" data-field="share_2040">2040</th><th class="n">Likely range 2040</th><th class="n" data-field="share_2050">2050</th><th class="n" data-field="cheaper_year">Battery cheaper from</th><th class="n" data-field="cut_t">Extra cut to 2050, kt CO2-e</th><th class="n" data-field="credits_change_a_m">Tax credits paid to 2050, change, A$m</th></tr></thead>
+          <tbody data-draw="pilot-rows"></tbody></table></div>
+        <p class="ot-muted ot-small">The cut is diesel burnt on site only. It leaves out emissions from making the electricity. Policies that do not reach a pilot are left out.</p>
+      </div>
+      <div class="ot-card" id="pilot-method">
+        <h2>How each decision is made</h2>
+        <ol class="ot-steps">
+          <li>A truck is replaced when it reaches 14 years, or 7 for road trucks. It goes early only if a new battery truck costs less in full than running the old one. BHP's 62 new trucks at Jimblebar fall due from 2037 to 2041.</li>
+          <li>Battery trucks must be on sale, suit the haul and have at least seven years of mine life left. This rules them out at Tropicana, where the published plan ends open pit mining in 2027.</li>
+          <li>Yearly costs cover the truck, energy, maintenance, charging, tax credits and carbon. A battery fleet needs about 13% more haul trucks, to cover charging time.</li>
+          <li>When costs are equal, half of purchases go battery. At 10% cheaper, about three in four do.</li>
+          <li>No more than 10% of purchases can be battery in the first year on offer, then 25%, 50% and all.</li>
+        </ol>
+        <p class="ot-muted ot-small">Not included yet: trolley lines, hybrids, renewable diesel, hydrogen, other machines, changes in mine output, and time to build power lines or upgrade depots. City trucks are therefore likely to switch more slowly than shown. Buyers are assumed to know each policy in advance. Truck ages at Goonyella are not known and are spread evenly.</p>
+        <p class="ot-muted ot-small">Outside check: the Grattan Institute has battery trucks at about 18% of the mining fleet by 2050 on current settings and 64% with the cap. These pilots come out higher in both cases, so treat the levels as optimistic. The direction agrees.</p>
       </div>
     </div>
   </section>

@@ -197,6 +197,11 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
     register = pd.read_csv(root / paths["evidence"]["register"])
     moves = pd.read_csv(proc / "transport_moves_2026.csv")
     archetypes = pd.read_csv(proc / "transport_archetypes_2026.csv")
+    pilot = {n: pd.read_csv(proc / f"pilot_{n}.csv") for n in (
+        "years", "ranges", "summary", "costs", "sensitivity", "cases")}
+    pilot["years"] = pilot["years"][["pilot", "run", "year", "battery_share", "diesel_trucks",
+                                     "battery_trucks", "due", "diesel_ml", "power_gwh"]]
+    at = pilot["summary"].set_index(["pilot", "run"])
     mine = moves.archetype.eq("site_haul") | moves.move.isin(["mine_support", "ug_crew"])
     light = moves.archetype.eq("light")
     other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
@@ -533,6 +538,10 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "light_vehicle_share": float(moves[light].vehicle_share.sum()),
         "light_fuel_share": float(moves[light].fuel_share.sum()),
         "inputs": len(register), "inputs_confirmed": int(register.status.eq("Confirmed").sum()),
+        **{f"{p}_{r}_2040": float(at.share_2040[p, r]) for p in ("jimblebar", "goonyella")
+           for r in ("current", "tax_cap", "carbon")},
+        "jimblebar_gwh_now": float(d.set_index("facility").electricity_gwh["Jimblebar Mine"]),
+        "jimblebar_gwh_2050": float(at.power_gwh_2050["jimblebar", "tax_cap"]),
         "coal_2051": float(coal[2051] / coal[2026]),
         "coal_drop_2026": float(1 - coal[2026] / coal[2025]),
         "nox_factor": factor, "ml_rule_low": 0.0, "ml_rule": 0.0, "ml_rule_high": 0.0,
@@ -583,6 +592,7 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "machines": clean(machines[["sector", "machine", "count"]]), "basemap": bm["states"],
         "road": clean(road_total), "premises": clean(prem), **biz,
         "input_register": clean(register), "moves": clean(moves), "archetypes": clean(archetypes),
+        **{f"pilot_{n}": clean(t) for n, t in pilot.items()},
         "trials": clean(trial[["facility", "type", "name", "published", "low", "central", "high",
                                "ratio", "within", "test"]])}
 
@@ -651,7 +661,7 @@ def by_industry(cover: pd.DataFrame, mapped: pd.DataFrame, left_out: Path) -> pd
     return out
 
 
-BIG = {"sites", "detail", "sources", "vehicles", "areas", "premises_fleet"}  # stored by column order to stay small
+BIG = {"sites", "detail", "sources", "vehicles", "areas", "premises_fleet", "pilot_years", "pilot_ranges"}  # stored by column order to stay small
 
 
 def plain(v):

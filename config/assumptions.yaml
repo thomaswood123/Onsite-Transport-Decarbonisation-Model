@@ -195,3 +195,200 @@
   confidence: low
   owner: Claude
   date: 2026-12-22
+# Decision step. Values run low, central, high. "helps_battery" says which end favours battery trucks.
+- id: OT-020
+  name: haul_truck_price_diesel
+  value: {low: 5.0, central: 7.0, high: 8.5}
+  helps_battery: high
+  unit: A$ million, 240 t class, 2026 dollars
+  source: >
+    Buyer guide US$4.2 to 5.0m (A$6.1 to 7.2m); ITK A$7.6m; US$5 to 6m in an earlier ITK page.
+    ABC reports BHP papers where a truck expected at $5m fell to $3m in 2023, so large buyers may
+    pay much less.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-021
+  name: haul_truck_price_battery
+  value: {low: 8.5, central: 10.5, high: 12.5}
+  helps_battery: low
+  unit: A$ million, 240 t class with first battery, 2026 dollars
+  source: >
+    ITK estimates US$6 to 8m, and a premium of about A$3m over diesel. Trade guide US$5 to 8m.
+    ITK works out US$7.8m a truck from Fortescue's order, which also covers other machines. Chinese
+    trucks are put at US$3 to 4.5m. The authors call these guesses.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-022
+  name: haul_truck_price_battery_fall
+  value: {low: 0.005, central: 0.015, high: 0.03}
+  helps_battery: high
+  unit: share a year, real
+  source: Judgement. The battery is 30 to 40% of the price and packs keep getting cheaper
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-023
+  name: haul_kwh_per_litre
+  value: {low: 3.1, central: 3.8, high: 5.0}
+  helps_battery: low
+  unit: kWh at the meter for each litre of diesel replaced
+  source: >
+    ITK, 627 kWh against 165 L an hour; an earlier ITK page, 500 against 160. The high end is OT-016.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+- id: OT-024
+  name: haul_battery_wear
+  value: {low: 0.02, central: 0.045, high: 0.07}
+  helps_battery: low
+  unit: A$ per kWh used, for replacement batteries
+  source: >
+    Chalmers University, EUR 0.04 per kWh cycled (about A$0.07). Cut by a third because the first
+    battery is in the truck price.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-025
+  name: haul_maintenance
+  value:
+    diesel_per_hour: 80
+    saving: {low: 0.10, central: 0.30, high: 0.40}
+    litres_per_hour: 165
+  helps_battery: high
+  unit: A$ per hour; share saved with battery; litres per hour
+  source: ITK, A$0.48m a year at 6,000 hours and 30% less for battery. Trade source 30 to 40% less
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-026
+  name: haul_charging
+  value: {low: 0.6, central: 1.25, high: 2.5}
+  helps_battery: low
+  unit: A$ million a truck for chargers and local supply, 20 year life
+  source: >
+    McKinsey figure quoted by ITK, US$0.7 to 1.0m (A$1.0 to 1.45m); chargers US$3 to 5m for every
+    6 to 8 trucks. The high end is judgement for remote sites.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-027
+  name: electricity_price
+  value:
+    pilbara: {low: 95, central: 180, high: 286}
+    bowen_basin: {low: 100, central: 140, high: 190}
+    goldfields: {low: 180, central: 250, high: 350}
+    depot: {low: 150, central: 220, high: 300}
+  helps_battery: low
+  unit: A$ per MWh delivered to the charger, including generation and lines
+  source: >
+    Pilbara, ITK A$91 to 95 (2026) and A$286 for a full green grid. Depot, Grattan 40 cents a km
+    for a B-double, about A$220 per MWh. Bowen Basin and Goldfields are judgement.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-028
+  name: haul_extra_trucks
+  value: {low: 0.05, central: 0.13, high: 0.19}
+  helps_battery: low
+  unit: extra battery trucks for the same work
+  source: >
+    Published study, 7.5 to 18.2% more trucks. BHP, about 1,000 hours a truck a year lost to static
+    charging, or 19% of 5,200 hours. Fortescue expects 350 more hours a year instead.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+- id: OT-029
+  name: diesel_price
+  value: {low: 1.55, central: 1.85, high: 2.15}
+  helps_battery: high
+  unit: A$ per litre delivered, without GST and before the tax credit, real and flat
+  source: >
+    Perth wholesale price was about A$1.95 without GST in mid December 2026, after a spike in 2026.
+    Freight to site is extra. ITK uses A$1.80 to 2.10 delivered in normal times.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+- id: OT-030
+  name: haul_truck_life
+  value: 14
+  unit: years
+  source: ACCR, 14 year fleet cycles. Trade source 60,000 to 100,000 hours, or 12 to 19 years at 5,200 hours
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+- id: OT-031
+  name: battery_truck_available
+  value: {low: 2029, central: 2031, high: 2034}
+  helps_battery: low
+  unit: first year an owner other than Fortescue can order for normal production
+  source: >
+    BHP, not before 2030-31. Trade press, mid 2030s. Fortescue put its first truck to work in
+    December 2026 and plans more than 300 by 2030.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+- id: OT-032
+  name: hurdle_rate
+  value: {major: 0.10, contractor: 0.14, transport: 0.12}
+  unit: real, before tax, a year
+  source: Judgement. Major miners accept lower returns than contractors
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-033
+  name: carbon_price
+  value: {start: 39, growth: {low: 0.0, central: 0.03, high: 0.05}, cap: 87.72}
+  helps_battery: high
+  unit: A$ per t CO2-e in 2026-27; real growth a year; cost containment price
+  source: >
+    Superpower Institute and Smart Energy Council, about $38 to 39; price range $35 to 40 for five
+    years (CPD). Growth is judgement. The cost containment price is about $88 for 2026-27.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+- id: OT-034
+  name: choice
+  value: {spread: 0.08, rollout: [0.10, 0.25, 0.50, 1.0], min_years_left: 7, early_share: 0.10}
+  unit: >
+    share of diesel cost that splits buyers; largest battery share of purchases in each year after
+    the first chance to buy; years of mine life needed; share of fleet that can be replaced early
+  source: Judgement
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+- id: OT-035
+  name: road_truck_price
+  value:
+    diesel: 0.265
+    premium: {low: 0.12, central: 0.20, high: 0.23}
+    premium_fall: {low: 0.04, central: 0.06, high: 0.08}
+  helps_battery: {premium: low, premium_fall: high}
+  unit: A$ million for a prime mover; extra for battery in 2027; share of the extra lost each year
+  source: >
+    Grattan, $230,000 extra in 2027, falling by a third to almost half by 2034. Deepway, $370,000
+    against $250,000. Industry blog, $500,000 against $280,000.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22
+- id: OT-036
+  name: road_truck_running
+  value:
+    kwh_per_km: {low: 1.3, central: 1.6, high: 1.8}
+    maintenance_per_km: 0.36
+    maintenance_saving: {low: 0.25, central: 0.30, high: 0.45}
+    charger: {low: 0.075, central: 0.15, high: 0.25}
+    extra_trucks: {low: 0.0, central: 0.03, high: 0.08}
+    range_km: 225
+    life: 7
+    available: 2026
+  helps_battery: {kwh_per_km: low, maintenance_saving: high, charger: low, extra_trucks: low}
+  unit: kWh per km; A$ per km; share; A$ million a truck; share; km a charge when loaded; years; year
+  source: >
+    Endgame Analytics, 1.8 kWh per km and maintenance of $0.40 against $0.28 per km. Deepway, 1.3
+    kWh per km and maintenance of $53,600 against $27,000 a year. Grattan, chargers of $150,000 to
+    $250,000 and 200 to 250 km a charge. Extra trucks, life and sharing of chargers are judgement.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22

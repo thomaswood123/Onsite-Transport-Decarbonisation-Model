@@ -1,0 +1,8 @@
+# Policy runs. Each changes one or two settings from the year given.
+runs:
+  current:   {name: Current settings}
+  tax_cap:   {name: Fuel tax credit capped for large miners, mining_credit_cap_m: 35, from: 2028}   # Grattan Institute, 2026
+  carbon:    {name: Carbon price at the $88 ceiling, carbon_at_cap: true, from: 2028}
+  both:      {name: Tax credit cap and $88 carbon price, mining_credit_cap_m: 35, carbon_at_cap: true, from: 2028}
+  voucher:   {name: Vouchers for half the extra cost of electric road trucks, voucher_share: 0.5, from: 2027}   # Grattan Institute, 2026
+credit: {off_road: 0.537, on_road: 0.213}   # A$ per litre, from 3 August 2026

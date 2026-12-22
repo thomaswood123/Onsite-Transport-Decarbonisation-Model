@@ -8,7 +8,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 |---|---|---|---|
 | D-01 | CER Safeguard baselines and emissions, 2024-25 | 00_raw/safeguard/cer_baselines_emissions_2024-25_extract.csv | 228 rows, 9 of the 23 published columns plus a site ID and a flag for smaller eligible sites. Copied from the CER website on 22 Dec 2026 and verified by checksum. Source: https://cer.gov.au/document/baselines-and-emissions-table-2024-25 |
 | D-02 | Site baseline | 02_processed/site_baseline_2024-25.csv | Model output: diesel, fuel mix, confidence |
-| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 46 counts at 20 mines. Boggabri trucks updated to December 2022. Each with date, level, basis and source link |
+| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 47 counts at 21 mines. Boggabri trucks updated to December 2022, and a minimum added for Jimblebar. Each with date, level, basis and source link |
 | D-04 | Company-level evidence | 01_evidence/portfolio_evidence.csv | 9 counts: Pilbara trucks, excavators and locomotives |
 | D-05 | Mining contractors | 01_evidence/site_contractors.csv | 7 sites so far |
 | D-06 | Site fleet estimate | 02_processed/site_fleet_2024-25.csv | Model output: low, central, high and evidence level by plant type |
@@ -38,8 +38,9 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-30 | Overture checks | 02_processed/overture_confidence_check.csv, overture_home_counts_2026.csv, overture_left_out_2026.csv | Confirmation rate by score, and counts by area of places not listed |
 | D-31 | Business fleet evidence | 01_evidence/business_fleet_evidence.csv | 23 published figures on business vehicles, each with date, use and link |
 | D-32 | Vehicles by business premises | 02_processed/business_vehicles_2026.parquet | Model output: eight vehicle types at 699,333 premises. Companion files hold small areas, home-based totals, kinds of business, districts and checks |
-| D-33 | Input register | 01_evidence/input_register.csv | 71 inputs with first and second source, result and effect |
+| D-33 | Input register | 01_evidence/input_register.csv | 96 inputs with first and second source, result and effect |
 | D-34 | Transport moves and archetypes | 02_processed/transport_moves_2026.csv, transport_archetypes_2026.csv | Model output: vehicles, distance, weight and fuel |
+| D-35 | Pilot results | 02_processed/pilot_years.csv, pilot_ranges.csv, pilot_summary.csv, pilot_costs.csv, pilot_sensitivity.csv, pilot_cases.csv | Model output for four pilots under five policy settings |
 
 ## Evidence used
 
@@ -60,6 +61,10 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | E-14 | ABS Survey of Motor Vehicle Use, 2020: https://abs.gov.au/statistics/industry/tourism-and-transport/survey-motor-vehicle-use-australia/latest-release | Truck fuel rates |
 | E-15 | Coles Redbank and Kemps Creek releases; minister's speech at Woolworths Moorebank: https://minister.infrastructure.gov.au/c-king/speech/address-woolworths-distribution-centre-opening-moorebank-intermodal-sydney | Stores per centre |
 | E-09 | CSIRO State of the Energy Transition, transport: https://www.csiro.au/-/media/Science-Connect/Futures/StateoftheEnergyTransition/SoETT_Technical-Report_Transport-vFINAL_update.pdf | Locomotive costs, to extract |
+| E-16 | Grattan Institute, Fuelling the future, November 2026: https://grattan.edu.au/wp-content/uploads/2026/11/Grattan-Institute-report-2026-fuelling-the-future.pdf | Fuel tax credit cap, electric truck prices, outside check on mining |
+| E-17 | ITK Services, Pilbara electrification: https://itkservices3.com/pilbara/ and https://itkservices3.com/posts/twiggy | Haul truck prices, energy, charging |
+| E-18 | BHP decarbonisation briefing, 2026: https://www.sec.gov/Archives/edgar/data/0000811809/000119312526392490/d150671d6k.htm | Hours lost to charging, timing |
+| E-19 | ABC report of BHP papers, May 2026: https://www.abc.net.au/news/2026-05-25/bhp-leaked-documents-climate-emissions-cuts-delay-electric-truck/106706762 | Jimblebar truck purchase |
 
 ## Needed
 
@@ -75,7 +80,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-05 | Mine life and approved end dates | Investment gate | Company reserves statements, state approvals | To find |
 | R-06 | Planning document fleet lists | Vehicle counts | NSW Planning Portal, Queensland and WA assessment portals | To collect, 20 largest sites first |
 | R-07 | Mine contractors by site | Who decides | Company and contractor reports | To find |
-| R-08 | Equipment prices, hours, burn rates, lives | Costs and diesel balance | Manufacturer handbooks, CSIRO, state cost guides | To find |
+| R-08 | Equipment prices, hours, burn rates, lives | Costs and diesel balance | Manufacturer handbooks, CSIRO, state cost guides | Haul trucks and prime movers held, mostly estimates. Truck ages by mine still needed |
 | R-09 | Australian Energy Statistics, tables F and O | National totals | dcceew.gov.au | To download |
 | R-10 | Fuel tax credit claims by entity | Cross-check of company diesel | ATO data on data.gov.au | To check |
 | R-11 | Port and airport activity | Waves 2 and 4 | BITRE, Ports Australia | To find |

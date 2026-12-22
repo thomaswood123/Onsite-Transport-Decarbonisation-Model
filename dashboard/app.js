@@ -3,7 +3,7 @@ const unpack = {description: 'Turns a table stored by column into rows.', fn: ({
   columns: answer.columns,
   data: answer.cells.map((c) => Object.fromEntries(answer.columns.map((k, i) => [k, c[i]]))),
 })};
-for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet']) dash.loader(id, unpack);
+for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet', 'pilot_years', 'pilot_ranges']) dash.loader(id, unpack);
 
 dash.calc('ranking', {
   title: 'Sites ranked by evidence', description: 'Each site with its two best sources.',
@@ -629,6 +629,124 @@ dash.draw('moves-chart', (n) => {
   }
   probe.remove();
   if (moved) [over, marks].forEach((g) => g.style('opacity', 0).transition().delay(400).duration(200).style('opacity', 1));
+});
+
+// ---------- pilots ----------
+const RUNS = {current: 'Current settings', tax_cap: 'Fuel tax credit cap', carbon: '$88 carbon price', both: 'Cap and carbon price', voucher: 'Electric truck vouchers'};
+const reaches = (pilot, run) => run === 'current' || (pilot === 'city_stores' ? run === 'voucher' : run !== 'voucher');
+const pilotPick = {site: document.querySelector('#pilot-site'), run: document.querySelector('#pilot-run')};
+const PILOT_PARTS = ['pilot-says', 'pilot-chart', 'pilot-cost', 'pilot-test', 'even-rows'];
+const fitRuns = () => {
+  for (const o of pilotPick.run.options) { const off = !reaches(pilotPick.site.value, o.value); o.hidden = off; o.disabled = off; }
+  if (!reaches(pilotPick.site.value, pilotPick.run.value)) pilotPick.run.value = 'current';
+};
+Object.values(pilotPick).forEach((c) => c?.addEventListener('change', () => { fitRuns(); PILOT_PARTS.forEach((k) => dash.draw(k)); }));
+if (pilotPick.site) fitRuns();
+const forPilot = (id, run) => dash.data(id).data.filter((r) => r.pilot === pilotPick.site.value && (!run || r.run === run));
+const cell = (source, pilot, run, field, text) => el('b', {'data-source': source, 'data-field': field, 'data-where': `pilot=${pilot}${run ? `&run=${run}` : ''}`, text});
+dash.draw('pilot-says', (n) => {
+  if (!ok('pilot_cases', 'pilot_summary')) { n.textContent = DASH; return; }
+  const p = pilotPick.site.value, run = pilotPick.run.value, c = forPilot('pilot_cases')[0], s = forPilot('pilot_summary', run)[0];
+  const C = (f, t) => cell('pilot_cases', p, null, f, t), S = (f, t) => cell('pilot_summary', p, run, f, t);
+  const out = [`${c.name}: ${c.what.replace(/^./, (x) => x.toLowerCase())}. About `, C('trucks', F.int(c.trucks)), ' trucks burn ', C('haul_ml', F.int(c.haul_ml)), ' ML a year. '];
+  if (p === 'tropicana') out.push('No battery trucks under any policy, because the open pit is planned to end in ', C('last_year', String(c.last_year)), '.');
+  else {
+    const gap = s.gap_2031;
+    out.push(`A battery truck bought in 2031 costs ${Math.abs(gap) < 0.005 ? 'about the same as' : ''}`, ...(Math.abs(gap) < 0.005 ? [] : [S('gap_2031', F.pct(Math.abs(gap))), gap > 0 ? ' more a year than' : ' less a year than']), ' diesel. ');
+    out.push(...(s.half_year ? ['Battery trucks do half the work by ', S('half_year', String(s.half_year)), '.'] : ['Battery trucks do not reach half the work by 2050.']));
+  }
+  n.replaceChildren(...out);
+});
+dash.draw('pilot-chart', (n) => {
+  if (!ok('pilot_years', 'pilot_ranges')) return failed(n, 'pilot_years', 'pilot_ranges');
+  const {svg, show, hide, w} = frame(n), h = 320, p = pilotPick.site.value, run = pilotPick.run.value;
+  const keys = [...new Set(['current', ...(p === 'city_stores' ? ['voucher'] : ['tax_cap', 'carbon']), run])];
+  const paint = {current: 'var(--cds-text-secondary)', tax_cap: dash.colors[0], carbon: dash.colors[1], both: dash.colors[0], voucher: dash.colors[2] ?? dash.colors[1]};
+  const lines = keys.map((k) => ({k, v: forPilot('pilot_years', k)})), band = forPilot('pilot_ranges', run);
+  const names = w >= 560, right = names ? widest(svg, keys.map((k) => RUNS[k])) + 16 : 12;
+  const x = d3.scaleLinear([2026, 2050], [44, w - right]), y = d3.scaleLinear([0, 1], [h - 28, 10]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Share of haulage done by battery trucks from 2026 to 2050, by policy. The table below gives key years.');
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    svg.append('line').attr('class', 'grid').attr('x1', 44).attr('x2', w - right).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', 38).attr('y', y(t) + 4).attr('text-anchor', 'end').text(d3.format('.0%')(t));
+  }
+  for (const t of [2030, 2035, 2040, 2045, 2050]) svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 8).attr('text-anchor', 'middle').text(t);
+  svg.append('path').attr('d', d3.area((d) => x(d.year), (d) => y(d.p10), (d) => y(d.p90))(band)).style('fill', paint[run]).style('opacity', 0.16);
+  for (const l of lines) svg.append('path').attr('d', d3.line((d) => x(d.year), (d) => y(d.battery_share))(l.v)).style('fill', 'none').style('stroke', paint[l.k]).style('stroke-width', l.k === run ? 3 : 2)
+    .style('stroke-dasharray', l.k === 'both' ? '6 4' : null);
+  if (names) {
+    let prev = -99;
+    for (const l of [...lines].sort((a, b) => b.v.at(-1).battery_share - a.v.at(-1).battery_share)) {
+      prev = Math.max(prev + 16, y(l.v.at(-1).battery_share) + 4);
+      svg.append('text').attr('x', w - right + 8).attr('y', prev).style('font-weight', l.k === run ? 'var(--cds-font-weight-medium)' : null).text(RUNS[l.k]);
+    }
+  } else {
+    const lg = el('div', {class: 'ot-legend'});
+    lg.append(...lines.map((l) => { const s = el('span', {class: 'ot-key'}), d = el('i', {class: 'ot-dot'}); d.style.background = paint[l.k]; s.append(d, RUNS[l.k]); return s; }));
+    n.append(lg);
+  }
+  const rule = svg.append('line').attr('y1', 10).attr('y2', h - 28).style('stroke', 'var(--cds-text-secondary)').style('visibility', 'hidden');
+  svg.append('rect').attr('width', w - right + 6).attr('height', h).style('fill', 'transparent').on('pointermove', (e) => {
+    const yr = Math.max(2026, Math.min(2050, Math.round(x.invert(d3.pointer(e)[0])))), b = band.find((r) => r.year === yr);
+    rule.attr('x1', x(yr)).attr('x2', x(yr)).style('visibility', 'visible');
+    show(e, String(yr), ...lines.map((l) => `${RUNS[l.k]}: ${d3.format('.0%')(l.v.find((r) => r.year === yr).battery_share)}`), `Likely range, ${RUNS[run].replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}: ${d3.format('.0%')(b.p10)} to ${d3.format('.0%')(b.p90)}`);
+  }).on('pointerleave', () => { hide(); rule.style('visibility', 'hidden'); });
+});
+const COST = {truck: 'Truck', energy: 'Fuel or electricity', maintenance: 'Maintenance', carbon: 'Carbon', charging: 'Charging equipment'};
+dash.draw('pilot-cost', (n) => {
+  if (!ok('pilot_costs')) return failed(n, 'pilot_costs');
+  const {svg, show, hide, w} = frame(n), rows = forPilot('pilot_costs', pilotPick.run.value), parts = Object.keys(COST);
+  const bars = ['Diesel', 'Battery'].map((o) => { let at = 0; const v = parts.map((k) => { const a = rows.find((r) => r.option === o && r.part === k)?.a_m ?? 0; const s = {k, from: at, a}; at += a; return s; }); return {o, v, total: at}; });
+  const left = 64, h = 104, x = d3.scaleLinear([0, d3.max(bars, (b) => b.total)], [left, w - 52]), f = d3.format(bars[0].total < 1 ? '.3f' : '.2f');
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Yearly cost of a diesel and a battery truck, by part');
+  bars.forEach((b, i) => {
+    const y = 8 + i * 48;
+    svg.append('text').attr('x', left - 10).attr('y', y + 21).attr('text-anchor', 'end').text(b.o);
+    for (const s of b.v.filter((q) => q.a > 0)) {
+      const bw = Math.max(1, x(s.from + s.a) - x(s.from) - 2);
+      svg.append('rect').attr('x', x(s.from)).attr('y', y).attr('width', bw).attr('height', 32).attr('rx', 2).style('fill', dash.colors[parts.indexOf(s.k)] ?? 'var(--cds-chart-muted)')
+        .on('pointermove', (e) => show(e, `${b.o}: ${COST[s.k].toLowerCase()}`, `A$${f(s.a)} million a year`)).on('pointerleave', hide);
+    }
+    svg.append('text').attr('x', x(b.total) + 6).attr('y', y + 21).text(f(b.total));
+  });
+  const lg = el('div', {class: 'ot-legend'});
+  lg.append(...parts.map((k, i) => { const s = el('span', {class: 'ot-key'}), d = el('i', {class: 'ot-dot'}); d.style.background = dash.colors[i] ?? 'var(--cds-chart-muted)'; s.append(d, COST[k]); return s; }));
+  n.append(lg);
+});
+dash.draw('pilot-test', (n) => {
+  if (!ok('pilot_sensitivity')) return failed(n, 'pilot_sensitivity');
+  const {svg, show, hide, w} = frame(n), rows = forPilot('pilot_sensitivity').filter((r) => r.swing > 0.0005), row = 28;
+  const mid = dash.data('pilot_summary').data.find((r) => r.pilot === pilotPick.site.value && r.run === 'current')?.gap_2031 ?? 0;
+  const left = Math.min(w * 0.5, widest(svg, rows.map((r) => r.input)) + 14), h = rows.length * row + 30, pc = d3.format('+.0%');
+  const ex = d3.extent([0, mid, ...rows.flatMap((r) => [r.gap_for, r.gap_against])]), x = d3.scaleLinear(ex, [left, w - 24]).nice(5);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Extra cost of a battery truck in 2031 as each input moves across its range');
+  for (const t of x.ticks(w < 500 ? 3 : 6)) {
+    svg.append('line').attr('class', 'grid').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 0).attr('y2', h - 22);
+    svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 6).attr('text-anchor', 'middle').text(t === 0 ? '0%' : pc(t));
+  }
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${i * row})`);
+  g.append('text').attr('x', left - 10).attr('y', 18).attr('text-anchor', 'end').text((d) => d.input)
+    .each(function (d) { let s = d.input; while (this.getComputedTextLength() > left - 12 && s.length > 4) { s = s.slice(0, -2); this.textContent = `${s}\u2026`; } });
+  g.append('rect').attr('x', (d) => x(d.gap_for)).attr('y', 6).attr('height', 16).attr('rx', 3).attr('width', (d) => Math.max(2, x(d.gap_against) - x(d.gap_for))).style('fill', dash.colors[0]).style('opacity', 0.75);
+  svg.append('line').attr('class', 'ref').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', h - 22);
+  svg.append('line').attr('x1', x(mid)).attr('x2', x(mid)).attr('y1', 0).attr('y2', h - 22).style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+  g.append('rect').attr('width', w).attr('height', row).style('fill', 'transparent').on('pointermove', (e, d) => show(e, d.input,
+    `Extra cost ${pc(d.gap_for)} to ${pc(d.gap_against)}, central ${pc(mid)}`, `Battery share in 2040: ${d3.format('.0%')(d.share_against)} to ${d3.format('.0%')(d.share_for)}`)).on('pointerleave', hide);
+});
+dash.draw('even-rows', (n) => {
+  const c = ok('pilot_cases') ? forPilot('pilot_cases')[0] : null;
+  if (!c) { n.replaceChildren(); return; }
+  const road = c.pilot === 'city_stores', items = [['diesel_price', 'Diesel before the tax credit, A$ a litre', F.d2], ['electricity_price', 'Electricity, A$ per MWh', F.int],
+    ['battery_truck_price', 'Battery truck, A$ million', road ? F.d2 : F.d1], ['carbon_price', 'Carbon, A$ per tonne, average over the truck\u2019s life', F.int]];
+  n.replaceChildren(...items.filter(([k]) => c[k] !== null).map(([k, t, f]) => el('tr', {'data-key': c.pilot}, td(t), td(f(c[`now_${k}`]), 'n'), td(f(c[k]), 'n'))));
+});
+dash.draw('pilot-rows', (n) => {
+  if (!ok('pilot_summary', 'pilot_ranges', 'pilot_cases')) { n.replaceChildren(); return; }
+  const name = new Map(dash.data('pilot_cases').data.map((r) => [r.pilot, r.name])), z = d3.format('.0%');
+  const at = new Map(dash.data('pilot_ranges').data.filter((r) => r.year === 2040).map((r) => [`${r.pilot},${r.run}`, r]));
+  n.replaceChildren(...dash.data('pilot_summary').data.filter((r) => reaches(r.pilot, r.run)).map((r) => { const q = at.get(`${r.pilot},${r.run}`);
+    return el('tr', {'data-key': `${r.pilot},${r.run}`}, td(name.get(r.pilot)), td(RUNS[r.run]), td(z(r.share_2035), 'n'), td(z(r.share_2040), 'n'), td(`${z(q.p10)} to ${z(q.p90)}`, 'n'), td(z(r.share_2050), 'n'),
+      td(r.pilot === 'tropicana' ? DASH : r.cheaper_year ?? 'Not by 2050', 'n'), td(r.run === 'current' ? DASH : F.int(r.cut_t / 1000), 'n'), td(r.run === 'current' ? DASH : F.int(r.credits_change_a_m), 'n')); }));
 });
 
 dash.draw('road-chart', (n) => {

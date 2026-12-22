@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 1.0, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 1.1, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -475,6 +475,36 @@ Infrastructure is shared across the site and lumpy, so step 3 compares whole-sit
 
 **Step 6. Update the site.** Roll stock, fuel, electricity and emissions forward a year, then repeat.
 
+### First pilot: haul trucks and city store runs
+
+The decision step now runs on four pilot cases, with diesel and battery trucks as the options. Run `python -m onsite pilots`. Inputs are OT-020 to OT-036, cases are in config/pilots.yaml and policies in config/policy.yaml.
+
+| Pilot | Trucks | Battery truck cost against diesel, 2031 | Battery share 2040, current settings | With fuel tax credit cap | With $88 carbon price |
+|---|---|---|---|---|---|
+| Jimblebar | 74 | 4% more | 44% (10 to 58%) | 66% (43 to 70%) | 48% (13 to 61%) |
+| Goonyella Riverside | 105 | 1% less | 41% (15 to 48%) | 52% (37 to 61%) | 43% (19 to 51%) |
+| Tropicana | 31 | 18% more | 0% | 0% | 0% |
+| City store runs | 1,036 | 14% less | 84% | Not affected | Not affected |
+
+Brackets hold 80% of 600 runs with inputs drawn at random. For one mine, read a share as the odds of switching.
+
+**What it shows**
+- **The cap is the stronger lever.** At BHP's and BMA's fuel use, credits are already far above a $35 million cap, so every litre loses 53.7 cents. That matches a $198 carbon price, against $39 today.
+- **Truck replacement dates set the timing.** BHP bought 62 new diesel trucks for Jimblebar, due from 2037 to 2041. Battery trucks do about 3% of the work there in 2035 under any policy.
+- **Mine life can rule out a switch.** Tropicana's published plan ends open pit mining in 2027. No policy tested changes that.
+- **Electricity is a hidden condition.** With the cap, Jimblebar's trucks need about 220 GWh a year by 2050. KILN puts the site at about 22 GWh now (low confidence).
+- **Costs are close, so inputs matter.** Electricity price, both truck prices and diesel price can each flip the Jimblebar result.
+
+**How it differs from the design above**
+- Buyers compare the yearly cost of one truck's work. Whole-site packages, such as trolley with battery, are not built yet.
+- Fleet size is held at today's level. Recon growth and coal demand are not applied.
+- Hydrogen, renewable diesel, hybrids and trolley lines are left out. On present carbon prices, renewable diesel would need to cost no more than about 11 cents a litre above diesel, or 24 cents at the $88 ceiling.
+- Time to build power lines and depots is not included, so city trucks are likely to switch more slowly than shown.
+
+**Outside check.** The Grattan Institute (November 2026) has battery trucks at about 18% of the mining fleet by 2050 on current settings and 64% with the same cap. Jimblebar and Goonyella reach 64 to 77%, and 91 to 95% with the cap. The direction agrees, but the levels here are probably optimistic. The model was not adjusted to match.
+
+SERVO has no truck results yet, so the city store case could not be checked against it.
+
 ### Carbon and fuel tax: the starting economics
 
 - The fuel tax credit for off-road use is 53.7 cents a litre from 3 August 2026. That equals about $198 per tonne of CO2-e, so removing it would act like a carbon price of that size on diesel.
@@ -577,27 +607,27 @@ Where the three compete for the same grid headroom, a stated allocation rule is 
 |---|---|---|
 | 1. Diesel baseline | CER table, gas method, back-tests | Built; needs your review |
 | 2. Fleet evidence | Counts for the 20 largest diesel sites, then the rest of wave 1 | In progress. Done when the diesel balance closes at each of the 20 |
-| 3. Pilot | Full decision method on 5 contrasting sites | Results make sense to a mining specialist |
-| 4. Policy | Levers and scenarios across wave 1 | Each lever moves results in the right direction |
+| 3. Pilot | Full decision method on contrasting sites | First version built for haul trucks at three mines and city store runs. Done when a mining specialist agrees the results make sense |
+| 4. Policy | Levers and scenarios across wave 1 | Started: tax credit cap, carbon price and vouchers move the right way in the pilots |
 | 5. Connection | Shared ledger with SERVO, then KILN | No site exceeds its emissions ceiling |
 | 6. Expansion | NPI, networks, then all businesses | Started. Done when fuel matches national statistics by state and industry |
 
 Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut coal mine (Goonyella Riverside or Peak Downs), one off-grid gold mine using gas and diesel (Tropicana), one private rail system (Pilbara Rail Operations) and one port or alumina refinery.
 
-**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles`, `business` and `archetypes` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN.
+**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles`, `business`, `archetypes` and `pilots` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN.
 
 ## 9. Are the inputs confirmed?
 
-01_evidence/input_register.csv lists 71 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
+01_evidence/input_register.csv lists 96 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
 
 | Result | Inputs | High effect |
 |---|---|---|
-| Confirmed by two independent sources | 11 | 6 |
+| Confirmed by two independent sources | 15 | 8 |
 | Set by rule, so others can only repeat it | 5 | 2 |
-| Second source rests on the same data or people | 8 | 3 |
-| Sources differ | 16 | 7 |
-| One source | 19 | 3 |
-| Judgement | 12 | 2 |
+| Second source rests on the same data or people | 9 | 3 |
+| Sources differ | 24 | 10 |
+| One source | 25 | 4 |
+| Judgement | 18 | 5 |
 
 Single published counts at 28 other sites are one line in the register.
 
