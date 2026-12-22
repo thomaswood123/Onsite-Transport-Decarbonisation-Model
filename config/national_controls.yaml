@@ -26,6 +26,9 @@ own_account_road_pj:
     manufacturing: {abs: 5, aes: 0}
     construction: {abs: 23, aes: 0}
     commercial: {abs: 70, aes: 0}
+# Diesel and petrol used by transport, postal and warehousing (347 + 14 PJ) less rail (43 PJ). It
+# still includes ships and ferries.
+transport_road_pj: 318
 sectors:
   # ANZSIC divisions in Recon employment items, and two-digit ANZSIC ranges for named sites.
   agriculture: {divisions: [A], anzsic2: [1, 5]}

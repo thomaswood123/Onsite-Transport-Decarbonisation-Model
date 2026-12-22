@@ -10,6 +10,7 @@ raw:
   overture: "00_raw/overture"
   roads: "01_interim/osm/roads_osm_2026-12-20.npz"
   business_counts: "00_raw/8165DC08.xlsx"
+  business_classes: "00_raw/8165DC02.xlsx"
   mesh_blocks: "../SERVO Model/02_processed/mesh_blocks.parquet"
   kiln: "kiln_site_heat_electricity_2026-12-21.xlsx"
   vehicle_census: "../SERVO Model/02_processed/mvs_postcode_type.parquet"

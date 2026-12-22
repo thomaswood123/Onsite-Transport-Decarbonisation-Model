@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 0.8, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 0.9, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -162,7 +162,7 @@ The aim is that every litre of transport and mobile plant fuel in Australia sits
 |---|---|---|
 | 1. Named sites | Safeguard and NPI facilities | Built: 4,432 sites, 1,025 with a diesel estimate |
 | 2. Named networks | Supermarkets, parcels, waste, fuel, concrete, buses | Built for 2,174 Woolworths, Coles and BIG W stores |
-| 3. All other business premises | Each shop, depot, factory, farm and building site | 699,333 places mapped, 251,567 placed statistically; vehicles and fuel not yet assigned |
+| 3. All other business premises | Each shop, depot, factory, farm and building site | 699,333 places mapped, 251,567 placed statistically; vehicles assigned, fuel by site not yet |
 | 4. Households | Cars and light commercials | Vehicle census, grown with Recon |
 
 ### Road vehicles: census for the count, Recon for growth
@@ -329,11 +329,59 @@ Phone numbers, emails and web links are never read.
 
 **Road fuel by industry** now uses ABS Energy Account Table 4. Diesel used by the owning industry less its off-road use leaves 41 PJ for farming, 34 PJ for manufacturing, 101 PJ for construction and 94 PJ for commercial businesses. It is still spread by jobs. The next step moves it to where vehicles are garaged.
 
+### Vehicles at every business premises
+
+Every business premises now has a typical fleet: eight vehicle types at 699,333 mapped premises, with the rest held by small area or as home-based totals. Run `python -m onsite business`.
+
+1. ABS counts businesses in 497 industry classes, by state and size. These are grouped into 36 kinds, such as road freight, trades or waste.
+2. Each kind has vehicle rates in config/business_fleet.yaml. Bigger businesses have fewer vehicles per worker.
+3. Each vehicle type is scaled to a national control. Trucks and buses use the 2026 vehicle census by state.
+4. Vehicles are shared among premises by kind of business and building size. No site gets more than a large business of its kind would run, such as 250 workers for road freight.
+5. General government is missing from ABS business counts, so its vehicles follow public sector jobs.
+
+| Type | Total | Likely range | Control |
+|---|---|---|---|
+| Utes and vans | 2,539,000 | 2.15 to 2.84 million | Census x 59% business travel (BITRE) |
+| Rigid trucks | 705,000 | Counted | Census |
+| Articulated trucks | 127,000 | Counted | Census, less those at named sites and store networks |
+| Buses | 90,000 | 79,000 to 101,000 | Census x 85%, judgement |
+| Cars | 1,100,000 | 0.8 to 1.4 million | Fleet industry surveys |
+| Forklifts | 140,000 | 98,000 to 186,000 | About 14,300 sales a year x 10 years |
+| Tractors and harvesters | 272,000 | 200,000 to 320,000 | 2005 inventory. Sales of 9,521 tractors in 2025 suggest slow turnover |
+| Construction machines | 61,000 | 45,000 to 110,000 | 2005 inventory cut to fit fuel use |
+
+**Tests**
+
+| Check | Model | Comparison | Used in the build? |
+|---|---|---|---|
+| Rigid trucks: SA3 districts within a factor of two of registrations | 90% | Population alone: 66% | No |
+| Utes and vans, same test | 89% | Population alone: 74% | No |
+| Buses, same test | 78% | Population alone: 73% | No |
+| Articulated trucks, same test | 52% | Population alone: 40% | No |
+| Vehicles in fleets of more than 200 | 12% | 40% (fleet association) | No |
+| Road fuel: retail, wholesale and services | 168 PJ | 164 PJ (ABS) | Partly |
+| Road fuel: construction | 112 PJ | 125 PJ | Partly |
+| Road fuel: manufacturing | 31 PJ | 39 PJ | Partly |
+| Road fuel: farming | 27 PJ | 52 PJ | Partly |
+| Road fuel: transport | 214 PJ | 318 PJ, including ships and ferries | Different basis |
+| Farm trucks | 64,800 | 71,300 registered in 2013 | Yes |
+| Trucks run by transport firms | 41% | 40% in 2000 | Yes |
+
+**Limits**
+- A premises gets the typical fleet for its kind, not its own. A glazier shown with 14 utes may have two or thirty.
+- The rates are judgement, adjusted by hand until totals matched the evidence.
+- Articulated trucks are placed poorly. Many are probably registered away from where they work.
+- Very large fleets are too small. Published fleet counts for the biggest operators would fix this.
+- Light vehicles at mines may overlap with underground support vehicles at named mines.
+- Building sites hold no vehicles of their own yet. Construction vehicles sit at the firm's base.
+
+All evidence is in 01_evidence/business_fleet_evidence.csv.
+
 ### Known weaknesses in layer 3
 - **Mining diesel differs between official sources.** ABS gives 449 PJ used by the mining industry in 2023-24, while the energy statistics give about 300 PJ used in mining activity. Rail, on-site power and contractors could explain part of the 149 PJ gap (about 3,900 ML), but not clearly all of it. This model sits near the lower figure. It needs resolving before publication.
 - Off-road diesel follows jobs, and construction jobs are often recorded at head offices. Central Sydney is therefore overstated and building sites understated. The site-level design above fixes this once the data is loaded.
 - Utilities diesel (1,054 ML) is mostly remote power stations and should be placed at them.
-- The machine inventory uses 2005 counts. Its construction machines imply about 2,100 ML, against 686 ML in the statistics. Part of the gap is mining machines listed under construction. This needs resolving before machine counts are published.
+- The machine inventory uses 2005 counts. Its construction machines imply about 2,100 ML, against 686 ML in the statistics. Part of the gap is mining machines listed under construction. The fuel check above leaves roughly 40 PJ (1,000 ML) or less of construction fuel for machines, which supports the lower figure. The count is cut to 61,000 to suit.
 - The state fuel table came from a secondary source with garbled headings, matched by checking sums.
 
 ### Next sites and sources
@@ -342,7 +390,8 @@ Phone numbers, emails and web links are never read.
 |---|---|---|
 | Done | Locate named sites: 4,407 of 4,432 placed in an SA2. Most of the rest are offshore or national fleets | ABS boundaries |
 | Done | Store deliveries for three chains; premises from OpenStreetMap and ABS | OpenStreetMap, ABS |
-| Next | Give premises vehicles and fuel; place remote generators | Vehicle census, NPI point emissions |
+| Done | Vehicles at every business premises | ABS business counts, vehicle census, industry surveys |
+| Next | Fuel by premises; published counts for the largest fleets; remote generators | Company reports, NPI point emissions |
 | Then | More networks: Aldi, Metcash, Bunnings, parcels, fuel | Company sources, OpenStreetMap |
 | Then | Ports, airports, quarries, concrete, waste, buses, farms | Operator reports, state registers |
 
@@ -510,7 +559,7 @@ Where the three compete for the same grid headroom, a stated allocation rule is 
 
 Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut coal mine (Goonyella Riverside or Peak Downs), one off-grid gold mine using gas and diesel (Tropicana), one private rail system (Pilbara Rail Operations) and one port or alumina refinery.
 
-**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles` first to turn diesel into vehicles. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN.
+**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles` and then `python -m onsite business` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN.
 
 ## 9. Main risks
 

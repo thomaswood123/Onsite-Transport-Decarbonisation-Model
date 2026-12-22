@@ -176,7 +176,8 @@ def clean(d: pd.DataFrame) -> list[dict]:
     return out
 
 
-def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[str, list | dict]:
+def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
+          year: str) -> dict[str, list | dict]:
     proc, raw = root / paths["processed_dir"], paths["raw"]
     text = {"anzsic": str, "npi_facility_ids": str, "sa2_code": str}
     m = pd.read_csv(proc / "site_master_2024-25.csv", dtype=text)
@@ -192,6 +193,7 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
     cover = pd.read_parquet(proc / "premises_coverage_2026.parquet")
     prem = by_industry(cover, pd.read_parquet(proc / "premises_mapped_2026.parquet"),
                        proc / "overture_left_out_2026.csv")
+    biz = business_tables(proc, biz_cfg)
     other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
     model_only = pd.read_csv(proc / "site_vehicles_model_only_2024-25.csv")
     classes = pd.read_csv(proc / "site_classes_2024-25.csv")
@@ -507,6 +509,9 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
         "shops_listed": float(prem.set_index("division").listed["G"]),
         "shops_with_premises": float(prem.set_index("division").with_premises["G"]),
         "overture_left_out": float(prem.left_out.sum()),
+        "premises_all": len(pd.read_parquet(proc / "business_vehicles_2026.parquet",
+                                            columns=["site_id"])),
+        "biz_road_m": sum(r["total"] for r in biz["business_where"] if r["type"] in ROAD) / 1e6,
         "vehicles_new": float(other.central.sum()), "sites_new": int(other.site_id.nunique()),
         "engine_sites": int(classes.site_class.eq("none").sum()),
         "engine_ml": float(m[m.site_id.isin(classes[classes.site_class.eq("none")].site_id)]
@@ -565,7 +570,7 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
         "facts": [{"key": k, "value": v} for k, v in facts.items()],
         "company": [{"company": c, "vehicles": v, "count": n} for c, v, n in company],
         "machines": clean(machines[["sector", "machine", "count"]]), "basemap": bm["states"],
-        "road": clean(road_total), "premises": clean(prem),
+        "road": clean(road_total), "premises": clean(prem), **biz,
         "trials": clean(trial[["facility", "type", "name", "published", "low", "central", "high",
                                "ratio", "within", "test"]])}
 
@@ -578,6 +583,44 @@ INDUSTRIES = {
     "M": "Professional and technical", "N": "Administrative and support",
     "O": "Public administration", "P": "Education", "Q": "Health and social care",
     "R": "Arts and recreation", "S": "Other services, including repairs"}
+
+
+BUSINESS = {
+    "light_commercials": "Utes and vans", "rigid_trucks": "Rigid trucks",
+    "articulated_trucks": "Articulated trucks", "buses": "Buses", "cars": "Cars",
+    "forklifts": "Forklifts", "tractors": "Tractors and harvesters",
+    "construction_machines": "Construction machines"}
+DRAWN = 20  # premises with fewer vehicles are left off the map to keep it quick
+
+
+def business_tables(proc: Path, fleet: dict) -> dict[str, list]:
+    """Vehicles run by businesses: by industry, by where they are, the checks, and larger sites."""
+    types = list(BUSINESS)
+    k = pd.read_csv(proc / "business_vehicles_by_kind_2026.csv")
+    ind = k.groupby(["division", "type"]).vehicles.sum().unstack(fill_value=0)[types] \
+        .round().reset_index()
+    ind.insert(1, "name", ind.division.map(INDUSTRIES))
+    where = pd.read_csv(proc / "business_vehicles_where_2026.csv").set_index("type").loc[types]
+    where["total"] = where.sum(axis=1)
+    where["name"] = where.index.map(BUSINESS)
+    for end in ("low", "high"):
+        where[end] = [where.total[t] * fleet["controls"][t][end]
+                      / fleet["controls"][t].get("share", fleet["controls"][t].get("total"))
+                      for t in types]
+    # Counts from registrations have only a small margin, so no range is shown.
+    where.loc[["rigid_trucks", "articulated_trucks"], ["low", "high"]] = np.nan
+    s = pd.read_parquet(proc / "business_vehicles_2026.parquet")
+    s["total"] = s[types].sum(axis=1)
+    s = project(s[s.total.ge(DRAWN)])
+    s["state"] = locate.state_of(s.sa2_code)
+    s["kind"] = s.division.map(INDUSTRIES)
+    # Practitioners often trade under their own name, so those two industries are not named.
+    s["name"] = s.name.where(~s.division.isin(["M", "Q"])).fillna("Unnamed premises")
+    s[[*types, "total"]] = s[[*types, "total"]].astype(float).round(1)
+    return {
+        "business_industry": clean(ind), "business_where": clean(where.round().reset_index()),
+        "business_checks": clean(pd.read_csv(proc / "business_vehicles_checks_2026.csv")),
+        "premises_fleet": clean(s[["name", "kind", "state", "x", "y", "total", *types]])}
 
 
 def by_industry(cover: pd.DataFrame, mapped: pd.DataFrame, left_out: Path) -> pd.DataFrame:
@@ -596,7 +639,7 @@ def by_industry(cover: pd.DataFrame, mapped: pd.DataFrame, left_out: Path) -> pd
     return out
 
 
-BIG = {"sites", "detail", "sources", "vehicles", "areas"}  # stored by column order to stay small
+BIG = {"sites", "detail", "sources", "vehicles", "areas", "premises_fleet"}  # stored by column order to stay small
 
 
 def plain(v):

@@ -3,7 +3,7 @@ const unpack = {description: 'Turns a table stored by column into rows.', fn: ({
   columns: answer.columns,
   data: answer.cells.map((c) => Object.fromEntries(answer.columns.map((k, i) => [k, c[i]]))),
 })};
-for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas']) dash.loader(id, unpack);
+for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet']) dash.loader(id, unpack);
 
 dash.calc('ranking', {
   title: 'Sites ranked by evidence', description: 'Each site with its two best sources.',
@@ -143,7 +143,7 @@ document.querySelectorAll('[data-param]').forEach((s) => s.addEventListener('cha
 dash.onData(() => {
   const p = P();
   document.querySelectorAll('[data-param]').forEach((s) => { if (document.activeElement !== s) s.value = p[s.dataset.param] ?? ''; });
-  document.querySelectorAll('#legend-evidence').forEach((n) => { n.hidden = p.show.startsWith('area:'); });
+  document.querySelectorAll('#legend-evidence').forEach((n) => { const off = p.show.includes(':'); if (n.hidden !== off) n.hidden = off; });
 });
 const findSite = (e) => {
   const q = e.target.value.trim().toLowerCase();
@@ -176,10 +176,11 @@ dash.draw('names', (n) => n.replaceChildren(...dash.data('sites').data.filter((s
   .map((s) => el('option', {value: label(s)}))));
 
 function points() {
-  const p = P(), area = p.show.startsWith('area:') ? p.show.slice(5) : null;
-  const rows = area ? dash.data('areas').data : dash.data('sites').data;
+  // "area:" shows registered vehicles by SA2, "biz:" modelled vehicles at business premises.
+  const p = P(), group = p.show.includes(':') ? p.show.split(':')[0] : null, area = group ? p.show.split(':')[1] : null;
+  const rows = dash.data(group === 'biz' ? 'premises_fleet' : group ? 'areas' : 'sites').data;
   const f = area ?? p.show;
-  return {area, field: f, rows: rows.filter((r) => r[f] > 0 && r.x !== null && (!p.state || r.state === p.state)
+  return {area, group, field: f, rows: rows.filter((r) => r[f] > 0 && r.x !== null && (!p.state || r.state === p.state)
     && (area || !p.rank || String(r.rank) === p.rank)
     && (f !== 'trips_per_week' || r.kind === 'Store')).sort((a, b) => b[f] - a[f])};
 }
@@ -187,10 +188,11 @@ const UNIT = {diesel_total: 'ML of diesel a year', trips_per_week: 'deliveries a
 const typeName = (f) => document.querySelector(`[data-param="show"] option[value="${CSS.escape(f)}"]`)?.textContent ?? f;
 
 dash.draw('map-note', (n) => {
-  if (!ok('sites', 'areas')) { n.textContent = DASH; return; }
-  const {area, field, rows} = points();
+  if (!ok('sites', 'areas', 'premises_fleet')) { n.textContent = DASH; return; }
+  const {area, group, field, rows} = points();
   const total = d3.sum(rows, (r) => r[field]);
-  const what = area ? `${typeName(`area:${field}`).toLowerCase()} registered across ${plural(rows.length, 'area')}, from the 2026 vehicle census. These are not matched to businesses yet.`
+  const what = group === 'biz' ? `${field === 'total' ? 'vehicles' : typeName(`biz:${field}`).toLowerCase()} at ${F.int(rows.length)} business premises. These are typical numbers for each kind of business, not counts. Only premises with 20 or more vehicles are drawn.`
+    : area ? `${typeName(`area:${field}`).toLowerCase()} registered across ${plural(rows.length, 'area')}, from the 2026 vehicle census.`
     : field === 'diesel_total' ? `ML of diesel a year at ${plural(rows.length, 'site')}.`
       : field === 'trips_per_week' ? `deliveries a week to ${plural(rows.length, 'store')}.`
         : `${field === 'vehicles' ? 'vehicles' : typeName(field).toLowerCase()} at ${plural(rows.length, 'site')}.`;
@@ -231,9 +233,10 @@ dash.draw('map', {
       canvas.style.cursor = s && !m.area ? 'pointer' : 'grab';
       if (!s) { tip.style.visibility = 'hidden'; return; }
       const v = s.d[m.field];
-      const unit = UNIT[m.field] ?? (m.field === 'vehicles' ? 'vehicles' : typeName(m.area ? `area:${m.field}` : m.field).toLowerCase());
+      const unit = UNIT[m.field] ?? (m.field === 'vehicles' ? 'vehicles' : m.field === 'total' ? 'vehicles' : typeName(m.area ? `${m.group}:${m.field}` : m.field).toLowerCase());
       tip.replaceChildren(el('strong', {text: `${v < 10 ? F.d1(v).replace(/\.0$/, '') : F.int(v)} ${unit}`}),
-        el('span', {text: m.area ? `${s.d.sa2_name}, ${s.d.state}` : label(s.d)}),
+        el('span', {text: m.group === 'biz' ? `${s.d.name}, ${s.d.state}` : m.area ? `${s.d.sa2_name}, ${s.d.state}` : label(s.d)}),
+        ...(m.group === 'biz' ? [el('span', {text: `${s.d.kind}. Modelled`})] : []),
         ...(m.area ? [] : [el('span', {text: `${s.d.kind}. ${s.d.rank_name}`})]));
       const w = box.clientWidth, tw = tip.offsetWidth;
       tip.style.left = `${Math.max(0, Math.min(w - tw, s.sx + 14 + tw > w ? s.sx - tw - 14 : s.sx + 14))}px`;
@@ -252,13 +255,13 @@ dash.draw('map', {
   },
   update(box, m) {
     if (dash.data('sites').status !== 'loading') box.classList.remove('dash-skeleton');
-    if (!ok('sites', 'areas', 'basemap')) return;
+    if (!ok('sites', 'areas', 'basemap', 'premises_fleet')) return;
     const {canvas} = m, w = Math.max(260, box.clientWidth), h = Math.round(Math.min(620, w * 0.92));
     const X = [-2050, 2150], Y = [1050, 4950];
     const s = Math.min(w / (X[1] - X[0]), h / (Y[1] - Y[0]));
     const ox = (w - s * (X[1] - X[0])) / 2 - s * X[0], oy = (h - s * (Y[1] - Y[0])) / 2 - s * Y[0];
-    const {area, field, rows} = points();
-    Object.assign(m, {area, field});
+    const {area, group, field, rows} = points();
+    Object.assign(m, {area, group, field});
     const dpr = devicePixelRatio || 1;
     if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.height = `${h}px`; }
     m.zoom.extent([[0, 0], [w, h]]).translateExtent([[-40, -40], [w + 40, h + 40]]);
@@ -275,13 +278,13 @@ dash.draw('map', {
       d3.select(canvas).call(m.zoom.transform, t);
     }
     const max = d3.max(rows, (r) => r[field]) || 1;
-    const big = area ? 9 : field === 'trips_per_week' ? 5 : Math.min(26, w / 22);
+    const big = group === 'biz' ? 7 : area ? 9 : field === 'trips_per_week' ? 5 : Math.min(26, w / 22);
     const size = (v) => Math.max(area ? 0.7 : 2, big * Math.sqrt(v / max));
     const C = {a: css(box, dash.colors[0]), b: css(box, dash.colors[1]), grey: css(box, 'var(--cds-chart-muted)'), land: css(box, 'var(--color-bg)'),
       line: css(box, 'var(--cds-chart-axis)'), ring: css(box, 'var(--color-panel)'), ink: css(box, 'var(--color-fg)')};
     const land = dash.data('basemap').data.map((b) => new Path2D(b.path));
     const chosen = P().site;
-    canvas.setAttribute('aria-label', `Map of Australia with ${rows.length} circles sized by ${typeName(area ? `area:${field}` : field).toLowerCase()}. The same sites are listed under Evidence by site.`);
+    canvas.setAttribute('aria-label', `Map of Australia with ${rows.length} circles sized by ${typeName(area ? `${group}:${field}` : field).toLowerCase()}. The same sites are listed under Evidence by site.`);
     m.paint = () => {
       const g = canvas.getContext('2d');
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
@@ -592,6 +595,11 @@ const td = (text, cls = '') => el('td', {class: cls, text: text ?? DASH});
 table('state-rows', 'types_state', (r) => el('tr', {'data-key': r.type}, td(r.type_name), ...['WA', 'QLD', 'NSW', 'VIC', 'SA', 'NT', 'TAS'].map((s) => td(num(r[s]), 'n'))));
 table('trial-rows', 'trials', (r) => el('tr', {'data-key': `${enc(r.facility)},${enc(r.type)}`}, td(r.facility), td(r.name), td(F.int(r.published), 'n'), td(F.int(r.central), 'n'), td(F.int(r.low), 'n'), td(F.int(r.high), 'n'), td(F.pct(r.ratio), 'n'), td(r.test)));
 table('road-rows', 'road_wide', (r) => el('tr', {'data-key': r.type}, td(r.name), ...[2026, 2031, 2036, 2041, 2046, 2051].map((y) => td(num(r[`y${y}`]), 'n'))));
+const BIZ = ['light_commercials', 'rigid_trucks', 'articulated_trucks', 'buses', 'cars', 'forklifts', 'tractors', 'construction_machines'];
+table('biz-rows', 'business_industry', (r) => el('tr', {'data-key': r.division}, td(r.name), ...BIZ.map((t) => td(num(r[t]), 'n'))));
+table('where-rows', 'business_where', (r) => el('tr', {'data-key': r.type}, td(r.name), td(F.int(r.mapped), 'n'), td(F.int(r.placed_by_area), 'n'), td(F.int(r.home_based), 'n'), td(F.int(r.not_placed), 'n'), td(F.int(r.total), 'n'), td(r.low === null ? DASH : `${F.int(r.low)} to ${F.int(r.high)}`, 'n')));
+table('bizcheck-rows', 'business_checks', (r) => { const f = r.unit === 'share' ? F.pct : r.unit === 'million' ? F.d1 : F.int;
+  return el('tr', {'data-key': enc(r.check)}, td(r.check), td(f(r.model), 'n'), td(f(r.comparison), 'n'), td(r.unit === 'share' ? '' : r.unit), td(F.pct(r.ratio), 'n'), td(r.test), td(r.source)); });
 table('premises-rows', 'premises', (r) => el('tr', {'data-key': r.division}, td(r.name), td(F.int(r.with_premises), 'n'), td(F.int(r.mapped), 'n'), td(F.int(r.branches), 'n'), td(F.int(r.firm), 'n'), td(F.int(r.placed), 'n')));
 table('company-rows', 'company', (r) => el('tr', {'data-key': `${enc(r.company)},${enc(r.vehicles)}`}, td(r.company), td(r.vehicles), td(F.int(r.count), 'n')));
 table('machine-rows', 'machines_ranked', (r) => el('tr', {'data-key': r.machine}, td(r.machine), td(r.sector), td(F.int(r.count), 'n')));

@@ -40,6 +40,8 @@
 | OD-34 | 22 Dec 2026 | OpenStreetMap stays the base list; Overture Maps adds places it lacks and an industry where it has none | Proposed |
 | OD-35 | 22 Dec 2026 | Small trades and consultants away from other businesses are counted by area, never listed at an address | Proposed |
 | OD-36 | 22 Dec 2026 | Overture Maps cannot set how many businesses there are. Each industry is held to the ABS count, best-supported places first | Proposed |
+| OD-37 | 22 Dec 2026 | Every business premises gets the typical fleet for its kind, size and state, labelled as modelled. It is never shown as that business's own count | Proposed |
+| OD-38 | 22 Dec 2026 | Utes and vans are 59% business-run, from the share of their travel that is for business | Proposed |
 
 ## Session log
 
@@ -92,3 +94,8 @@
 - Overture lists over three times as many retail places as ABS counts, so 526,914 places were left out.
 - Fixed a distance error that overstated north to south gaps by up to 75%. Store delivery kilometres fall 0.2%, and one repeated Woolworths store was merged.
 - Next: vehicles and fuel for each premises, starting with manufacturing, wholesale and transport.
+
+### Session 9, 22 Dec 2026
+- Vehicles added for every business: 4.6 million road vehicles, 140,000 forklifts, 272,000 tractors and harvesters, 61,000 construction machines.
+- Tested against the vehicle census by district, ABS fuel by industry, fleet surveys and registrations. Rigid trucks and utes place well; articulated trucks and very large fleets do not.
+- Next: published counts for the largest fleets, then fuel by premises and the decision step.

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from onsite.economy import machines, networks, offroad, premises, road_fleet
+from onsite.economy import business_fleet, machines, networks, offroad, premises, road_fleet
 from onsite.economy.roads import Roads
 from onsite.energy.fingerprint import OFFROAD
 from onsite.fleet import convert, estimate
@@ -236,9 +236,63 @@ def vehicles(root: Path) -> dict[str, pd.DataFrame]:
     return tables
 
 
+def business(root: Path) -> dict[str, pd.DataFrame]:
+    """Vehicles at every business premises. Needs places() and vehicles()."""
+    paths, cfg, r = config("paths"), config("business_fleet"), config("premises")
+    raw, dest = paths["raw"], root / paths["processed_dir"]
+    prem = pd.read_parquet(dest / "premises_mapped_2026.parquet").reset_index(drop=True)
+    stat = pd.read_parquet(dest / "premises_statistical_2026.parquet")
+    cov = pd.read_parquet(dest / "premises_coverage_2026.parquet")
+    sa2 = pd.read_csv(root / raw["recon_sa2"], dtype={"sa2_code": str}).set_index("sa2_code")
+    census = pd.read_parquet(root / raw["vehicle_census"])
+
+    # Trucks and forklifts already counted at named sites and for store deliveries.
+    site = pd.read_csv(dest / "site_vehicles_other_2024-25.csv").merge(
+        pd.read_csv(dest / "site_master_2024-25.csv")[["site_id", "state"]], on="site_id")
+    held = site.groupby(["type", "state"]).central.sum()
+    dc = pd.read_csv(dest / "network_deliveries_2026.csv").merge(
+        pd.read_csv(dest / "network_stores_2026.csv")[["site_id", "state"]], on="site_id") \
+        .groupby("state").trucks_busy.sum()
+    counted = {"articulated_trucks": held["road_trains"].add(dc, fill_value=0),
+               "forklifts": held["forklifts"], "tractors": held["tractors"]}
+
+    out = business_fleet.build(
+        business_fleet.class_counts(root / raw["business_classes"]), cov, prem, stat,
+        sa2[list("ABCDEFGHIJKLMNOPQRS")], census, counted, cfg, r["home_based_small"])
+    types = cfg["types"]
+    sites = pd.concat([prem[["site_id", "name", "brand", "division", "latitude", "longitude",
+                             "sa2_code", "named_site_id", "confidence", "source"]],
+                       out["sites"][["kind", *types]]], axis=1)
+    road = pd.read_csv(dest / "road_vehicles_sa2_to_2051.csv", dtype={"sa2_code": str})
+    reg = road[road.year.eq(2026)].pivot(index="sa2_code", columns="type", values="vehicles")
+    share = {t: v.get("share", 1.0) for t, v in cfg["controls"].items()}
+    district = business_fleet.by_district(sites, out["blocks"], out["home"], reg, share)
+    check = business_fleet.checks(out, district, config("national_controls"), cfg)
+    sites = sites.astype({t: "float32" for t in types}).round({t: 2 for t in types})
+    tables = {"business_vehicles_2026": sites.sort_values(["sa2_code", "division"]),
+              "business_vehicles_by_area_2026": out["blocks"],
+              "business_vehicles_home_based_2026": out["home"],
+              "business_vehicles_by_kind_2026": out["kinds"],
+              "business_vehicles_where_2026": out["where"].rename_axis("type").reset_index(),
+              "business_vehicles_districts_2026": district,
+              "business_vehicles_checks_2026": check}
+    for name, t in tables.items():
+        if len(t) > 50_000:
+            t.to_parquet(dest / f"{name}.parquet", index=False, compression="zstd",
+                         compression_level=19)
+        else:
+            t.round(4).to_csv(dest / f"{name}.csv", index=False)
+    w = out["where"].loc[business_fleet.ROAD]
+    print(f"{w.to_numpy().sum():,.0f} business road vehicles, {w.mapped.sum():,.0f} of them at "
+          f"{len(sites):,} mapped premises")
+    print(check[["check", "model", "comparison", "ratio", "test"]].round(2).to_string(index=False))
+    return tables
+
+
 def dashboard(root: Path) -> dict:
-    """Tables for the dashboard. Needs economy() and places() to have run."""
-    tables = board.build(root, config("paths"), assumptions(), config("national_controls"), YEAR)
+    """Tables for the dashboard. Needs economy(), places(), vehicles() and business()."""
+    tables = board.build(root, config("paths"), assumptions(), config("national_controls"),
+                         config("business_fleet"), YEAR)
     code = Path(board.__file__).read_text(encoding="utf-8")
     board.write(tables, root / config("paths")["outputs_dir"] / "dashboard", code)
     print({k: len(v) for k, v in tables.items()})

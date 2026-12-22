@@ -4,7 +4,7 @@
 <div class="ot">
   <header id="top">
     <h1 id="title">Onsite transport model</h1>
-    <p>The model places about <b data-draw="fact" data-key="vehicles" data-fmt="int">—</b> vehicles at <b data-draw="fact" data-key="vehicle_sites" data-fmt="int">—</b> sites. Only <b data-draw="fact" data-key="counted_share" data-fmt="pct">—</b> come from published counts or planning documents. Another <b data-draw="fact" data-key="indicative_share" data-fmt="pct">—</b> are indicative: worked out from diesel with rules that have had little testing.</p>
+    <p>The model places about <b data-draw="fact" data-key="vehicles" data-fmt="int">—</b> vehicles at <b data-draw="fact" data-key="vehicle_sites" data-fmt="int">—</b> sites. Only <b data-draw="fact" data-key="counted_share" data-fmt="pct">—</b> come from published counts or planning documents. Another <b data-draw="fact" data-key="indicative_share" data-fmt="pct">—</b> are indicative: worked out from diesel with rules that have had little testing. Separately, it gives a typical fleet to <b data-draw="fact" data-key="premises_all" data-fmt="int">—</b> business premises.</p>
     <p class="ot-muted ot-small">Draft for review. Site diesel is for 2024-25. Road vehicles, stores and distribution centres are for 2026.</p>
   </header>
   <div class="ot-kpis" id="headline-numbers">
@@ -54,6 +54,17 @@
           <optgroup label="Activity at sites">
             <option value="diesel_total">Diesel use</option>
             <option value="trips_per_week">Deliveries to stores</option>
+          </optgroup>
+          <optgroup label="At business premises, modelled">
+            <option value="biz:total">All business vehicles</option>
+            <option value="biz:light_commercials">Utes and vans</option>
+            <option value="biz:rigid_trucks">Rigid trucks</option>
+            <option value="biz:articulated_trucks">Articulated trucks</option>
+            <option value="biz:buses">Buses</option>
+            <option value="biz:cars">Business cars</option>
+            <option value="biz:forklifts">Forklifts</option>
+            <option value="biz:tractors">Tractors and harvesters</option>
+            <option value="biz:construction_machines">Construction machines</option>
           </optgroup>
           <optgroup label="Registered road vehicles by area">
             <option value="area:cars">Cars</option>
@@ -127,6 +138,21 @@
           <thead><tr><th data-field="facility">Site</th><th data-field="name">Type</th><th class="n" data-field="published">Published</th><th class="n" data-field="central">From diesel</th><th class="n" data-field="low">Low</th><th class="n" data-field="high">High</th><th class="n" data-field="ratio">Estimate as share</th><th data-field="test">Test</th></tr></thead>
           <tbody data-draw="trial-rows"></tbody></table></div>
       </div>
+      <div class="ot-card" id="biz-card" data-embeddable>
+        <h2>Vehicles run by every business</h2>
+        <p>These are separate from the named sites above. Businesses run about <span data-draw="fact" data-key="biz_road_m" data-fmt="d1">—</span> million road vehicles. Each premises gets the typical number for a business of its kind, size and state, not a count of its own fleet. Government is included.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="business_industry" data-row-key="division">
+          <thead><tr><th data-field="name">Industry</th><th class="n" data-field="light_commercials">Utes and vans</th><th class="n" data-field="rigid_trucks">Rigid trucks</th><th class="n" data-field="articulated_trucks">Articulated trucks</th><th class="n" data-field="buses">Buses</th><th class="n" data-field="cars">Cars</th><th class="n" data-field="forklifts">Forklifts</th><th class="n" data-field="tractors">Tractors and harvesters</th><th class="n" data-field="construction_machines">Construction machines</th></tr></thead>
+          <tbody data-draw="biz-rows"></tbody></table></div>
+      </div>
+      <div class="ot-card" id="where-card" data-embeddable>
+        <h2>Where the business vehicles sit</h2>
+        <p>Mapped premises have a location. Those placed by area have only a small census block. Home-based businesses stay as area totals.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="business_where" data-row-key="type">
+          <thead><tr><th data-field="name">Type</th><th class="n" data-field="mapped">Mapped premises</th><th class="n" data-field="placed_by_area">Placed by area</th><th class="n" data-field="home_based">Home-based</th><th class="n" data-field="not_placed">State total only</th><th class="n" data-field="total">Total</th><th class="n" data-field="low">Likely range</th></tr></thead>
+          <tbody data-draw="where-rows"></tbody></table></div>
+        <p class="ot-muted ot-small">Truck and bus totals come from the 2026 vehicle census. The others are estimates, so their ranges are wide.</p>
+      </div>
       <div class="ot-card" id="road-card" data-embeddable>
         <h2>Road vehicles to 2051</h2>
         <p>Counts are from the 2026 vehicle census. Growth is Recon's, applied in each SA2, so it follows population and economic activity.</p>
@@ -179,6 +205,14 @@
         <div class="ot-scroll"><table class="ot-table" data-source="checks" data-row-key="group,item">
           <thead><tr><th data-field="group">Check</th><th data-field="item">Item</th><th class="n" data-field="model">Model</th><th class="n" data-field="comparison">Comparison</th><th data-field="unit">Unit</th><th class="n" data-field="ratio">Model share</th><th data-field="test">Test</th><th data-field="source">Compared with</th></tr></thead>
           <tbody data-draw="check-rows"></tbody></table></div>
+      </div>
+      <div class="ot-card" id="bizcheck-card" data-embeddable>
+        <h2>Do the business vehicles stand up?</h2>
+        <p>Placement holds up for rigid trucks, utes and vans. Articulated trucks are weak, probably because many are registered away from where they work. The model also puts too few vehicles in very large fleets.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="business_checks" data-row-key="check">
+          <thead><tr><th data-field="check">Check</th><th class="n" data-field="model">Model</th><th class="n" data-field="comparison">Comparison</th><th data-field="unit">Unit</th><th class="n" data-field="ratio">Model share</th><th data-field="test">Test</th><th data-field="source">Compared with</th></tr></thead>
+          <tbody data-draw="bizcheck-rows"></tbody></table></div>
+        <p class="ot-muted ot-small">Independent means the figure was not used to build the estimate. Partly used means it guided some choices. Different basis means the two do not measure quite the same thing.</p>
       </div>
       <div class="ot-card" id="premises-card" data-embeddable>
         <h2>Business premises on the map against ABS counts</h2>

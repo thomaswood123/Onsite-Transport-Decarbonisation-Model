@@ -36,6 +36,8 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-28 | Recon vehicles by SA2 and output by state and industry, run 20261202 | 00_raw/recon/recon_20261202_road_vehicles.csv, recon_20261202_output_by_state.csv | Growth only. Industry growth is in 02_processed/industry_growth_by_state.csv |
 | D-29 | Overture Maps places, downloaded 22 Dec 2026 | 00_raw/overture/australia_places.parquet | 1,557,999 places. Credit the Overture Maps Foundation; take advice on licences before releasing site tables |
 | D-30 | Overture checks | 02_processed/overture_confidence_check.csv, overture_home_counts_2026.csv, overture_left_out_2026.csv | Confirmation rate by score, and counts by area of places not listed |
+| D-31 | Business fleet evidence | 01_evidence/business_fleet_evidence.csv | 20 published figures on business vehicles, each with date, use and link |
+| D-32 | Vehicles by business premises | 02_processed/business_vehicles_2026.parquet | Model output: eight vehicle types at 699,333 premises. Companion files hold small areas, home-based totals, kinds of business, districts and checks |
 
 ## Evidence used
 
@@ -78,6 +80,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-12 | SA2 2021 boundaries, mesh blocks | Control totals | SERVO folder | Held |
 | R-13 | KILN fuel or emissions by site | Proper emissions limit test | Tom | Closed: KILN cannot export it. Heat and electricity held |
 | R-20 | Mine type for each inventory mine: open cut, underground or both | Decides which vehicles a site gets | Tom to review the lists in config/fleet_rules.yaml | To review |
+| R-22 | Fleet counts for the largest operators, such as freight, bus, waste, utilities and government | The model has too few very large fleets | Company and agency reports | To find |
 | R-21 | Fleet counts at factories, waste sites and feedlots | None held, so those rules are untested | Company sources | To find |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.

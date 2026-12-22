@@ -1,0 +1,108 @@
+# Vehicles run by businesses, by kind of business and size.
+# rate = vehicles for a one-person business; a business with W workers has rate x W^scale of them,
+# so bigger businesses have fewer vehicles per worker. The rates are judgement, informed by the
+# evidence in 01_evidence/business_fleet_evidence.csv. Each vehicle type is then scaled so its
+# total matches the control below.
+# Order: ute or van, rigid truck, articulated truck, bus, car, forklift, tractor or harvester,
+# construction machine.
+types: [light_commercials, rigid_trucks, articulated_trucks, buses, cars, forklifts, tractors, construction_machines]
+workers: {none: 0.6, "1-4": 2.2, "5-19": 8.5, "20-199": 42}   # 200+ is solved from jobs
+workers_200_limits: [300, 3000]
+kinds:
+  farm:            {anzsic: [[111, 199]], scale: 0.70, rate: [0.85, 0.26, 0.07, 0.001, 0.15, 0.03, 1.6, 0]}
+  farm_services:   {anzsic: [[201, 529]], scale: 0.75, rate: [0.70, 0.20, 0.060, 0.003, 0.15, 0.02, 0.3, 0.03]}
+  mining:          {anzsic: [[600, 1099]], scale: 0.90, rate: [0.45, 0.08, 0.03, 0.015, 0.12, 0.03, 0, 0]}
+  food_factory:    {anzsic: [[1111, 1299]], scale: 0.90, rate: [0.18, 0.055, 0.02, 0.001, 0.1, 0.1, 0, 0]}
+  factory:         {anzsic: [[1311, 1999], [2411, 2599]], scale: 0.90, rate: [0.28, 0.055, 0.01, 0.001, 0.13, 0.085, 0, 0]}
+  heavy_factory:   {anzsic: [[2010, 2399]], scale: 0.90, rate: [0.35, 0.11, 0.022, 0.001, 0.12, 0.1, 0, 0]}
+  utilities:       {anzsic: [[2611, 2812]], scale: 0.95, rate: [0.6, 0.11, 0.012, 0.001, 0.15, 0.02, 0, 0]}
+  waste:           {anzsic: [[2911, 2922]], scale: 0.95, rate: [0.45, 0.550, 0.080, 0.000, 0.10, 0.04, 0, 0.1]}
+  builder:         {anzsic: [[3011, 3020]], scale: 0.85, rate: [0.85, 0.09, 0.003, 0, 0.28, 0.01, 0, 0.04]}
+  civil:           {anzsic: [[3101, 3212], [3292, 3292]], scale: 0.92, rate: [0.75, 0.3, 0.04, 0.001, 0.15, 0.01, 0, 1]}
+  trades:          {anzsic: [[3221, 3291], [3299, 3299]], scale: 0.90, rate: [1, 0.075, 0.002, 0, 0.15, 0.01, 0, 0.04]}
+  wholesale:       {anzsic: [[3311, 3800]], scale: 0.92, rate: [0.27, 0.12, 0.02, 0, 0.2, 0.13, 0, 0]}
+  vehicle_dealer:  {anzsic: [[3911, 3922]], scale: 0.85, rate: [0.35, 0.050, 0.004, 0.001, 0.60, 0.03, 0, 0]}
+  fuel_and_hardware: {anzsic: [[4000, 4000], [4231, 4232]], scale: 0.80, rate: [0.25, 0.060, 0.008, 0.000, 0.12, 0.07, 0, 0]}
+  supermarket:     {anzsic: [[4110, 4129]], scale: 0.80, rate: [0.18, 0.03, 0.002, 0, 0.12, 0.05, 0, 0]}
+  shop:            {anzsic: [[4211, 4229], [4241, 4320]], scale: 0.78, rate: [0.25, 0.03, 0.001, 0, 0.14, 0.02, 0, 0]}
+  hospitality:     {anzsic: [[4400, 4599]], scale: 0.65, rate: [0.15, 0.008, 0, 0.018, 0.12, 0.002, 0, 0]}
+  road_freight:    {anzsic: [[4610, 4610]], scale: 0.95, rate: [0.25, 1.05, 0.5, 0, 0.08, 0.08, 0, 0]}
+  bus_operator:    {anzsic: [[4621, 4622]], scale: 0.97, rate: [0.03, 0.003, 0.000, 0.62, 0.04, 0.00, 0, 0]}
+  taxi_and_rideshare: {anzsic: [[4623, 4623], [5299, 5299]], scale: 0.85, rate: [0.06, 0.004, 0.001, 0.035, 0.75, 0.00, 0, 0]}
+  courier:         {anzsic: [[5101, 5102]], scale: 0.90, rate: [0.55, 0.09, 0.004, 0, 0.25, 0.01, 0, 0]}
+  warehouse:       {anzsic: [[5292, 5292], [5301, 5309]], scale: 0.95, rate: [0.15, 0.22, 0.11, 0, 0.08, 0.3, 0, 0]}
+  other_transport: {anzsic: [[4710, 5029], [5211, 5291]], scale: 0.80, rate: [0.18, 0.020, 0.008, 0.030, 0.12, 0.03, 0, 0]}
+  office:          {anzsic: [[5411, 5809], [5910, 6720], [6910, 7000], [7211, 7294], [7299, 7299]], exclude: [6611, 6619, 6631, 6639], scale: 0.75, rate: [0.09, 0.003, 0, 0.001, 0.17, 0, 0, 0]}
+  car_hire:        {anzsic: [[6611, 6611]], scale: 1.05, rate: [0.80, 0.030, 0.000, 0.050, 4.50, 0.00, 0, 0]}
+  truck_hire:      {anzsic: [[6619, 6619]], scale: 1.05, rate: [0.60, 0.700, 0.250, 0.040, 0.30, 0.02, 0, 0]}
+  plant_hire:      {anzsic: [[6631, 6639]], scale: 0.92, rate: [0.5, 0.32, 0.03, 0, 0.12, 0.4, 0, 1.6]}
+  cleaning:        {anzsic: [[7311, 7312], [7320, 7320]], scale: 0.55, rate: [0.55, 0.010, 0.000, 0.001, 0.30, 0.01, 0, 0]}
+  gardening:       {anzsic: [[7313, 7313]], scale: 0.80, rate: [0.95, 0.120, 0.000, 0.000, 0.10, 0.00, 0.08, 0.04]}
+  government:      {anzsic: [[7510, 7720]], scale: 0.95, rate: [0.15, 0.045, 0.002, 0.012, 0.13, 0.002, 0.02, 0.015]}
+  education:       {anzsic: [[8010, 8220]], scale: 0.80, rate: [0.035, 0.004, 0, 0.035, 0.08, 0, 0, 0]}
+  health:          {anzsic: [[8401, 8790]], scale: 0.75, rate: [0.045, 0.004, 0, 0.022, 0.15, 0, 0, 0]}
+  leisure:         {anzsic: [[8910, 9209]], scale: 0.72, rate: [0.25, 0.02, 0.002, 0.02, 0.22, 0.01, 0.05, 0]}
+  repairs:         {anzsic: [[9411, 9499]], scale: 0.85, rate: [0.65, 0.07, 0.004, 0, 0.18, 0.03, 0, 0]}
+  personal:        {anzsic: [[9511, 9603], [9999, 9999]], scale: 0.70, rate: [0.18, 0.008, 0, 0.006, 0.2, 0, 0, 0]}
+# Workers ABS business counts leave out, because general government is not counted. The gap between
+# jobs and counted workers in these divisions is given to these kinds in blocks of this many workers.
+public: {O: government, P: education, Q: health, D: utilities}
+public_block_workers: 200
+# No premises is given more vehicles than a business of its kind with this many workers, adjusted
+# for floor area. What does not fit is spread across the state, then stays a state total.
+# Keys are kinds first, then ANZSIC divisions.
+cap_workers: {bus_operator: 130, road_freight: 250, waste: 250, car_hire: 150, truck_hire: 150, O: 250, E: 60, D: 100, other: 100}
+area_matters: [C, F, G, I]   # divisions where a bigger building means more vehicles
+transport_names:
+  road_freight: 'transport|haulage|freight|logistics|trucking|carriers|cartage|removals|removalist|tippers'
+  bus_operator: '\b(?:bus|buses|buslines|coach|coaches|coachlines|busways)\b(?! (?:stop|station|interchange|terminal|shelter))'
+# National totals each type is scaled to. Trucks and buses use the 2026 vehicle census by state.
+# share: part of the census count run by businesses. total: a national count.
+controls:
+  light_commercials: {census: [lcv], share: 0.59, low: 0.50, high: 0.66}
+  rigid_trucks: {census: [light_rigid, heavy_rigid], share: 1.0, low: 0.95, high: 1.0}
+  articulated_trucks: {census: [articulated], share: 1.0, low: 0.97, high: 1.0}
+  buses: {census: [light_bus, heavy_bus], share: 0.85, low: 0.75, high: 0.95}
+  cars: {total: 1100000, low: 800000, high: 1400000}
+  forklifts: {total: 143000, low: 100000, high: 190000}
+  tractors: {total: 272700, low: 200000, high: 320000}
+  construction_machines: {total: 61000, low: 45000, high: 110000}
+# Mapped premises: what the map calls them, and the kind of business that is. "none" runs no
+# vehicles of its own (a railway station, or a parcel locker). Anything not listed gets the average
+# for its division.
+tags:
+  farm_services: [agrarian, farming_service, agricultural_service, forestry_service]
+  food_factory: [winery, brewery, distillery, b2b_food_products, bottled_water_company, slaughterhouse, food_processing]
+  factory: [printing_service, sign_making, signmaker, t_shirt_printing_service, screen_printing_service, plastics_company, chemical_plant, textile_manufacturer, plastic_manufacturer, apparel_manufacturer, furniture_manufacturer, countertop_installation, cabinet_sales_service, jewelry_and_watches_manufacturer, joiner, rubber_and_plastics_manufacturer]
+  heavy_factory: [metal_fabricator, machine_shop, steel_fabricator, metal_construction, welder, sawmill, concrete_plant, asphalt_plant, glass_manufacturer, powder_coating_service, sandblasting_service, auto_manufacturer, metal_supplier]
+  utilities: [wastewater_plant, water_works, water, water_utility_provider, sewerage, gas, energy_company, electric_utility_provider, energy_supplier, natural_gas, water_utility, desalination_plant, power]
+  waste: [landfill, waste_transfer_station, recycling_center, b2b_cleaning_and_waste_management, scrap_yard, garbage_collection_service, junk_removal_and_hauling, septic_service, recycling, dumpster_rental]
+  builder: [builder, home_developer, building_or_construction_service, construction_company]
+  civil: [excavation_service, crane_service, demolition_service, paving_contractor, civil_engineer]
+  trades: [electrician, plumbing, plumber, hvac_service, hvac, carpenter, flooring_contractor, roofing, landscaping, painting, tiling, solar_installation, fire_protection_service, contractor, fence_and_gate_sales_service, glass_and_mirror_sales_service, masonry_concrete]
+  vehicle_dealer: [auto_dealer, car, car_parts, auto_parts_store, tyres, tire_dealer_and_repair, used_auto_dealer, motorcycle_dealer, boat_dealer, truck_dealer, trailer_dealer, commercial_vehicle_dealer, truck]
+  fuel_and_hardware: [fuel, gas_station, hardware_store, hardware, doityourself, building_supply_store, fueling_station]
+  supermarket: [supermarket, grocery_store, convenience, convenience_store]
+  road_freight: [freight_and_cargo_service, mover, moving_company, logistics, towing_service, transport, truck_repair, depot, vehicle_depot, b2b_transportation_and_storage_service]
+  warehouse: [warehouse, distribution_service, storage, freight_forwarding_agency, intermodal_freight_terminal, port]
+  courier: [courier, courier_and_delivery_service, post_depot, post_office, shipping_center, food_delivery_service]
+  bus_operator: [bus_depot, bus_tour]
+  taxi_and_rideshare: [taxi_service, limo_service, taxi_or_ride_share_service, town_car_service]
+  other_transport: [aerodrome, airport, airport_terminal, ferry_boat_company, terminal, airline]
+  car_hire: [car_rental_service, car_rental, car_sharing, rv_rental_service]
+  truck_hire: [truck_rental_service, trailer_rental_service]
+  plant_hire: [machine_and_tool_rental, rental_service, party_equipment_rental, rental, tool_hire]
+  cleaning: [cleaning_service, home_cleaning, janitorial_service, carpet_cleaning, office_cleaning, pest_control_service, cleaning, pool_cleaning]
+  gardening: [gardener, tree_service, lawn_service]
+  none: [train_station, bus_station, ferry_terminal, self_storage_facility, storage_facility, storage_rental, heliport, charity, pumping_station]
+# For the fuel check. Kilometres a year and litres per 100 km by vehicle type: Recon travel over
+# census counts, and ABS fuel rates (survey of motor vehicle use, 2020). Cars are judgement.
+fuel_check:
+  km: {light_commercials: 15300, rigid_trucks: 16600, articulated_trucks: 66000, buses: 25700, cars: 18000}
+  litres: {light_commercials: 12.8, rigid_trucks: 28.6, articulated_trucks: 53.1, buses: 27.8, cars: 10.0}
+  # Judgement: transport firms drive their vehicles further than average, and farms less.
+  transport_kinds: [road_freight, courier, warehouse, truck_hire, taxi_and_rideshare, other_transport, bus_operator]
+  transport_factor: {light_commercials: 1.4, rigid_trucks: 1.6, articulated_trucks: 1.25, cars: 1.3}
+  farm_kinds: [farm, farm_services]
+  farm_factor: {light_commercials: 0.9, rigid_trucks: 0.45, articulated_trucks: 0.45}
+  gj_per_kl: 37.5

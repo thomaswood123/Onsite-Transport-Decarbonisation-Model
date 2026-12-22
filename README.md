@@ -21,6 +21,7 @@ python -m onsite baseline   # Safeguard sites and fleets
 python -m onsite economy    # all named sites and national fuel balance
 python -m onsite places     # stores, distribution centres and every other business
 python -m onsite vehicles   # vehicle counts from site diesel, and road vehicles to 2051
+python -m onsite business   # vehicles at every business premises
 python -m onsite dashboard  # tables behind the dashboard page in dashboard/
 pytest
 ```
