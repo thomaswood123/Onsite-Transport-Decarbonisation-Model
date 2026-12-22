@@ -1,0 +1,46 @@
+# Transport moves, grouped into archetypes that share a way of switching to electric or other fuels.
+# A move is one kind of job for a vehicle. Counts and fuel come from the model. The figures here
+# place each move on the chart. Weight is one loaded vehicle (for rail, the whole train), in tonnes.
+# Weights, days and kilometres are Claude's judgement unless "basis" says otherwise.
+energy: {site: "On site, during the shift", base: "At base, between shifts", route: "Along the way"}
+archetypes:
+  site_haul:   {name: Heavy haul on one site, energy: site, why: "Very heavy loops, near round the clock. The truck cannot leave, and has little time to stop."}
+  work:        {name: Machines that work in place, energy: site, why: "Fuel goes into digging, pushing and pulling, not distance. The energy has to come to the machine."}
+  yard:        {name: Yard and crew vehicles, energy: base, why: "Short trips inside one gate, with breaks between shifts. Many forklifts are already electric."}
+  rail:        {name: Trains, energy: route, why: "By far the heaviest load on the longest runs. Few operators, so few decisions."}
+  long_road:   {name: Long-haul road, energy: route, why: "The average hides two groups: local shuttles, and interstate trucks that run well past one charge."}
+  rounds:      {name: Return-to-base rounds, energy: base, why: "Heavy vehicles with a similar run each day and a depot to come home to."}
+  occasional:  {name: "Heavy, for a firm's own use", energy: base, why: "Owners are not in the transport business. Trucks cover less distance in a year, so fuel savings take longer to pay for a dearer one."}
+  light:       {name: Light fleets, energy: base, why: "Short days and long hours parked. Many go home with the driver, so the charger may not be at work."}
+# kinds: business kinds the road vehicles belong to ("transport" and "farm" are the lists in
+# business_fleet.yaml; "other" is every kind no other move with that vehicle type has taken).
+moves:
+  pit_haul:      {name: Pit and quarry haulage, archetype: site_haul, sites: {haul_trucks: surface}, km: [80, 220, 350], days: 350, weight: [60, 320, 620]}
+  ug_haul:       {name: Underground haulage, archetype: site_haul, sites: {ug_trucks: underground, ug_loaders: underground}, km: [40, 100, 180], days: 350, weight: [45, 95, 130]}
+  mine_support:  {name: Mine support machines, archetype: work, sites: {dozers: surface, excavators: surface, wheel_loaders: surface, graders: surface, drills: surface, water_carts: surface, service_trucks: surface}, km: [3, 18, 120], days: 330, weight: [20, 90, 700]}
+  farm_machines: {name: Farm machines, archetype: work, business: {tractors: all}, km: [5, 35, 100], days: 100, weight: [3, 9, 35], fuel: agriculture}
+  construction:  {name: Construction machines, archetype: work, business: {construction_machines: all}, km: [1, 6, 25], days: 200, weight: [3, 16, 60], fuel: construction}
+  yard_handling: {name: "Forklifts, yard trucks and port machines", archetype: yard, business: {forklifts: all}, sites: {forklifts: yard, yard_trucks: yard, wheel_loaders: yard, tractors: yard, straddle_carriers: yard, airport_equipment: yard}, km: [3, 15, 80], days: 250, weight: [3, 6, 70], kl_each: 1.2}
+  ug_crew:       {name: Underground crew and service, archetype: yard, sites: {ug_support: underground, ug_coal: underground, ug_drills: underground}, km: [10, 30, 60], days: 350, weight: [3, 6, 35]}
+  trains:        {name: Freight and passenger trains, archetype: rail, sites: {locomotives: rail, passenger_trains: rail}, km: [150, 430, 1000], days: 330, weight: [400, 8000, 40000]}
+  long_freight:  {name: Articulated freight, archetype: long_road, business: {articulated_trucks: transport}, sites: {road_trains: road}, km: [100, 0, 1000], days: 280, weight: [30, 50, 170]}
+  country_stores: {name: Country store runs, archetype: long_road, stores: far, km: [0, 0, 0], days: 364, weight: [25, 42, 62]}
+  city_stores:   {name: City store runs, archetype: rounds, stores: near, km: [0, 0, 0], days: 364, weight: [15, 35, 62]}
+  local_freight: {name: Local freight, archetype: rounds, business: {rigid_trucks: transport}, km: [40, 0, 350], days: 260, weight: [5, 14, 28]}
+  waste:         {name: Waste and recycling rounds, archetype: rounds, business: {rigid_trucks: [waste], articulated_trucks: [waste]}, km: [50, 0, 250], days: 260, weight: [10, 22, 42], litres: 50}
+  buses:         {name: "Route, school and charter buses", archetype: rounds, business: {buses: [bus_operator]}, km_year: 35000, km: [50, 0, 350], days: 280, weight: [8, 14, 20], litres: 34}
+  farm_trucks:   {name: Farm trucks, archetype: occasional, business: {rigid_trucks: farm, articulated_trucks: farm}, km: [5, 0, 400], days: 110, weight: [8, 22, 50]}
+  own_goods:     {name: "Trucks carrying a firm's own goods", archetype: occasional, business: {rigid_trucks: other, articulated_trucks: other}, km: [10, 0, 250], days: 230, weight: [5, 13, 42]}
+  utes:          {name: "Trade, farm and service utes and vans", archetype: light, business: {light_commercials: other}, km: [10, 0, 250], days: 250, weight: [2, 2.8, 4.5]}
+  couriers:      {name: Courier and parcel vans, archetype: light, business: {light_commercials: [courier]}, km: [40, 0, 250], days: 260, weight: [2, 3.2, 4.5]}
+  cars:          {name: "Company, hire and taxi cars", archetype: light, business: {cars: all}, km: [10, 0, 350], days: 270, weight: [1.5, 1.9, 2.8]}
+  minibuses:     {name: Community and staff minibuses, archetype: light, business: {buses: other}, km: [10, 0, 150], days: 230, weight: [2.5, 4.5, 14], litres: 13}
+# Share of surface mine diesel burnt by haul trucks. IEEFA gives 30 to 40%. Truck makers' burn
+# rates at 5,000 to 6,000 hours a year would take well over half. The middle is used.
+truck_share_surface: {low: 0.35, central: 0.50, high: 0.65}
+# Judgement. The other 45% is taken as power generation and surface machines, and is left out.
+haul_share_underground: 0.40
+crew_share_underground: 0.15
+city_round_trip_km: 300          # shorter store runs count as city runs
+turnaround_hours: 1.5            # same as OT-011
+truck_hours_per_day: 12          # same as OT-011, 84 hours a week

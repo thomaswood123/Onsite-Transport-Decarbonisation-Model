@@ -24,6 +24,7 @@ evidence:
   machines: "01_evidence/offroad_machine_inventory.csv"
   networks: "01_evidence/network_evidence.csv"
   fleet: "01_evidence/fleet_evidence.csv"
+  register: "01_evidence/input_register.csv"
   portfolio: "01_evidence/portfolio_evidence.csv"
   contractors: "01_evidence/site_contractors.csv"
 processed_dir: "02_processed"

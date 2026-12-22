@@ -11,8 +11,8 @@
   source: >
     National Greenhouse Accounts Factors 2025. Combined diesel totals (70.2 off-road, 70.41 light
     road) checked against secondary listings. The rail and heavy road split was inferred from
-    reported gas ratios at five rail operators and two road freight operators. Natural gas from
-    general knowledge.
+    reported gas ratios at five rail operators and two road freight operators. Natural gas
+    matches the Department of Finance reporting framework for 2025-26, 51.53 in total.
   confidence: medium
   owner: Claude
   date: 2026-12-22
@@ -88,8 +88,8 @@
   name: diesel_litres_per_kwh
   value: 0.25
   unit: litres per kWh of engine output
-  source: General knowledge for diesel engines; to replace with a cited value
-  confidence: low
+  source: Chalmers University study of truck engines, 0.253
+  confidence: medium
   owner: Claude
   date: 2026-12-22
 - id: OT-011
@@ -158,10 +158,13 @@
   notes: First test of the emissions ceiling only. KILN's own fuel and emissions would be better.
 - id: OT-016
   name: diesel_to_electricity
-  value: {engine_efficiency: 0.40, battery_chain_efficiency: 0.85}
+  value: {engine_efficiency: 0.40, battery_chain_efficiency: 0.85, tank_to_wheel_low: 0.24}
   unit: shares
-  source: General knowledge. Gives about 5 GWh per ML of diesel replaced.
-  confidence: low
+  source: >
+    Chalmers University (engine, about 40%, fuel to electric power), Aalto University (battery
+    chain 85%, diesel tank to wheel about 24%) and truck field trials (battery to wheel 80 to
+    85%). Gives about 5 GWh per ML of diesel replaced, or 3 GWh at the low figure.
+  confidence: medium
   owner: Claude
   date: 2026-12-22
   notes: Ignores energy recovered downhill, trolley supply and any change in equipment.
@@ -169,8 +172,8 @@
   name: fuel_tax_credit_per_litre
   value: 0.537
   unit: dollars per litre, off-road use, from 3 August 2026
-  source: METHOD.md section 5
-  confidence: medium
+  source: Australian Taxation Office, rates from 3 August 2026
+  confidence: high
   owner: Claude
   date: 2026-12-22
 - id: OT-018

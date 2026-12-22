@@ -15,9 +15,10 @@
   </div>
   <div class="ot-tabs" role="tablist" aria-label="Dashboard sections">
     <button class="ot-tab" role="tab" data-page="map" aria-selected="true" aria-controls="map">Map and sites</button>
+    <button class="ot-tab" role="tab" data-page="moves" aria-selected="false" aria-controls="moves">Transport moves</button>
     <button class="ot-tab" role="tab" data-page="types" aria-selected="false" aria-controls="types">Vehicle types</button>
     <button class="ot-tab" role="tab" data-page="checks" aria-selected="false" aria-controls="checks">Reconciliation</button>
-    <button class="ot-tab" role="tab" data-page="evidence" aria-selected="false" aria-controls="evidence">Evidence by site</button>
+    <button class="ot-tab" role="tab" data-page="evidence" aria-selected="false" aria-controls="evidence">Evidence</button>
     <button class="ot-tab" role="tab" data-page="insights" aria-selected="false" aria-controls="insights">Insights</button>
   </div>
   <div class="ot-body">
@@ -119,6 +120,33 @@
           <tbody data-draw="site-sources"></tbody></table></div>
         <h3 id="site-checks">Checks on this site</h3>
         <ul class="ot-steps" data-draw="site-checks"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="ot-page" id="moves" hidden>
+    <div class="ot-stack">
+      <div class="ot-card" id="moves-card" data-embeddable>
+        <h2>Twenty transport moves fall into eight archetypes</h2>
+        <p>Machines at mines are <span data-draw="fact" data-key="mine_vehicle_share" data-fmt="pct">—</span> of business vehicles and burn about <span data-draw="fact" data-key="mine_fuel_share" data-fmt="pct">—</span> of the fuel. Light fleets are <span data-draw="fact" data-key="light_vehicle_share" data-fmt="pct">—</span> of the vehicles and <span data-draw="fact" data-key="light_fuel_share" data-fmt="pct">—</span> of the fuel.</p>
+        <div class="ot-chips" data-draw="moves-key" data-source="archetypes"></div>
+        <div class="ot-chart" data-draw="moves-chart" data-source="moves archetypes" style="min-height:520px"></div>
+        <div class="ot-legend" data-draw="moves-energy"></div>
+        <p class="ot-muted ot-small">Bigger circles burn more fuel in a year. The number is the archetype. Both scales go up ten times at each main line. Weight is for one loaded vehicle; for trains it is the whole train. Weights, working days, and distances for vehicles that stay off public roads are judgement.</p>
+      </div>
+      <div class="ot-card" id="archetype-card" data-embeddable>
+        <h2>What sets each archetype apart</h2>
+        <p>Archetypes 6 and 7 look alike on a working day. Those in 7 belong to firms that are not in transport and cover less distance in a year. How much less is a judgement.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="archetypes" data-row-key="archetype">
+          <thead><tr><th data-field="name">Archetype</th><th data-field="moves">Moves in it</th><th data-field="energy_name">Where it takes on energy</th><th data-field="why">What matters for switching</th><th class="n" data-field="vehicles">Vehicles</th><th class="n" data-field="fuel_ml">Fuel, ML a year</th><th class="n" data-field="fuel_share">Share of fuel</th></tr></thead>
+          <tbody data-draw="archetype-rows"></tbody></table></div>
+      </div>
+      <div class="ot-card" id="move-table" data-embeddable>
+        <h2>Every move</h2>
+        <div class="ot-scroll"><table class="ot-table" data-source="moves" data-row-key="move">
+          <thead><tr><th data-field="name">Move</th><th data-field="archetype_name">Archetype</th><th class="n" data-field="vehicles">Vehicles</th><th class="n" data-field="km_day">Km on a working day</th><th class="n" data-field="km_low">Range</th><th data-field="km_basis">Distance from</th><th class="n" data-field="weight_t">Loaded weight, t</th><th class="n" data-field="days">Days a year</th><th class="n" data-field="litres_day">Litres a day, each</th><th class="n" data-field="fuel_ml">Fuel, ML a year</th></tr></thead>
+          <tbody data-draw="move-rows"></tbody></table></div>
+        <p class="ot-muted ot-small">Fuel is diesel, petrol and gas counted as litres. At surface mines, half the diesel is given to haul trucks, because sources range from about a third to well over half. At underground mines, 45% of the diesel is taken as power and surface machines and left out. Store runs assume a truck works 12 hours a day. Private cars, ships and aircraft are not included.</p>
       </div>
     </div>
   </section>
@@ -234,6 +262,21 @@
 
   <section class="ot-page" id="evidence" hidden>
     <div class="ot-stack">
+      <div class="ot-card" id="input-card" data-embeddable>
+        <h2><span data-draw="fact" data-key="inputs_confirmed" data-fmt="int">—</span> of <span data-draw="fact" data-key="inputs" data-fmt="int">—</span> inputs are confirmed by two independent sources</h2>
+        <p>Every input was listed and checked for a second source. Many cannot reach two: a second source often repeats the first, and some settings are judgement that nobody publishes.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="input_status" data-row-key="status">
+          <thead><tr><th data-field="status">Result</th><th data-field="meaning">What it means</th><th class="n" data-field="inputs">Inputs</th><th class="n" data-field="high">High effect on results</th></tr></thead>
+          <tbody data-draw="status-rows"></tbody></table></div>
+      </div>
+      <div class="ot-card" id="register-card">
+        <h2>The inputs and their sources</h2>
+        <div class="ot-filters"><label class="ot-field">Result
+          <select class="dash-select" id="input-filter" aria-label="Result"><option value="">All</option><option>Sources differ</option><option>One source</option><option>Same origin</option><option>Judgement</option><option>Confirmed</option><option>Set by rule</option></select></label></div>
+        <div class="ot-scroll"><table class="ot-table" data-source="input_register" data-row-key="id">
+          <thead><tr><th data-field="input">Input</th><th data-field="used">Value used</th><th data-field="source_1">First source</th><th data-field="source_2">Second source</th><th data-field="status">Result</th><th data-field="effect">Effect</th><th data-field="note">Note</th></tr></thead>
+          <tbody data-draw="input-rows"></tbody></table></div>
+      </div>
       <div class="ot-card" id="scheme">
         <h2>How sources are ranked</h2>
         <p>Best source first. Each vehicle count and diesel figure is set by the highest-ranked source that covers it. Lower ones are kept as checks.</p>
@@ -275,9 +318,9 @@
         <div class="ot-chart" data-draw="curve" data-source="concentration" style="min-height:220px"></div>
       </article>
       <article class="ot-card" id="i-electric" data-embeddable>
-        <h2>Replacing the diesel could need <span data-draw="fact" data-key="electrify_ratio" data-fmt="x">—</span> the mines' current electricity</h2>
-        <p>Running the open-cut fleets on batteries would take about <span data-draw="fact" data-key="electrify_twh" data-fmt="d1">—</span> TWh a year. KILN puts these mines at <span data-draw="fact" data-key="mine_electricity_twh" data-fmt="d1">—</span> TWh today. Grid headroom may limit the switch before truck price does.</p>
-        <p class="ot-tag">Low confidence. Assumes 40% engine and 85% battery efficiency, and KILN electricity is itself estimated at most mines.</p>
+        <h2>Replacing the diesel could need up to <span data-draw="fact" data-key="electrify_ratio" data-fmt="x">—</span> the mines' current electricity</h2>
+        <p>Running the open-cut fleets on batteries would take <span data-draw="fact" data-key="electrify_low_twh" data-fmt="int">—</span> to <span data-draw="fact" data-key="electrify_twh" data-fmt="int">—</span> TWh a year. KILN puts these mines at <span data-draw="fact" data-key="mine_electricity_twh" data-fmt="d1">—</span> TWh today. Grid headroom may limit the switch before truck price does.</p>
+        <p class="ot-tag">Low confidence. The high figure takes diesel engines as 40% efficient. The low figure uses 24%, which one truck study found after idling and drive losses. KILN electricity is itself estimated at most mines.</p>
       </article>
       <article class="ot-card" id="i-ftc" data-embeddable>
         <h2>Each haul truck carries about $<span data-draw="fact" data-key="ftc_per_truck_m" data-fmt="d2">—</span> million a year in fuel tax credits</h2>

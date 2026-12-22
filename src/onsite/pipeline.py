@@ -11,6 +11,7 @@ from onsite.energy.fingerprint import OFFROAD
 from onsite.fleet import convert, estimate
 from onsite.ingest import npi, overture
 from onsite.ingest.safeguard import load
+from onsite.outputs import archetypes as moves
 from onsite.outputs import dashboard as board
 from onsite.sites import crosswalk, diesel, locate
 from onsite.sites.baseline import build
@@ -289,8 +290,21 @@ def business(root: Path) -> dict[str, pd.DataFrame]:
     return tables
 
 
+def archetypes(root: Path) -> pd.DataFrame:
+    """Transport moves and their archetypes. Needs places(), vehicles() and business()."""
+    proc, cfg = root / config("paths")["processed_dir"], config("archetypes")
+    folio = pd.read_csv(root / config("paths")["evidence"]["portfolio"])
+    out = moves.from_files(proc, folio, config("national_controls"), cfg, config("business_fleet"))
+    out.round(4).to_csv(proc / "transport_moves_2026.csv", index=False)
+    groups = moves.by_archetype(out, cfg)
+    groups.round(4).to_csv(proc / "transport_archetypes_2026.csv", index=False)
+    print(groups[["name", "vehicles", "fuel_ml", "fuel_share", "vehicle_share"]].round(3)
+          .to_string(index=False))
+    return out
+
+
 def dashboard(root: Path) -> dict:
-    """Tables for the dashboard. Needs economy(), places(), vehicles() and business()."""
+    """Tables for the dashboard. Needs every other step."""
     tables = board.build(root, config("paths"), assumptions(), config("national_controls"),
                          config("business_fleet"), YEAR)
     code = Path(board.__file__).read_text(encoding="utf-8")

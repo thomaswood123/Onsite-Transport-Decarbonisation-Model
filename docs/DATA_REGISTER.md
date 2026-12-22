@@ -8,7 +8,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 |---|---|---|---|
 | D-01 | CER Safeguard baselines and emissions, 2024-25 | 00_raw/safeguard/cer_baselines_emissions_2024-25_extract.csv | 228 rows, 9 of the 23 published columns plus a site ID and a flag for smaller eligible sites. Copied from the CER website on 22 Dec 2026 and verified by checksum. Source: https://cer.gov.au/document/baselines-and-emissions-table-2024-25 |
 | D-02 | Site baseline | 02_processed/site_baseline_2024-25.csv | Model output: diesel, fuel mix, confidence |
-| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 46 counts at 20 mines, each with date, level, basis and source link |
+| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 46 counts at 20 mines. Boggabri trucks updated to December 2022. Each with date, level, basis and source link |
 | D-04 | Company-level evidence | 01_evidence/portfolio_evidence.csv | 9 counts: Pilbara trucks, excavators and locomotives |
 | D-05 | Mining contractors | 01_evidence/site_contractors.csv | 7 sites so far |
 | D-06 | Site fleet estimate | 02_processed/site_fleet_2024-25.csv | Model output: low, central, high and evidence level by plant type |
@@ -36,8 +36,10 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-28 | Recon vehicles by SA2 and output by state and industry, run 20261202 | 00_raw/recon/recon_20261202_road_vehicles.csv, recon_20261202_output_by_state.csv | Growth only. Industry growth is in 02_processed/industry_growth_by_state.csv |
 | D-29 | Overture Maps places, downloaded 22 Dec 2026 | 00_raw/overture/australia_places.parquet | 1,557,999 places. Credit the Overture Maps Foundation; take advice on licences before releasing site tables |
 | D-30 | Overture checks | 02_processed/overture_confidence_check.csv, overture_home_counts_2026.csv, overture_left_out_2026.csv | Confirmation rate by score, and counts by area of places not listed |
-| D-31 | Business fleet evidence | 01_evidence/business_fleet_evidence.csv | 20 published figures on business vehicles, each with date, use and link |
+| D-31 | Business fleet evidence | 01_evidence/business_fleet_evidence.csv | 23 published figures on business vehicles, each with date, use and link |
 | D-32 | Vehicles by business premises | 02_processed/business_vehicles_2026.parquet | Model output: eight vehicle types at 699,333 premises. Companion files hold small areas, home-based totals, kinds of business, districts and checks |
+| D-33 | Input register | 01_evidence/input_register.csv | 71 inputs with first and second source, result and effect |
+| D-34 | Transport moves and archetypes | 02_processed/transport_moves_2026.csv, transport_archetypes_2026.csv | Model output: vehicles, distance, weight and fuel |
 
 ## Evidence used
 
@@ -81,6 +83,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-13 | KILN fuel or emissions by site | Proper emissions limit test | Tom | Closed: KILN cannot export it. Heat and electricity held |
 | R-20 | Mine type for each inventory mine: open cut, underground or both | Decides which vehicles a site gets | Tom to review the lists in config/fleet_rules.yaml | To review |
 | R-22 | Fleet counts for the largest operators, such as freight, bus, waste, utilities and government | The model has too few very large fleets | Company and agency reports | To find |
+| R-23 | Split of articulated trucks between local and interstate work | The long-haul archetype mixes the two | SERVO freight routes | To ask SERVO |
 | R-21 | Fleet counts at factories, waste sites and feedlots | None held, so those rules are untested | Company sources | To find |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.

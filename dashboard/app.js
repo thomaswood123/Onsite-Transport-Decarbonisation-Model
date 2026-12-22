@@ -69,6 +69,19 @@ dash.calc('concentration', {
   },
 });
 
+dash.calc('input_status', {
+  title: 'Inputs by result of the source check', description: 'Number of inputs with each result, and how many have a high effect.',
+  inputs: ['input_register'],
+  fn: (rows) => [
+    ['Confirmed', 'Two independent sources agree, or nearly so'], ['Set by rule', 'The body that sets the number publishes it, so others can only repeat it'],
+    ['Same origin', 'A second source agrees, but rests on the same data or people'], ['Sources differ', 'Two sources give different answers; the choice is noted'],
+    ['One source', 'No second source found so far'], ['Judgement', 'A modelling choice that no source gives'],
+  ].map(([status, meaning]) => {
+    const r = rows.filter((d) => d.status === status);
+    return {status, meaning, inputs: r.length, high: r.filter((d) => d.effect === 'High').length};
+  }),
+});
+
 // ---------- small helpers ----------
 const F = {
   int: d3.format(',.0f'), pct: (v) => d3.format(Math.abs(v) < 0.1 ? '.1%' : '.0%')(v), d1: d3.format(',.1f'), d2: d3.format(',.2f'),
@@ -284,7 +297,7 @@ dash.draw('map', {
       line: css(box, 'var(--cds-chart-axis)'), ring: css(box, 'var(--color-panel)'), ink: css(box, 'var(--color-fg)')};
     const land = dash.data('basemap').data.map((b) => new Path2D(b.path));
     const chosen = P().site;
-    canvas.setAttribute('aria-label', `Map of Australia with ${rows.length} circles sized by ${typeName(area ? `${group}:${field}` : field).toLowerCase()}. The same sites are listed under Evidence by site.`);
+    canvas.setAttribute('aria-label', `Map of Australia with ${rows.length} circles sized by ${typeName(area ? `${group}:${field}` : field).toLowerCase()}. The same sites are listed under Evidence.`);
     m.paint = () => {
       const g = canvas.getContext('2d');
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
@@ -484,6 +497,72 @@ dash.draw('fleet-chart', (n) => {
       `Published ${F.int(d.counted)}, modelled ${F.int(d.modelled)}, indicative ${F.int(d.indicative)}`, `${plural(d.sites, 'site')}`)).on('pointerleave', hide);
 });
 
+// ---------- transport moves ----------
+const ENERGY = [['site', 'Takes on energy on site, during the shift'], ['base', 'Takes on energy at base, between shifts'], ['route', 'Takes on energy along the way']];
+const energyColour = (k) => dash.colors[ENERGY.findIndex((e) => e[0] === k)] ?? 'var(--cds-chart-muted)';
+let picked = null;
+const order = () => new Map(dash.data('archetypes').data.map((a, i) => [a.archetype, i + 1]));
+dash.draw('moves-energy', (n) => n.replaceChildren(...ENERGY.map(([k, t]) => {
+  const dot = el('i', {class: 'ot-dot'}); dot.style.background = energyColour(k);
+  const s = el('span', {class: 'ot-key'}); s.append(dot, t); return s;
+})));
+dash.draw('moves-key', (n) => n.replaceChildren(...(ok('archetypes') ? dash.data('archetypes').data : []).map((a, i) => {
+  const b = el('button', {type: 'button', 'aria-pressed': String(picked === a.archetype)}), dot = el('i', {class: 'ot-dot'});
+  dot.style.background = energyColour(a.energy); b.append(dot, `${i + 1}. ${a.name}`);
+  b.addEventListener('click', () => { picked = picked === a.archetype ? null : a.archetype; dash.draw('moves-key'); dash.draw('moves-chart'); });
+  return b;
+})));
+dash.draw('moves-chart', (n) => {
+  if (!ok('moves', 'archetypes')) return failed(n, 'moves', 'archetypes');
+  const {svg, show, hide, w} = frame(n), no = order(), wide = w >= 640, h = wide ? 600 : 520;
+  const rows = [...dash.data('moves').data].sort((a, b) => b.fuel_ml - a.fuel_ml), left = 50, foot = 44;
+  const x = d3.scaleLog([3, 1500], [left, w - 12]), y = d3.scaleLog([1, 20000], [h - foot, 8]);
+  const r = d3.scaleSqrt([0, d3.max(rows, (d) => d.fuel_ml)], [0, wide ? 40 : 24]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Transport moves by distance in a working day and loaded weight, with circles sized by yearly fuel. The table below lists every move.');
+  for (const t of [10, 100, 1000]) {
+    svg.append('line').attr('class', 'grid').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 8).attr('y2', h - foot);
+    svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - foot + 16).attr('text-anchor', 'middle').text(F.int(t));
+  }
+  for (const t of [1, 10, 100, 1000, 10000]) {
+    svg.append('line').attr('class', 'grid').attr('x1', left).attr('x2', w - 12).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', left - 8).attr('y', y(t) + 4).attr('text-anchor', 'end').text(F.int(t));
+  }
+  svg.append('text').attr('class', 'm').attr('x', left).attr('y', h - 6).text('Kilometres on a typical working day');
+  svg.append('text').attr('class', 'm').attr('x', left + 6).attr('y', 18).text('Loaded weight, tonnes');
+  const pts = rows.map((d) => ({d, x: x(d.km_day), y: y(d.weight_t), r: Math.max(5, r(d.fuel_ml))}));
+  const dim = (d) => (picked && d.archetype !== picked ? 0.12 : 1);
+  // Moves in the chosen archetype are joined, so the group can be seen.
+  const group = pts.filter((p) => p.d.archetype === picked);
+  if (group.length > 1) svg.append('path').attr('d', d3.line((p) => p.x, (p) => p.y)([...group].sort((a, b) => a.x - b.x))).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+  svg.selectAll('circle').data(pts).join('circle').attr('cx', (p) => p.x).attr('cy', (p) => p.y).attr('r', (p) => p.r)
+    .style('fill', (p) => energyColour(p.d.energy)).style('fill-opacity', 0.6).style('stroke', 'var(--color-panel)').style('stroke-width', 1.5).style('opacity', (p) => dim(p.d))
+    .on('pointermove', (e, {d}) => show(e, d.name, `${no.get(d.archetype)}. ${d.archetype_name}`, `${plural(Math.round(d.vehicles), 'vehicle')}, ${F.int(d.fuel_ml)} ML a year`,
+      `${F.int(d.km_day)} km a day, from ${F.int(d.km_low)} to ${F.int(d.km_high)}`, `${d.weight_t < 10 ? F.d1(d.weight_t) : F.int(d.weight_t)} t loaded`, `${d.litres_day < 10 ? F.d1(d.litres_day) : F.int(d.litres_day)} L a day for each vehicle`)).on('pointerleave', hide);
+  // Labels take the first free spot around their circle. Narrow screens show the number only.
+  const taken = pts.map((p) => [p.x - p.r * 0.7, p.y - p.r * 0.7, p.x + p.r * 0.7, p.y + p.r * 0.7]);
+  const hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  const probe = svg.append('text').style('visibility', 'hidden');
+  for (const p of [...pts].sort((a, b) => a.r - b.r)) {
+    const text = wide ? `${no.get(p.d.archetype)}. ${p.d.name}` : String(no.get(p.d.archetype));
+    const tw = probe.text(text).node().getComputedTextLength();
+    let best = null;
+    for (const gap of [4, 14, 26, 40, 58]) for (let a = 0; a < 16; a++) {
+      const t = a * Math.PI / 8, cx = p.x + Math.cos(t) * (p.r + gap + (Math.cos(t) * tw) / 2 * Math.sign(Math.cos(t) || 1)), cy = p.y + Math.sin(t) * (p.r + gap + 6);
+      const b = [cx - tw / 2 - 2, cy - 8, cx + tw / 2 + 2, cy + 7];
+      if (b[0] < left + 2 || b[2] > w - 2 || b[1] < 24 || b[3] > h - foot - 2) continue;
+      const cost = d3.sum(taken, (o) => hit(b, o)) * 4 + gap * 3 + (a % 4 ? 4 : 0);
+      if (!best || cost < best.cost) best = {cost, b, cx, cy, gap};
+    }
+    if (!best) continue;
+    taken.push(best.b);
+    if (best.gap > 14) svg.append('line').attr('x1', p.x).attr('y1', p.y).attr('x2', Math.max(best.b[0], Math.min(best.b[2], p.x))).attr('y2', best.cy > p.y ? best.b[1] : best.b[3])
+      .style('stroke', 'var(--cds-text-secondary)').style('stroke-width', 1).style('opacity', dim(p.d)).style('pointer-events', 'none');
+    svg.append('text').attr('x', best.cx).attr('y', best.cy + 4).attr('text-anchor', 'middle').style('opacity', dim(p.d)).style('pointer-events', 'none')
+      .style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 3).text(text);
+  }
+  probe.remove();
+});
+
 dash.draw('road-chart', (n) => {
   if (!ok('road')) return failed(n, 'road');
   const rows = dash.data('road').data, {svg, show, hide, w} = frame(n), h = 260;
@@ -604,6 +683,22 @@ table('premises-rows', 'premises', (r) => el('tr', {'data-key': r.division}, td(
 table('company-rows', 'company', (r) => el('tr', {'data-key': `${enc(r.company)},${enc(r.vehicles)}`}, td(r.company), td(r.vehicles), td(F.int(r.count), 'n')));
 table('machine-rows', 'machines_ranked', (r) => el('tr', {'data-key': r.machine}, td(r.machine), td(r.sector), td(F.int(r.count), 'n')));
 table('check-rows', 'checks', (r) => el('tr', {'data-key': `${enc(r.group)},${enc(r.item)}`}, td(r.group), td(r.item), td(F.int(r.model), 'n'), td(F.int(r.comparison), 'n'), td(r.unit), td(F.pct(r.ratio), 'n'), td(r.test), td(r.source)));
+table('archetype-rows', 'archetypes', (r) => el('tr', {'data-key': r.archetype}, td(`${order().get(r.archetype)}. ${r.name}`), td(r.moves, 'ot-wide'), td(r.energy_name), td(r.why, 'ot-wide'), td(F.int(r.vehicles), 'n'), td(F.int(r.fuel_ml), 'n'), td(F.pct(r.fuel_share), 'n')));
+table('move-rows', 'moves', (r) => el('tr', {'data-key': r.move}, td(r.name), td(r.archetype_name), td(F.int(r.vehicles), 'n'), td(F.int(r.km_day), 'n'), td(`${F.int(r.km_low)} to ${F.int(r.km_high)}`, 'n'), td(r.km_basis),
+  td(r.weight_t < 10 ? F.d1(r.weight_t) : F.int(r.weight_t), 'n'), td(F.int(r.days), 'n'), td(r.litres_day < 10 ? F.d1(r.litres_day) : F.int(r.litres_day), 'n'), td(F.int(r.fuel_ml), 'n')));
+table('status-rows', 'input_status', (r) => el('tr', {'data-key': r.status}, td(r.status), td(r.meaning), td(F.int(r.inputs), 'n'), td(F.int(r.high), 'n')));
+const inputFilter = document.querySelector('#input-filter');
+const cited = (name, value, url) => {
+  const c = el('td'); if (!name) { c.textContent = DASH; return c; }
+  c.append(url ? el('a', {href: url, target: '_blank', rel: 'noopener', text: name}) : name); if (value) c.append(el('small', {text: value})); return c;
+};
+dash.draw('input-rows', (n) => {
+  const rank = {High: 0, Medium: 1, Low: 2};
+  const rows = ok('input_register') ? dash.data('input_register').data.filter((r) => !inputFilter.value || r.status === inputFilter.value) : [];
+  n.replaceChildren(...[...rows].sort((a, b) => rank[a.effect] - rank[b.effect]).map((r) => el('tr', {'data-key': r.id}, td(r.input), td(r.used),
+    cited(r.source_1, r.value_1, r.url_1), cited(r.source_2, r.value_2, r.url_2), td(r.status), td(r.effect), td(r.note ?? '', 'ot-wide'))));
+});
+inputFilter?.addEventListener('change', () => dash.draw('input-rows'));
 table('scheme-rows', 'source_use', (r) => el('tr', {'data-key': r.source}, td(r.source), td(F.int(r.sets), 'n'), td(F.int(r.checks), 'n')));
 
 let sort = {key: 'rank', up: true}, limit = 50;

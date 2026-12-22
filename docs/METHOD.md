@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 0.9, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 1.0, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -77,22 +77,22 @@ The step below, "Turning diesel into vehicles at every site", is a first version
 
 **Activity cross-check.** Material moved (ore plus waste), haul distance and strip ratio should imply a similar truck count.
 
-**Open-cut Safeguard mines: the tested rule.** Evidence is used where it exists. Elsewhere, a rule of one haul truck per 1.76 ML of off-road site diesel applies, range 1.43 to 2.07.
+**Open-cut Safeguard mines: the tested rule.** Evidence is used where it exists. Elsewhere, a rule of one haul truck per 1.72 ML of off-road site diesel applies, range 1.30 to 2.07.
 
-The rule is calibrated on eight mines with whole-fleet counts (seven stated, one from a planning document): Roy Hill, Hunter Valley Operations, Boggabri, Wilpinjong, Mt Arthur, Blackwater, Daunia and Boddington. Predicting each mine from the other seven gives errors between -22% and +19%.
+The rule is calibrated on eight mines with whole-fleet counts (seven stated, one from a planning document): Roy Hill, Hunter Valley Operations, Boggabri, Wilpinjong, Mt Arthur, Blackwater, Daunia and Boddington. Predicting each mine from the other seven gives errors between -27% and +22%. Boggabri moved from 49 trucks (December 2021) to 61 (December 2022), which is nearer the diesel year.
 
 Support plant uses ratios from Hunter Valley Operations, Boggabri and Mt Arthur: about 0.36 dozers, 0.17 excavators, 0.11 graders and 0.10 water carts per haul truck.
 
 | Open-cut Safeguard mines (92) | Low | Central | High |
 |---|---|---|---|
-| Haul trucks | 3,208 | 3,734 | 4,529 |
-| Dozers | 831 | 1,354 | 2,113 |
-| Excavators and shovels | 404 | 650 | 1,006 |
-| Graders | 244 | 389 | 616 |
-| Water carts | 236 | 379 | 593 |
-| Drills | 207 | 330 | 513 |
-| Service trucks | 171 | 280 | 450 |
-| Wheel loaders | 135 | 230 | 362 |
+| Haul trucks | 3,219 | 3,816 | 4,957 |
+| Dozers | 831 | 1,381 | 2,307 |
+| Excavators and shovels | 404 | 662 | 1,097 |
+| Graders | 244 | 401 | 669 |
+| Water carts | 236 | 384 | 649 |
+| Drills | 207 | 340 | 564 |
+| Service trucks | 171 | 288 | 485 |
+| Wheel loaders | 135 | 233 | 385 |
 
 Lows and highs are summed across sites, so the true national range is narrower.
 
@@ -102,9 +102,9 @@ Lows and highs are summed across sites, so the true national range is narrower.
 
 | Group | Modelled trucks | Published |
 |---|---|---|
-| Rio Tinto Pilbara, 10 facilities | 381 (317 to 469) | 430 across all 17 mines, 2023 |
-| BHP Pilbara, 4 facilities | 266 (226 to 327) | About 300, 2022 |
-| Fortescue, 5 facilities | 317 (271 to 390) | More than 300 battery replacements planned by 2030 |
+| Rio Tinto Pilbara, 10 facilities | 387 (317 to 510) | 430 across all 17 mines, 2023 |
+| BHP Pilbara, 4 facilities | 272 (226 to 362) | About 300, 2022 |
+| Fortescue, 5 facilities | 326 (278 to 431) | More than 300 battery replacements planned by 2030 |
 
 BHP also states about 500 ML of diesel a year at its Pilbara mines and 190 ML in rail. The gas method gives 511 ML and 203 ML for 2024-25.
 
@@ -117,11 +117,11 @@ BHP also states about 500 ML of diesel a year at its Pilbara mines and 190 ML in
 
 ### Turning diesel into vehicles at every site
 
-Every other named site with a diesel estimate now has modelled vehicles: 20,553 at 853 sites. With open cuts and stores, the model holds 30,556 vehicles at 975 sites. About 14% come from published counts or planning documents. About 57% are **indicative**: worked out from diesel with rules that have had little testing.
+Every other named site with a diesel estimate now has modelled vehicles: 20,553 at 853 sites. With open cuts and stores, the model holds 30,715 vehicles at 975 sites. About 14% come from published counts or planning documents. About 57% are **indicative**: worked out from diesel with rules that have had little testing.
 
 | Site type | Sites | Vehicles | How diesel becomes vehicles |
 |---|---|---|---|
-| Other open-cut mines | 146 | 2,702 | Diesel per haul truck rises with mine size, from 0.23 ML at Gunlake Quarry to 1.46 ML at Tarrawonga, then stops at the tested 1.76 ML. Support plant uses ratios from Rix's Creek, Cowal and Tarrawonga |
+| Other open-cut mines | 146 | 2,702 | Diesel per haul truck rises with mine size, from 0.23 ML at Gunlake Quarry to 1.46 ML at Tarrawonga, then stops at the tested 1.72 ML. Support plant uses ratios from Rix's Creek, Cowal and Tarrawonga |
 | Quarries | 209 | 2,967 | Same truck curve. Support ratios from Gunlake and Pacific Blue Metal |
 | Underground metal mines | 37 | 3,455 | In proportion to Tanami: 22 trucks, 10 loaders, 8 drills and 150 support vehicles |
 | Underground coal mines | 21 | 1,956 | 89 vehicles at one Queensland mine, scaled by diesel, kept between 20 and 130 |
@@ -333,7 +333,7 @@ Phone numbers, emails and web links are never read.
 
 Every business premises now has a typical fleet: eight vehicle types at 699,333 mapped premises, with the rest held by small area or as home-based totals. Run `python -m onsite business`.
 
-1. ABS counts businesses in 497 industry classes, by state and size. These are grouped into 36 kinds, such as road freight, trades or waste.
+1. ABS counts businesses in 497 industry classes, by state and size. These are grouped into 35 kinds, such as road freight, trades or waste.
 2. Each kind has vehicle rates in config/business_fleet.yaml. Bigger businesses have fewer vehicles per worker.
 3. Each vehicle type is scaled to a national control. Trucks and buses use the 2026 vehicle census by state.
 4. Vehicles are shared among premises by kind of business and building size. No site gets more than a large business of its kind would run, such as 250 workers for road freight.
@@ -356,16 +356,20 @@ Every business premises now has a typical fleet: eight vehicle types at 699,333 
 |---|---|---|---|
 | Rigid trucks: SA3 districts within a factor of two of registrations | 90% | Population alone: 66% | No |
 | Utes and vans, same test | 89% | Population alone: 74% | No |
-| Buses, same test | 78% | Population alone: 73% | No |
-| Articulated trucks, same test | 52% | Population alone: 40% | No |
-| Vehicles in fleets of more than 200 | 12% | 40% (fleet association) | No |
-| Road fuel: retail, wholesale and services | 168 PJ | 164 PJ (ABS) | Partly |
-| Road fuel: construction | 112 PJ | 125 PJ | Partly |
-| Road fuel: manufacturing | 31 PJ | 39 PJ | Partly |
-| Road fuel: farming | 27 PJ | 52 PJ | Partly |
-| Road fuel: transport | 214 PJ | 318 PJ, including ships and ferries | Different basis |
-| Farm trucks | 64,800 | 71,300 registered in 2013 | Yes |
-| Trucks run by transport firms | 41% | 40% in 2000 | Yes |
+| Buses, same test | 77% | Population alone: 73% | No |
+| Articulated trucks, same test | 53% | Population alone: 40% | No |
+| Vehicles in fleets of more than 200 | 13% | 40% (fleet association) | No |
+| Road fuel: retail, wholesale and services | 152 PJ | 164 PJ (ABS) | Partly |
+| Road fuel: construction | 100 PJ | 125 PJ | Partly |
+| Road fuel: manufacturing | 27 PJ | 39 PJ | Partly |
+| Road fuel: farming | 24 PJ | 52 PJ | Partly |
+| Road fuel: transport | 221 PJ | 318 PJ, including ships and ferries | Different basis |
+| Farm trucks | 62,600 | 71,300 registered in 2013 | Yes |
+| Trucks run by transport firms | 42% | 40% in 2000, 42% in 2006 | Yes |
+| Articulated trucks run by transport firms | 73% | 74% in 2006 | Yes |
+| Buses run by bus companies | 41,000 | 43,700 in 2020 | Yes |
+
+Yearly distance was cut for utes and vans (15,300 to 13,200 km) and buses (25,700 to 22,000 km), so that road fuel by vehicle type matches the national transport yearbook. The industry fuel checks above fall as a result.
 
 **Limits**
 - A premises gets the typical fleet for its kind, not its own. A glazier shown with 14 utes may have two or thirty.
@@ -376,6 +380,27 @@ Every business premises now has a typical fleet: eight vehicle types at 699,333 
 - Building sites hold no vehicles of their own yet. Construction vehicles sit at the firm's base.
 
 All evidence is in 01_evidence/business_fleet_evidence.csv.
+
+### Transport moves and archetypes
+
+Every vehicle is placed in one of 20 transport moves, and the moves in eight archetypes that share a way of switching. Run `python -m onsite archetypes`. Settings are in config/archetypes.yaml.
+
+| Archetype | Where it takes on energy | Vehicles | Fuel, ML a year | Share of fuel |
+|---|---|---|---|---|
+| 1. Heavy haul on one site | On site, during the shift | 6,252 | 4,234 | 15% |
+| 2. Machines that work in place | On site, during the shift | 342,223 | 7,027 | 25% |
+| 3. Yard and crew vehicles | At base | 150,798 | 382 | 1% |
+| 4. Trains | Along the way | 1,678 | 1,106 | 4% |
+| 5. Long-haul road | Along the way | 95,082 | 3,878 | 14% |
+| 6. Return-to-base rounds | At base | 328,562 | 2,491 | 9% |
+| 7. Heavy, for a firm's own use | At base | 452,836 | 2,391 | 9% |
+| 8. Light fleets | At base | 3,688,379 | 6,342 | 23% |
+
+- Machines at mines are 0.4% of business vehicles and burn about 30% of the fuel.
+- The chart places each move by distance on a working day and loaded weight. Weights, working days and off-road distances are judgement. They do not change any count.
+- Half of surface mine diesel is given to haul trucks. IEEFA puts it at 30 to 40%, and truck burn rates imply well over half.
+- Fuel is diesel, petrol and gas counted as litres. Private cars, ships and aircraft are left out.
+- "Articulated freight" averages about 260 km a day, but mixes local shuttles with interstate trucks. Splitting it needs trip data, which SERVO may hold.
 
 ### Known weaknesses in layer 3
 - **Mining diesel differs between official sources.** ABS gives 449 PJ used by the mining industry in 2023-24, while the energy statistics give about 300 PJ used in mining activity. Rail, on-site power and contractors could explain part of the 149 PJ gap (about 3,900 ML), but not clearly all of it. This model sits near the lower figure. It needs resolving before publication.
@@ -535,7 +560,7 @@ At 155 Safeguard sites where the test is independent, vehicle diesel plus KILN h
 
 Metal mines are not a fair test, because their diesel was worked out from the same emissions.
 
-**Electricity.** Replacing off-road diesel at the 92 open-cut mines with batteries would need about 33 TWh a year, against 7.7 TWh of current use in KILN, about 4.3 times (OT-016, low confidence).
+**Electricity.** Replacing off-road diesel at the 92 open-cut mines with batteries would need about 20 to 33 TWh a year, against 7.7 TWh of current use in KILN, or up to 4.3 times (OT-016, low confidence). The high figure takes diesel engines as 40% efficient; the low figure uses 24%, measured from tank to wheel.
 
 ### Iteration
 
@@ -559,9 +584,26 @@ Where the three compete for the same grid headroom, a stated allocation rule is 
 
 Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut coal mine (Goonyella Riverside or Peak Downs), one off-grid gold mine using gas and diesel (Tropicana), one private rail system (Pilbara Rail Operations) and one port or alumina refinery.
 
-**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles` and then `python -m onsite business` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN.
+**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles`, `business` and `archetypes` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN.
 
-## 9. Main risks
+## 9. Are the inputs confirmed?
+
+01_evidence/input_register.csv lists 71 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
+
+| Result | Inputs | High effect |
+|---|---|---|
+| Confirmed by two independent sources | 11 | 6 |
+| Set by rule, so others can only repeat it | 5 | 2 |
+| Second source rests on the same data or people | 8 | 3 |
+| Sources differ | 16 | 7 |
+| One source | 19 | 3 |
+| Judgement | 12 | 2 |
+
+Single published counts at 28 other sites are one line in the register.
+
+The differences that matter most are mining diesel (7,763 against 11,632 ML), diesel engine efficiency, fuel use and distance for articulated trucks, diesel at 29 sites, diesel per haul truck, and nitrogen oxides per ML.
+
+## 10. Main risks
 
 - **Generators inside the diesel total.** Remote sites may burn much of their diesel for power, which would overstate trucks.
 - **Published factors versus site methods.** The gas method assumes default factors. Sites using other methods will be misread.

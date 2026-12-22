@@ -194,6 +194,11 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
     prem = by_industry(cover, pd.read_parquet(proc / "premises_mapped_2026.parquet"),
                        proc / "overture_left_out_2026.csv")
     biz = business_tables(proc, biz_cfg)
+    register = pd.read_csv(root / paths["evidence"]["register"])
+    moves = pd.read_csv(proc / "transport_moves_2026.csv")
+    archetypes = pd.read_csv(proc / "transport_archetypes_2026.csv")
+    mine = moves.archetype.eq("site_haul") | moves.move.isin(["mine_support", "ug_crew"])
+    light = moves.archetype.eq("light")
     other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
     model_only = pd.read_csv(proc / "site_vehicles_model_only_2024-25.csv")
     classes = pd.read_csv(proc / "site_classes_2024-25.csv")
@@ -487,6 +492,7 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "cars_per_truck": round(ocml / trucks_n * 1000 / float(
             sa2.road_petrol_kl.sum() / sa2.cars.sum()), -2),
         "electrify_twh": ocml * gwh / 1000,
+        "electrify_low_twh": ocml * gwh / 1000 * k["tank_to_wheel_low"] / k["engine_efficiency"],
         "mine_electricity_twh": float(oc.electricity_gwh.sum() / 1000),
         "electrify_ratio": ocml * gwh / float(oc.electricity_gwh.sum()),
         "ceiling_tested": int(ceil.independent.sum()), "ceiling_over": len(over),
@@ -522,6 +528,11 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "trucks_2051_m": float(road_total[road_total.year.eq(2051) & road_total.type.isin(
             ["rigid_trucks", "articulated_trucks"])].vehicles.sum() / 1e6),
         "haul_all": float(veh[veh.type.eq("haul_trucks")].central.sum()),
+        "mine_vehicle_share": float(moves[mine].vehicle_share.sum()),
+        "mine_fuel_share": float(moves[mine].fuel_share.sum()),
+        "light_vehicle_share": float(moves[light].vehicle_share.sum()),
+        "light_fuel_share": float(moves[light].fuel_share.sum()),
+        "inputs": len(register), "inputs_confirmed": int(register.status.eq("Confirmed").sum()),
         "coal_2051": float(coal[2051] / coal[2026]),
         "coal_drop_2026": float(1 - coal[2026] / coal[2025]),
         "nox_factor": factor, "ml_rule_low": 0.0, "ml_rule": 0.0, "ml_rule_high": 0.0,
@@ -571,6 +582,7 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "company": [{"company": c, "vehicles": v, "count": n} for c, v, n in company],
         "machines": clean(machines[["sector", "machine", "count"]]), "basemap": bm["states"],
         "road": clean(road_total), "premises": clean(prem), **biz,
+        "input_register": clean(register), "moves": clean(moves), "archetypes": clean(archetypes),
         "trials": clean(trial[["facility", "type", "name", "published", "low", "central", "high",
                                "ratio", "within", "test"]])}
 

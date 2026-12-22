@@ -42,6 +42,10 @@
 | OD-36 | 22 Dec 2026 | Overture Maps cannot set how many businesses there are. Each industry is held to the ABS count, best-supported places first | Proposed |
 | OD-37 | 22 Dec 2026 | Every business premises gets the typical fleet for its kind, size and state, labelled as modelled. It is never shown as that business's own count | Proposed |
 | OD-38 | 22 Dec 2026 | Utes and vans are 59% business-run, from the share of their travel that is for business | Proposed |
+| OD-39 | 22 Dec 2026 | Every input needs two independent sources where they exist. The register states plainly where they do not | Agreed, Tom; wording proposed |
+| OD-40 | 22 Dec 2026 | Boggabri uses its December 2022 count of 61 trucks, not 49 from 2021. The truck rule moves from 1.76 to 1.72 ML | Proposed |
+| OD-41 | 22 Dec 2026 | Yearly distance for utes, vans and buses is cut to match national fuel by vehicle type | Proposed |
+| OD-42 | 22 Dec 2026 | Twenty transport moves in eight archetypes, grouped by where and when a vehicle can take on energy | Proposed |
 
 ## Session log
 
@@ -99,3 +103,10 @@
 - Vehicles added for every business: 4.6 million road vehicles, 140,000 forklifts, 272,000 tractors and harvesters, 61,000 construction machines.
 - Tested against the vehicle census by district, ABS fuel by industry, fleet surveys and registrations. Rigid trucks and utes place well; articulated trucks and very large fleets do not.
 - Next: published counts for the largest fleets, then fuel by premises and the decision step.
+
+### Session 10, 22 Dec 2026
+- Input register built: 71 inputs, 11 confirmed by two independent sources, 16 where sources differ, 19 with one source.
+- Changes from the check: Boggabri truck count, truck rule, bus and freight shares, distance for utes, vans and buses, and a range for mine electricity.
+- Transport moves and archetypes added, with a bubble chart on the dashboard.
+- Kinds of business are 35, not 36 as first written.
+- Next: settle mining diesel, second sources for the 28 single-source fleets, and use the archetypes to set up the decision step.

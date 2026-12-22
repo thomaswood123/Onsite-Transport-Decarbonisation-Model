@@ -26,8 +26,8 @@ kinds:
   supermarket:     {anzsic: [[4110, 4129]], scale: 0.80, rate: [0.18, 0.03, 0.002, 0, 0.12, 0.05, 0, 0]}
   shop:            {anzsic: [[4211, 4229], [4241, 4320]], scale: 0.78, rate: [0.25, 0.03, 0.001, 0, 0.14, 0.02, 0, 0]}
   hospitality:     {anzsic: [[4400, 4599]], scale: 0.65, rate: [0.15, 0.008, 0, 0.018, 0.12, 0.002, 0, 0]}
-  road_freight:    {anzsic: [[4610, 4610]], scale: 0.95, rate: [0.25, 1.05, 0.5, 0, 0.08, 0.08, 0, 0]}
-  bus_operator:    {anzsic: [[4621, 4622]], scale: 0.97, rate: [0.03, 0.003, 0.000, 0.62, 0.04, 0.00, 0, 0]}
+  road_freight:    {anzsic: [[4610, 4610]], scale: 0.95, rate: [0.25, 1.05, 0.7, 0, 0.08, 0.08, 0, 0]}
+  bus_operator:    {anzsic: [[4621, 4622]], scale: 0.97, rate: [0.03, 0.003, 0.000, 1.05, 0.04, 0.00, 0, 0]}
   taxi_and_rideshare: {anzsic: [[4623, 4623], [5299, 5299]], scale: 0.85, rate: [0.06, 0.004, 0.001, 0.035, 0.75, 0.00, 0, 0]}
   courier:         {anzsic: [[5101, 5102]], scale: 0.90, rate: [0.55, 0.09, 0.004, 0, 0.25, 0.01, 0, 0]}
   warehouse:       {anzsic: [[5292, 5292], [5301, 5309]], scale: 0.95, rate: [0.15, 0.22, 0.11, 0, 0.08, 0.3, 0, 0]}
@@ -96,9 +96,10 @@ tags:
   gardening: [gardener, tree_service, lawn_service]
   none: [train_station, bus_station, ferry_terminal, self_storage_facility, storage_facility, storage_rental, heliport, charity, pumping_station]
 # For the fuel check. Kilometres a year and litres per 100 km by vehicle type: Recon travel over
-# census counts, and ABS fuel rates (survey of motor vehicle use, 2020). Cars are judgement.
+# census counts, with ABS fuel rates (survey of motor vehicle use, 2020). The products match road
+# energy use by vehicle type in the BITRE yearbook 2025, table 9.10. Cars are judgement.
 fuel_check:
-  km: {light_commercials: 15300, rigid_trucks: 16600, articulated_trucks: 66000, buses: 25700, cars: 18000}
+  km: {light_commercials: 13200, rigid_trucks: 16600, articulated_trucks: 66000, buses: 22000, cars: 18000}
   litres: {light_commercials: 12.8, rigid_trucks: 28.6, articulated_trucks: 53.1, buses: 27.8, cars: 10.0}
   # Judgement: transport firms drive their vehicles further than average, and farms less.
   transport_kinds: [road_freight, courier, warehouse, truck_hire, taxi_and_rideshare, other_transport, bus_operator]

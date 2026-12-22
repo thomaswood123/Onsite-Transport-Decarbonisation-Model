@@ -246,6 +246,8 @@ def build(classes: pd.DataFrame, cov: pd.DataFrame, premises: pd.DataFrame, stat
         "mapped": sites[types].sum(), "placed_by_area": by_block[types].sum(),
         "home_based": home.sum(), "not_placed": lost.sum()})
     kinds = national(classes, big, scale, pub, cfg)
+    # The class table and the small-area table differ by up to 2%. The controls fix the total.
+    kinds["vehicles"] *= kinds.type.map(where.sum(axis=1) / kinds.groupby("type").vehicles.sum())
     return {"sites": sites, "blocks": by_block, "home": home.reset_index(), "where": where,
             "kinds": kinds, "scale": scale, "want": want}
 
@@ -277,9 +279,9 @@ FUEL_GROUPS = {"agriculture": "A", "manufacturing": "C", "construction": "E", "t
                "commercial": "FGHJKLMNOPQRS"}
 
 
-def road_fuel_pj(kinds: pd.DataFrame, f: dict) -> pd.Series:
-    """Road fuel by industry group. Total travel by vehicle type is fixed; the factors only move
-    it between industries."""
+def road_use(kinds: pd.DataFrame, f: dict) -> pd.DataFrame:
+    """Kilometres and fuel in ML a year for each row of road vehicles. Total travel by vehicle type
+    is fixed; the factors only move it between industries."""
     v = kinds[kinds.type.isin(ROAD)].copy()
     far = v.kind.isin(f["transport_kinds"])
     farm = v.kind.isin(f["farm_kinds"])
@@ -288,9 +290,15 @@ def road_fuel_pj(kinds: pd.DataFrame, f: dict) -> pd.Series:
     v.loc[farm, "km"] *= v.type[farm].map(f["farm_factor"]).fillna(1.0)
     n = v.groupby("type").vehicles.sum() / v.groupby("type").km.sum()
     v["km"] *= v.type.map(n) * v.type.map(f["km"])
-    v["pj"] = v.km * v.type.map(f["litres"]) / 100 / 1000 * f["gj_per_kl"] / 1e6
+    v["ml"] = v.km * v.type.map(f["litres"]) / 100 / 1e6
+    return v
+
+
+def road_fuel_pj(kinds: pd.DataFrame, f: dict) -> pd.Series:
+    """Road fuel by industry group."""
+    v = road_use(kinds, f)
     group = {d: g for g, ds in FUEL_GROUPS.items() for d in ds}
-    return v.groupby(v.division.map(group)).pj.sum()
+    return v.groupby(v.division.map(group)).ml.sum() * f["gj_per_kl"] / 1000
 
 
 def by_district(sites: pd.DataFrame, blocks: pd.DataFrame, home: pd.DataFrame,

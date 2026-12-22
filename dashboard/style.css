@@ -32,9 +32,15 @@
 .ot-tip strong { display: block; font-weight: var(--cds-font-weight-medium); }
 .ot-tip span { color: var(--cds-text-secondary); display: block; }
 .ot-legend { display: flex; flex-wrap: wrap; gap: 4px var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
+.ot-legend + p { margin-top: var(--cds-gap-sm); }
 .ot-key { display: inline-flex; align-items: center; gap: 6px; }
 .ot-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; }
 .ot-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.ot-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--cds-gap-sm); }
+.ot-chips button { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.ot-chips button[aria-pressed="true"] { border-color: var(--color-fg); }
+.ot-table td.ot-wide { min-width: 200px; }
+.ot-table small { display: block; color: var(--color-fg-muted); font-size: inherit; }
 .ot-steps { margin: 0; padding-left: 1.3em; }
 .ot-steps li { margin-bottom: var(--cds-gap-sm); max-width: 68ch; }
 .ot-scroll { overflow-x: auto; }
