@@ -10,6 +10,7 @@ from onsite.energy.fingerprint import OFFROAD
 from onsite.fleet import estimate
 from onsite.ingest import npi
 from onsite.ingest.safeguard import load
+from onsite.outputs import dashboard as board
 from onsite.sites import crosswalk, diesel, locate
 from onsite.sites.baseline import build
 
@@ -143,4 +144,13 @@ def places(root: Path) -> dict[str, pd.DataFrame]:
             t.round(3).to_csv(dest / f"{name}.csv", index=False)
     print(f"{len(s)} stores; {len(p)} mapped premises, {p.named_site_id.notna().sum()} at named "
           f"sites; {tables['premises_statistical_2026'].businesses.sum()} placed statistically")
+    return tables
+
+
+def dashboard(root: Path) -> dict:
+    """Tables for the dashboard. Needs economy() and places() to have run."""
+    tables = board.build(root, config("paths"), assumptions(), config("national_controls"), YEAR)
+    code = Path(board.__file__).read_text(encoding="utf-8")
+    board.write(tables, root / config("paths")["outputs_dir"] / "dashboard", code)
+    print({k: len(v) for k, v in tables.items()})
     return tables

@@ -20,6 +20,7 @@ pip install -e .[dev]
 python -m onsite baseline   # Safeguard sites and fleets
 python -m onsite economy    # all named sites and national fuel balance
 python -m onsite places     # stores, distribution centres and every other business
+python -m onsite dashboard  # tables behind the dashboard page in dashboard/
 pytest
 ```
 Data is not stored in this repository. Set `data_root` in config/paths.yaml.

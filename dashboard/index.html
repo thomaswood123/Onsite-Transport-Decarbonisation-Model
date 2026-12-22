@@ -1,0 +1,244 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<link rel="stylesheet" href="style.css">
+<div class="ot">
+  <header id="top">
+    <h1 id="title">Onsite transport model</h1>
+    <p>The model places about <b data-draw="fact" data-key="vehicles" data-fmt="int">—</b> vehicles at <b data-draw="fact" data-key="vehicle_sites" data-fmt="int">—</b> mines, railways and distribution centres. Only <b data-draw="fact" data-key="counted_share" data-fmt="pct">—</b> come from a published count or planning document. The rest are modelled.</p>
+    <p class="ot-muted ot-small">Draft for review. Site diesel is for 2024-25; stores and distribution centres are for 2026.</p>
+  </header>
+  <div class="ot-kpis" id="headline-numbers">
+    <div class="ot-card" id="kpi-haul"><div class="ot-small ot-muted">Haul trucks at open-cut mines</div><div class="ot-kpi" data-draw="fact" data-key="haul_trucks" data-fmt="int">—</div></div>
+    <div class="ot-card" id="kpi-diesel"><div class="ot-small ot-muted">Named sites with a diesel estimate</div><div class="ot-kpi" data-draw="fact" data-key="diesel_sites" data-fmt="int">—</div></div>
+    <div class="ot-card" id="kpi-balance"><div class="ot-small ot-muted">National diesel the model covers</div><div class="ot-kpi" data-draw="fact" data-key="balance_share" data-fmt="pct">—</div></div>
+    <div class="ot-card" id="kpi-ceiling"><div class="ot-small ot-muted">Sites over their reported emissions, with KILN added</div><div class="ot-kpi"><span data-draw="fact" data-key="ceiling_over" data-fmt="int">—</span> of <span data-draw="fact" data-key="ceiling_tested" data-fmt="int">—</span></div></div>
+  </div>
+  <div class="ot-tabs" role="tablist" aria-label="Dashboard sections">
+    <button class="ot-tab" role="tab" data-page="map" aria-selected="true" aria-controls="map">Map and sites</button>
+    <button class="ot-tab" role="tab" data-page="types" aria-selected="false" aria-controls="types">Vehicle types</button>
+    <button class="ot-tab" role="tab" data-page="checks" aria-selected="false" aria-controls="checks">Reconciliation</button>
+    <button class="ot-tab" role="tab" data-page="evidence" aria-selected="false" aria-controls="evidence">Evidence by site</button>
+    <button class="ot-tab" role="tab" data-page="insights" aria-selected="false" aria-controls="insights">Insights</button>
+  </div>
+  <div class="ot-body">
+
+  <section class="ot-page" id="map">
+    <div class="ot-filters" id="map-filters">
+      <label class="ot-field">Show
+        <select class="dash-select" data-param="show" aria-label="What the map shows">
+          <optgroup label="Vehicles at sites">
+            <option value="vehicles">All vehicles</option>
+            <option value="haul_trucks">Haul trucks</option>
+            <option value="dozers">Dozers</option>
+            <option value="excavators">Excavators and shovels</option>
+            <option value="graders">Graders</option>
+            <option value="water_carts">Water carts</option>
+            <option value="drills">Drills</option>
+            <option value="service_trucks">Service trucks</option>
+            <option value="wheel_loaders">Wheel loaders</option>
+            <option value="locomotives">Locomotives</option>
+            <option value="delivery_trucks">Store delivery trucks</option>
+          </optgroup>
+          <optgroup label="Activity at sites">
+            <option value="diesel_total">Diesel use</option>
+            <option value="trips_per_week">Deliveries to stores</option>
+          </optgroup>
+          <optgroup label="Registered road vehicles by area">
+            <option value="area:cars">Cars</option>
+            <option value="area:light_commercials">Light commercials</option>
+            <option value="area:rigid_trucks">Rigid trucks</option>
+            <option value="area:articulated_trucks">Articulated trucks</option>
+            <option value="area:buses">Buses</option>
+          </optgroup>
+        </select>
+      </label>
+      <label class="ot-field">State
+        <select class="dash-select" data-param="state" aria-label="State">
+          <option value="">All</option><option>NSW</option><option>VIC</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option>
+        </select>
+      </label>
+      <label class="ot-field">Evidence
+        <select class="dash-select" data-param="rank" aria-label="Evidence">
+          <option value="">All</option><option value="1">Counted</option><option value="2">Partly counted</option><option value="3">Modelled</option><option value="4">Diesel only</option>
+        </select>
+      </label>
+      <label class="ot-field">Find a site
+        <input class="ot-input" id="site-search" type="search" list="site-names" placeholder="Name, such as Roy Hill Mine" autocomplete="off">
+      </label>
+      <datalist id="site-names" data-draw="names" data-source="sites"></datalist>
+    </div>
+    <div class="ot-split">
+      <div class="ot-card" id="map-card" data-embeddable>
+        <h2>Where they are</h2>
+        <p class="ot-muted ot-small" data-draw="map-note" data-source="sites areas">—</p>
+        <div class="ot-map dash-skeleton" data-draw="map" data-source="sites areas basemap"></div>
+        <div class="ot-legend" id="legend-evidence">
+          <span class="ot-key"><i class="ot-dot ot-r1"></i>Counted</span>
+          <span class="ot-key"><i class="ot-dot ot-r2"></i>Partly counted</span>
+          <span class="ot-key"><i class="ot-dot ot-r3"></i>Modelled</span>
+          <span class="ot-key"><i class="ot-dot ot-r4"></i>Diesel only, no vehicle estimate yet</span>
+        </div>
+        <p class="ot-muted ot-small">Counted means the haul trucks or locomotives come from a published count; support plant may still be modelled. Bigger circles mean larger values. Hold Ctrl or Cmd and scroll to zoom. Select a circle to see how its estimate was made. Contains OpenStreetMap data, under the Open Database Licence.</p>
+      </div>
+      <div class="ot-card" id="site-panel">
+        <div data-draw="site-head"></div>
+        <h3 id="site-vehicles">Vehicles</h3>
+        <p class="ot-muted ot-small" data-draw="site-none">—</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="vehicles" data-row-key="site_id,type">
+          <thead><tr><th data-field="type_name">Type</th><th class="n" data-field="low">Low</th><th class="n" data-field="central">Best estimate</th><th class="n" data-field="high">High</th><th data-field="level">Basis</th></tr></thead>
+          <tbody data-draw="site-fleet"></tbody></table></div>
+        <h3 id="site-method">How this estimate was made</h3>
+        <ol class="ot-steps" data-draw="site-steps"></ol>
+        <h3 id="site-sources">Sources, best first</h3>
+        <div class="ot-scroll"><table class="ot-table" data-source="sources" data-row-key="site_id,rank">
+          <thead><tr><th class="n" data-field="rank">Rank</th><th data-field="source">Source</th><th data-field="role">Used for</th><th data-field="value">Value</th><th data-field="note">Detail</th></tr></thead>
+          <tbody data-draw="site-sources"></tbody></table></div>
+        <h3 id="site-checks">Checks on this site</h3>
+        <ul class="ot-steps" data-draw="site-checks"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="ot-page" id="types" hidden>
+    <div class="ot-stack">
+      <div class="ot-card" id="fleet-card" data-embeddable>
+        <h2>Vehicles by type at named sites</h2>
+        <p class="ot-muted ot-small">Dark bars are published counts or planning documents. Light bars are modelled. Lines show the low to high range, summed across sites, so the true national range is narrower. Store delivery trucks are the number kept busy and have no range yet.</p>
+        <div class="ot-chart" data-draw="fleet-chart" data-source="types" style="min-height:360px"></div>
+        <div class="ot-legend"><span class="ot-key"><i class="ot-dot ot-r1"></i>Published count</span><span class="ot-key"><i class="ot-dot ot-r3"></i>Modelled</span></div>
+      </div>
+      <div class="ot-card" id="state-card">
+        <h2>Vehicles by type and state</h2>
+        <div class="ot-scroll"><table class="ot-table" data-source="types_state" data-row-key="type">
+          <thead><tr><th data-field="type_name">Type</th><th class="n" data-field="WA">WA</th><th class="n" data-field="QLD">Qld</th><th class="n" data-field="NSW">NSW</th><th class="n" data-field="VIC">Vic</th><th class="n" data-field="SA">SA</th><th class="n" data-field="NT">NT</th><th class="n" data-field="TAS">Tas</th></tr></thead>
+          <tbody data-draw="state-rows"></tbody></table></div>
+      </div>
+      <div class="ot-two">
+        <div class="ot-card" id="company-card">
+          <h2>Fleets known only by company</h2>
+          <p class="ot-muted ot-small">These counts are published, but not by site. They are not on the map or in the totals.</p>
+          <div class="ot-scroll"><table class="ot-table" data-source="company" data-row-key="company,vehicles">
+            <thead><tr><th data-field="company">Company</th><th data-field="vehicles">Vehicles</th><th class="n" data-field="count">Count</th></tr></thead>
+            <tbody data-draw="company-rows"></tbody></table></div>
+        </div>
+        <div class="ot-card" id="machine-card">
+          <h2>Other off-road machines, national</h2>
+          <p class="ot-muted ot-small">Largest groups in a 2005 government inventory. It is the only national count found, so treat it as a guide to scale. No site locations.</p>
+          <div class="ot-scroll"><table class="ot-table" data-source="machines_ranked" data-row-key="machine">
+            <thead><tr><th data-field="machine">Machine</th><th data-field="sector">Sector</th><th class="n" data-field="count">Count</th></tr></thead>
+            <tbody data-draw="machine-rows"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ot-page" id="checks" hidden>
+    <div class="ot-stack">
+      <div class="ot-card" id="balance-card" data-embeddable>
+        <h2>National diesel</h2>
+        <p>The four parts reach <b data-draw="fact" data-key="balance_share" data-fmt="pct">—</b> of the national total for 2023-24. Off-road diesel away from named sites is a remainder, so that part closes by design.</p>
+        <div class="ot-chart" data-draw="balance" data-source="balance" style="min-height:150px"></div>
+      </div>
+      <div class="ot-card" id="ratio-card" data-embeddable>
+        <h2>Model against every outside figure</h2>
+        <p class="ot-muted ot-small">Each dot is the model as a share of the comparison figure. A dot on the dashed line is an exact match.</p>
+        <div class="ot-chart" data-draw="ratios" data-source="checks" style="min-height:700px"></div>
+        <div class="ot-legend"><span class="ot-key"><i class="ot-dot ot-r1"></i>Independent</span><span class="ot-key"><i class="ot-dot ot-open"></i>Partly met by design</span><span class="ot-key"><i class="ot-dot ot-r4"></i>Comparison measures something else</span></div>
+        <p class="ot-muted ot-small">Planning documents describe full production, so the model should sit below them.</p>
+      </div>
+      <div class="ot-card" id="check-table">
+        <h2>The figures behind the chart</h2>
+        <div class="ot-scroll"><table class="ot-table" data-source="checks" data-row-key="group,item">
+          <thead><tr><th data-field="group">Check</th><th data-field="item">Item</th><th class="n" data-field="model">Model</th><th class="n" data-field="comparison">Comparison</th><th data-field="unit">Unit</th><th class="n" data-field="ratio">Model share</th><th data-field="test">Test</th><th data-field="source">Compared with</th></tr></thead>
+          <tbody data-draw="check-rows"></tbody></table></div>
+      </div>
+      <div class="ot-card" id="ceiling-card" data-embeddable>
+        <h2>Do Onsite and KILN together fit under site emissions?</h2>
+        <p>Vehicle diesel plus KILN heat was compared with reported emissions at <b data-draw="fact" data-key="ceiling_tested" data-fmt="int">—</b> Safeguard sites. <b data-draw="fact" data-key="ceiling_over" data-fmt="int">—</b> go over by more than 2%. KILN heat was turned into emissions with one main fuel and 80% efficiency, so this is a first screen, not a finding about KILN.</p>
+        <div class="ot-chart" data-draw="ceiling" data-source="ceiling" style="min-height:480px"></div>
+        <div class="ot-legend"><span class="ot-key"><i class="ot-dot ot-r1"></i>Vehicles and plant (Onsite)</span><span class="ot-key"><i class="ot-dot ot-r3"></i>Heat (KILN)</span></div>
+        <p class="ot-muted ot-small">Metal mines and railways are left out, because their diesel was worked out from the same emissions and fits by design. SERVO is not included yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ot-page" id="evidence" hidden>
+    <div class="ot-stack">
+      <div class="ot-card" id="scheme">
+        <h2>How sources are ranked</h2>
+        <p>Best source first. Each vehicle count and diesel figure is set by the highest-ranked source that covers it. Lower ones are kept as checks.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="source_use" data-row-key="source">
+          <thead><tr><th data-field="source">Source</th><th class="n" data-field="sets">Sites where it sets a figure</th><th class="n" data-field="checks">Sites where it is a check or background</th></tr></thead>
+          <tbody data-draw="scheme-rows"></tbody></table></div>
+      </div>
+      <div class="ot-card" id="ranking">
+        <h2>Sites and the strength of their evidence</h2>
+        <div class="ot-filters">
+          <label class="ot-field">Site type
+            <select class="dash-select" data-param="kind" aria-label="Site type"><option value="">All</option><option>Open-cut mine</option><option>Underground or mixed mine</option><option>Other mine</option><option>Quarry</option><option>Oil and gas</option><option>Manufacturing</option><option>Power, water and waste</option><option>Rail</option><option>Transport and storage</option><option>Distribution centre</option><option>Other</option></select>
+          </label>
+          <label class="ot-field">State
+            <select class="dash-select" data-param="state" aria-label="State"><option value="">All</option><option>NSW</option><option>VIC</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option></select>
+          </label>
+          <label class="ot-field">Evidence
+            <select class="dash-select" data-param="rank" aria-label="Evidence"><option value="">All</option><option value="1">Counted</option><option value="2">Partly counted</option><option value="3">Modelled</option><option value="4">Diesel only</option></select>
+          </label>
+        </div>
+        <p class="ot-muted ot-small"><span data-draw="ranking-count" data-source="ranking">—</span> Select a row for its full explanation. The last column compares two separate diesel estimates; 100% means they agree.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="ranking" data-row-key="site_id">
+          <thead><tr>
+            <th data-field="facility"><button data-sort="facility">Site</button></th><th data-field="kind"><button data-sort="kind">Type</button></th><th data-field="state">State</th>
+            <th data-field="rank_name"><button data-sort="rank" aria-pressed="true">Evidence</button></th>
+            <th class="n" data-field="vehicles"><button data-sort="vehicles">Vehicles</button></th><th class="n" data-field="diesel_total"><button data-sort="diesel_total">Diesel, ML</button></th>
+            <th data-field="best">Best source</th><th data-field="second">Next best</th><th class="n" data-field="agreement"><button data-sort="agreement">Second estimate</button></th></tr></thead>
+          <tbody data-draw="ranking-rows"></tbody></table></div>
+        <p class="ot-more"><button class="ot-btn" id="more-rows">Show 50 more</button></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ot-page" id="insights" hidden>
+    <div class="ot-insights">
+      <article class="ot-card" id="i-concentration" data-embeddable>
+        <h2><span data-draw="fact" data-key="half_sites" data-fmt="int">—</span> sites burn half the diesel</h2>
+        <p>That is <span data-draw="fact" data-key="half_share" data-fmt="pct">—</span> of the <span data-draw="fact" data-key="half_of_sites" data-fmt="int">—</span> named sites with an off-road diesel estimate. Checking those sites closely matters more than widening the list.</p>
+        <div class="ot-chart" data-draw="curve" data-source="concentration" style="min-height:220px"></div>
+      </article>
+      <article class="ot-card" id="i-electric" data-embeddable>
+        <h2>Replacing the diesel could need <span data-draw="fact" data-key="electrify_ratio" data-fmt="x">—</span> the mines' current electricity</h2>
+        <p>Running the open-cut fleets on batteries would take about <span data-draw="fact" data-key="electrify_gwh" data-fmt="twh">—</span> TWh a year. KILN puts these mines at <span data-draw="fact" data-key="mine_electricity_gwh" data-fmt="twh">—</span> TWh today. Grid headroom may limit the switch before truck price does.</p>
+        <p class="ot-tag">Low confidence. Assumes 40% engine and 85% battery efficiency, and KILN electricity is itself estimated at most mines.</p>
+      </article>
+      <article class="ot-card" id="i-ftc" data-embeddable>
+        <h2>Each haul truck carries about $<span data-draw="fact" data-key="ftc_per_truck_m" data-fmt="d2">—</span> million a year in fuel tax credits</h2>
+        <p>This spreads all off-road diesel at the open-cut mines across their trucks, so it includes support plant. In total it is about $<span data-draw="fact" data-key="ftc_total_m" data-fmt="bn">—</span> billion a year at the current off-road rate. It is the largest policy lever found so far.</p>
+      </article>
+      <article class="ot-card" id="i-cars" data-embeddable>
+        <h2>One haul truck's share of site diesel equals the petrol of about <span data-draw="fact" data-key="cars_per_truck" data-fmt="h">—</span> cars</h2>
+        <p>Each truck matches <span data-draw="fact" data-key="ml_per_truck" data-fmt="d2">—</span> ML of site diesel a year. The comparison is litre for litre, using average petrol sold per car.</p>
+      </article>
+      <article class="ot-card" id="i-gap" data-embeddable>
+        <h2>Two official figures for mining diesel differ by <span data-draw="fact" data-key="mining_gap_ml" data-fmt="int">—</span> ML</h2>
+        <p>The ABS counts fuel by who owns it. The energy statistics count it by activity. Rail, on-site power and contractors could explain part of the gap, but not clearly all of it. The model sits near the lower figure. Settle this before publishing any mining total.</p>
+      </article>
+      <article class="ot-card" id="i-remote" data-embeddable>
+        <h2><span data-draw="fact" data-key="long_haul_store_share" data-fmt="pct">—</span> of stores could take <span data-draw="fact" data-key="long_haul_km_share" data-fmt="pct">—</span> of delivery kilometres</h2>
+        <p>That is if every remote store were supplied by road at the city delivery rate. Rail, sea and road trains almost certainly carry some of it. Averages hide this group, so a national electric truck share would mislead.</p>
+      </article>
+      <article class="ot-card" id="i-bigw" data-embeddable>
+        <h2>General merchandise trucks travel further than grocery trucks</h2>
+        <p>BIG W makes <span data-draw="fact" data-key="bigw_trip_share" data-fmt="pct">—</span> of the shorter-haul trips but <span data-draw="fact" data-key="bigw_km_share" data-fmt="pct">—</span> of the kilometres, because four centres are listed for the whole country. Grocery rounds from city centres look like the easier first step for electric trucks.</p>
+      </article>
+      <article class="ot-card" id="i-trucks" data-embeddable>
+        <h2>Recon holds only <span data-draw="fact" data-key="census_trucks_ratio" data-fmt="pct">—</span> of the trucks in the vehicle census</h2>
+        <p>Cars, light commercials and buses are all within 5%, so the shortfall is specific to trucks. Definitions and dates may differ. SERVO and this model should agree on one truck count before results are joined.</p>
+      </article>
+      <article class="ot-card" id="i-small" data-embeddable>
+        <h2>Most businesses have no premises to map</h2>
+        <p><span data-draw="fact" data-key="home_based" data-fmt="mil">—</span> of <span data-draw="fact" data-key="businesses" data-fmt="mil">—</span> million are home-based or have no premises. For industry the map is the weak point: it shows <span data-draw="fact" data-key="makers_mapped" data-fmt="int">—</span> manufacturers against <span data-draw="fact" data-key="makers_with_premises" data-fmt="int">—</span> with premises.</p>
+      </article>
+    </div>
+  </section>
+  </div>
+</div>
+<script src="app.js"></script>

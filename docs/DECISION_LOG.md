@@ -30,6 +30,8 @@
 | OD-24 | 22 Dec 2026 | Store supply over 1,500 km round trip is reported apart from other trips, because mode and load are unknown | Proposed |
 | OD-25 | 22 Dec 2026 | Businesses not on the map are placed at random in mesh blocks of the right type. Their positions are statistical and must be labelled so | Proposed |
 | OD-26 | 22 Dec 2026 | Mining diesel closes to the energy statistics, not the higher ABS Energy Account figure, until the 149 PJ gap is explained | Open |
+| OD-27 | 22 Dec 2026 | Sources are ranked in one fixed order at every site; the best one sets the figure and the rest are checks | Proposed |
+| OD-28 | 22 Dec 2026 | KILN heat is tested against reported emissions as a screen only, until KILN supplies fuel or emissions by site | Proposed |
 
 ## Session log
 
@@ -63,3 +65,9 @@
 - Road fuel by industry moved to ABS Table 4. Found a large difference between official mining diesel figures.
 - Fortescue and Telfer truck counts added. Telfer, Moolarben and Goonyella confirmed as open cut or mixed.
 - Next: vehicles and fuel for each premises, Overture Maps when access arrives, then the decision step.
+
+### Session 6, 22 Dec 2026
+- KILN sample loaded and joined. First emissions limit test: 17 of 155 sites go over.
+- Dashboard built: map, vehicle types, reconciliation, evidence ranking, site explanations and insights.
+- Found that Recon holds 79% of the trucks in the vehicle census. SERVO and Onsite need one count.
+- Next: vehicles and fuel for each premises, KILN overruns with Tom, fleets at the 41 sites that burn half the diesel.

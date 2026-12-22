@@ -142,3 +142,34 @@
   confidence: low
   owner: Claude
   date: 2026-12-22
+- id: OT-015
+  name: kiln_fuel
+  value:
+    heat_efficiency: 0.8
+    t_per_tj: {natural gas: 51.53, coal: 90.2, LPG: 60.6, oil: 70.2, biogas: 5, biomass: 1.2, bagasse: 1.2}
+    margin: 0.02
+  unit: useful heat per unit of fuel; t CO2-e per TJ; share above reported emissions that is ignored
+  source: >
+    The efficiency is the ratio KILN uses for electricity-led plants (Notes sheet, 21 Dec 2026).
+    Factors are rounded general knowledge of the national factors, applied to each site's main fuel.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+  notes: First test of the emissions ceiling only. KILN's own fuel and emissions would be better.
+- id: OT-016
+  name: diesel_to_electricity
+  value: {engine_efficiency: 0.40, battery_chain_efficiency: 0.85}
+  unit: shares
+  source: General knowledge. Gives about 5 GWh per ML of diesel replaced.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22
+  notes: Ignores energy recovered downhill, trolley supply and any change in equipment.
+- id: OT-017
+  name: fuel_tax_credit_per_litre
+  value: 0.537
+  unit: dollars per litre, off-road use, from 3 August 2026
+  source: METHOD.md section 5
+  confidence: medium
+  owner: Claude
+  date: 2026-12-22

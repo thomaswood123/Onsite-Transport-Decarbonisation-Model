@@ -1,0 +1,556 @@
+// Files are stored by column to stay small. These loaders only turn them back into rows.
+const unpack = {description: 'Turns a table stored by column into rows.', fn: ({answer}) => ({
+  columns: answer.columns,
+  data: answer.cells.map((c) => Object.fromEntries(answer.columns.map((k, i) => [k, c[i]]))),
+})};
+for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas']) dash.loader(id, unpack);
+
+dash.calc('ranking', {
+  title: 'Sites ranked by evidence', description: 'Each site with its two best sources.',
+  inputs: ['sites', 'sources'],
+  fn: (sites, sources) => {
+    const used = new Map();
+    for (const s of sources) {
+      if (!used.has(s.site_id)) used.set(s.site_id, []);
+      used.get(s.site_id).push(s.source);
+    }
+    return sites.filter((s) => s.kind !== 'Store' && s.rank < 5).map((s) => {
+      const names = [...new Set(used.get(s.site_id) ?? [])];
+      return {site_id: s.site_id, facility: s.facility, kind: s.kind, state: s.state, rank: s.rank,
+        rank_name: s.rank_name, vehicles: s.vehicles, diesel_total: s.diesel_total,
+        best: names[0] ?? null, second: names[1] ?? null, agreement: s.agreement};
+    }).sort((a, b) => a.rank - b.rank || (b.vehicles ?? 0) - (a.vehicles ?? 0)
+      || (b.diesel_total ?? 0) - (a.diesel_total ?? 0));
+  },
+});
+
+dash.calc('source_use', {
+  title: 'How often each source is used', description: 'Sites by source, in rank order.',
+  inputs: ['sources'],
+  fn: (sources) => {
+    const order = ['Published fleet count', 'Planning or derived count', 'Published partial count',
+      'Published trip total', 'Safeguard gas data', 'Published diesel for the company',
+      'Pollutant inventory nitrogen oxides', 'Model rules from other mines', 'OpenStreetMap',
+      'KILN', 'Company or trade source', 'Pollutant inventory'];
+    return order.map((name) => {
+      const rows = sources.filter((s) => s.source === name);
+      const sets = new Set(rows.filter((s) => s.role.startsWith('Sets')).map((s) => s.site_id));
+      const other = new Set(rows.map((s) => s.site_id).filter((id) => !sets.has(id)));
+      return {source: name, sets: sets.size, checks: other.size};
+    });
+  },
+});
+
+dash.calc('machines_ranked', {
+  title: 'Largest machine groups, 2005', description: 'The 12 largest groups in the inventory.',
+  inputs: ['machines'],
+  fn: (machines) => [...machines].sort((a, b) => b.count - a.count).slice(0, 12)
+    .map((m) => ({...m, sector: m.sector.replace(/_/g, ' and ').replace(/^./, (c) => c.toUpperCase())
+      .replace('Light and commercial', 'Light commercial')})),
+});
+
+dash.calc('concentration', {
+  title: 'Diesel by number of sites', description: 'Running share of off-road diesel, largest site first.',
+  inputs: ['sites'],
+  fn: (sites) => {
+    const v = sites.map((s) => s.diesel_ml).filter((x) => x > 0).sort((a, b) => b - a);
+    const total = v.reduce((a, b) => a + b, 0);
+    let run = 0;
+    return v.map((x, i) => ({sites: i + 1, share: (run += x) / total}));
+  },
+});
+
+// ---------- small helpers ----------
+const F = {
+  int: d3.format(',.0f'), pct: (v) => d3.format(Math.abs(v) < 0.1 ? '.1%' : '.0%')(v), d1: d3.format(',.1f'), d2: d3.format(',.2f'),
+  x: (v) => `${d3.format('.1f')(v)} times`, twh: (v) => d3.format('.1f')(v / 1000),
+  bn: (v) => d3.format('.1f')(v / 1000), mil: (v) => d3.format('.1f')(v / 1e6),
+  h: (v) => d3.format(',')(Math.round(v / 100) * 100),
+};
+const ok = (...ids) => ids.every((id) => dash.data(id).status === 'ok');
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v);
+  }
+  e.append(...kids);
+  return e;
+};
+const DASH = '\u2014';
+const num = (v, f = F.int) => (v === null || v === undefined ? DASH : f(v));
+const enc = encodeURIComponent;
+const mark = (id, field, value, fmt = F.int, source = 'detail') => el('b', {
+  'data-source': source, 'data-field': field, 'data-where': `site_id=${enc(id)}`, text: num(value, fmt)});
+const fact = (key, fmt) => {
+  const r = dash.data('facts').data.find((d) => d.key === key);
+  return el('b', {'data-source': 'facts', 'data-field': 'value', 'data-where': `key=${key}`, text: num(r?.value, fmt)});
+};
+const say = (tag, ...parts) => { const e = el(tag); e.append(...parts); return e; };
+const failed = (node, ...ids) => {
+  node.classList.remove('dash-skeleton');
+  if (ids.some((id) => dash.data(id).status === 'error')) { node.replaceChildren(el('p', {class: 'ot-muted', text: 'This part could not load its data.'})); }
+};
+const P = () => ({show: 'vehicles', state: '', rank: '', kind: '', site: 'SG25-082', ...dash.params()});
+const colour = {1: ['--c', 1], 2: ['--c', 0.62], 3: ['--c', 0.32], 4: ['grey', 0.6]};
+const css = (node, value) => {
+  const probe = el('i'); probe.style.color = value; node.append(probe);
+  const c = getComputedStyle(probe).color; probe.remove(); return c;
+};
+const plural = (n, w) => `${F.int(n)} ${w}${n === 1 ? '' : 's'}`;
+
+function pick(id, go) {
+  dash.setParams({site: id});
+  if (go) { open('map'); document.querySelectorAll('#site-panel').forEach((n) => n.scrollIntoView({block: 'start'})); }
+}
+
+// ---------- tabs ----------
+function open(name) {
+  let found = false;
+  document.querySelectorAll('.ot-page').forEach((p) => { p.hidden = p.id !== name; found ||= p.id === name; });
+  if (!found) return open('map');
+  document.querySelectorAll('.ot-tab').forEach((b) => {
+    b.setAttribute('aria-selected', String(b.dataset.page === name));
+    b.tabIndex = b.dataset.page === name ? 0 : -1;
+  });
+}
+document.querySelectorAll('.ot-tab').forEach((b, i, all) => {
+  b.addEventListener('click', () => { open(b.dataset.page); dash.setLink(b.dataset.page); });
+  b.addEventListener('keydown', (e) => {
+    const step = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+    if (step) { const n = all[(i + step + all.length) % all.length]; n.focus(); n.click(); }
+  });
+});
+const start = location.hash.slice(1);
+if ([...document.querySelectorAll('.ot-page')].some((p) => p.id === start)) open(start);
+let before = null;
+addEventListener('beforeprint', () => {
+  before ??= [...document.querySelectorAll('.ot-page')].map((p) => [p, p.hidden]);
+  before.forEach(([p]) => { p.hidden = false; });
+});
+addEventListener('afterprint', () => { before?.forEach(([p, h]) => { p.hidden = h; }); before = null; });
+
+// ---------- controls ----------
+document.querySelectorAll('[data-param]').forEach((s) => s.addEventListener('change', () => {
+  dash.setParams({[s.dataset.param]: s.value}); }));
+dash.onData(() => {
+  const p = P();
+  document.querySelectorAll('[data-param]').forEach((s) => { if (document.activeElement !== s) s.value = p[s.dataset.param] ?? ''; });
+  document.querySelectorAll('#legend-evidence').forEach((n) => { n.hidden = p.show.startsWith('area:'); });
+});
+const findSite = (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) return;
+  const rows = dash.data('sites').data.filter((s) => s.kind !== 'Store');
+  const hit = rows.find((s) => label(s).toLowerCase() === q)
+    ?? (e.type === 'change' ? rows.filter((s) => s.facility.toLowerCase().includes(q)).sort((a, b) => a.rank - b.rank)[0] : null);
+  if (hit && hit.site_id !== P().site) pick(hit.site_id);
+};
+document.querySelectorAll('#site-search').forEach((i) => { i.addEventListener('input', findSite); i.addEventListener('change', findSite); });
+const label = (s) => `${s.facility}${s.state ? `, ${s.state}` : ''}`;
+
+document.querySelectorAll('.ot-dot').forEach((d) => {
+  const r = ['1', '2', '3', '4'].find((k) => d.classList.contains(`ot-r${k}`));
+  if (d.classList.contains('ot-open')) { d.style.border = `2px solid ${dash.colors[0]}`; return; }
+  d.style.background = r === '4' ? 'var(--cds-chart-muted)' : dash.colors[0];
+  d.style.opacity = r === '4' ? 1 : colour[r][1];
+});
+
+// ---------- facts in sentences ----------
+dash.draw('fact', (n) => {
+  const g = dash.data('facts');
+  const r = g.status === 'ok' ? g.data.find((d) => d.key === n.dataset.key) : null;
+  n.textContent = r ? F[n.dataset.fmt](r.value) : DASH;
+  if (r) { n.setAttribute('data-source', 'facts'); n.setAttribute('data-field', 'value'); n.setAttribute('data-where', `key=${r.key}`); }
+});
+
+// ---------- map ----------
+dash.draw('names', (n) => n.replaceChildren(...dash.data('sites').data.filter((s) => s.kind !== 'Store')
+  .map((s) => el('option', {value: label(s)}))));
+
+function points() {
+  const p = P(), area = p.show.startsWith('area:') ? p.show.slice(5) : null;
+  const rows = area ? dash.data('areas').data : dash.data('sites').data;
+  const f = area ?? p.show;
+  return {area, field: f, rows: rows.filter((r) => r[f] > 0 && r.x !== null && (!p.state || r.state === p.state)
+    && (area || !p.rank || String(r.rank) === p.rank)
+    && (f !== 'trips_per_week' || r.kind === 'Store')).sort((a, b) => b[f] - a[f])};
+}
+const UNIT = {diesel_total: 'ML of diesel a year', trips_per_week: 'deliveries a week'};
+const typeName = (f) => document.querySelector(`[data-param="show"] option[value="${CSS.escape(f)}"]`)?.textContent ?? f;
+
+dash.draw('map-note', (n) => {
+  if (!ok('sites', 'areas')) { n.textContent = DASH; return; }
+  const {area, field, rows} = points();
+  const total = d3.sum(rows, (r) => r[field]);
+  const what = area ? `${typeName(`area:${field}`).toLowerCase()} registered across ${plural(rows.length, 'area')}, from Recon 2025. These are not matched to businesses yet.`
+    : field === 'diesel_total' ? `ML of diesel a year at ${plural(rows.length, 'site')}.`
+      : field === 'trips_per_week' ? `deliveries a week to ${plural(rows.length, 'store')}.`
+        : `${field === 'vehicles' ? 'vehicles' : typeName(field).toLowerCase()} at ${plural(rows.length, 'site')}.`;
+  n.textContent = rows.length ? `${F.int(total)} ${what}` : 'No site matches these filters. Set one back to All.';
+});
+
+const view = {k: 1, x: 0, y: 0, state: null};
+dash.draw('map', {
+  mount(box) {
+    const canvas = el('canvas', {role: 'img', tabindex: '0'});
+    const tip = el('div', {class: 'ot-tip'});
+    const zoomBox = el('div', {class: 'ot-zoom'});
+    const m = {canvas, tip, shown: [], base: null};
+    const zoom = d3.zoom().scaleExtent([1, 60])
+      .filter((e) => (e.type === 'wheel' ? e.ctrlKey || e.metaKey : e.type.startsWith('touch') ? e.touches.length > 1 : !e.button))
+      .on('zoom', (e) => { Object.assign(view, {k: e.transform.k, x: e.transform.x, y: e.transform.y}); m.paint?.(); });
+    m.zoom = zoom;
+    d3.select(canvas).call(zoom).on('dblclick.zoom', null);
+    for (const [t, name, f] of [['+', 'Zoom in', 2], ['\u2212', 'Zoom out', 0.5], ['Reset', 'Show all of Australia', 0]]) {
+      const b = el('button', {class: 'ot-btn', type: 'button', 'aria-label': name, text: t});
+      b.addEventListener('click', () => (f ? d3.select(canvas).call(zoom.scaleBy, f) : d3.select(canvas).call(zoom.transform, d3.zoomIdentity)));
+      zoomBox.append(b);
+    }
+    const near = (e, r = 14) => {
+      const [mx, my] = d3.pointer(e, canvas);
+      let best = null, bd = Infinity;
+      for (const s of m.shown) {
+        const d = Math.hypot(s.sx - mx, s.sy - my) - s.r;
+        if (d < r && (d < bd - 0.5)) { bd = Math.max(d, 0); best = s; if (d < 0 && s.r < 6) break; }
+      }
+      // Small circles sit on large ones, so the smallest under the pointer wins.
+      const under = m.shown.filter((s) => Math.hypot(s.sx - mx, s.sy - my) <= s.r);
+      return under.length ? under[under.length - 1] : best;
+    };
+    canvas.addEventListener('pointermove', (e) => {
+      const s = near(e);
+      canvas.style.cursor = s && !m.area ? 'pointer' : 'grab';
+      if (!s) { tip.style.visibility = 'hidden'; return; }
+      const v = s.d[m.field];
+      const unit = UNIT[m.field] ?? (m.field === 'vehicles' ? 'vehicles' : typeName(m.area ? `area:${m.field}` : m.field).toLowerCase());
+      tip.replaceChildren(el('strong', {text: `${v < 10 ? F.d1(v).replace(/\.0$/, '') : F.int(v)} ${unit}`}),
+        el('span', {text: m.area ? `${s.d.sa2_name}, ${s.d.state}` : label(s.d)}),
+        ...(m.area ? [] : [el('span', {text: `${s.d.kind}. ${s.d.rank_name}`})]));
+      const w = box.clientWidth, tw = tip.offsetWidth;
+      tip.style.left = `${Math.max(0, Math.min(w - tw, s.sx + 14 + tw > w ? s.sx - tw - 14 : s.sx + 14))}px`;
+      tip.style.top = `${Math.max(0, s.sy - tip.offsetHeight - 8)}px`;
+      tip.style.visibility = 'visible';
+    });
+    canvas.addEventListener('pointerleave', () => { tip.style.visibility = 'hidden'; });
+    canvas.addEventListener('click', (e) => { const s = near(e); if (s && !m.area) pick(s.d.site_id); });
+    canvas.addEventListener('keydown', (e) => {
+      const f = {'+': 2, '=': 2, '-': 0.5}[e.key], pan = {ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40]}[e.key];
+      if (f) d3.select(canvas).call(zoom.scaleBy, f);
+      if (pan) { e.preventDefault(); d3.select(canvas).call(zoom.translateBy, pan[0] / view.k, pan[1] / view.k); }
+    });
+    box.append(canvas, zoomBox, tip);
+    return m;
+  },
+  update(box, m) {
+    if (dash.data('sites').status !== 'loading') box.classList.remove('dash-skeleton');
+    if (!ok('sites', 'areas', 'basemap')) return;
+    const {canvas} = m, w = Math.max(260, box.clientWidth), h = Math.round(Math.min(620, w * 0.92));
+    const X = [-2050, 2150], Y = [1050, 4950];
+    const s = Math.min(w / (X[1] - X[0]), h / (Y[1] - Y[0]));
+    const ox = (w - s * (X[1] - X[0])) / 2 - s * X[0], oy = (h - s * (Y[1] - Y[0])) / 2 - s * Y[0];
+    const {area, field, rows} = points();
+    Object.assign(m, {area, field});
+    const dpr = devicePixelRatio || 1;
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.height = `${h}px`; }
+    m.zoom.extent([[0, 0], [w, h]]).translateExtent([[-40, -40], [w + 40, h + 40]]);
+    const st = P().state;
+    if (view.state !== st) {  // a chosen state fills the map
+      view.state = st;
+      const on = rows.length ? rows : [];
+      let t = d3.zoomIdentity;
+      if (st && on.length) {
+        const ex = d3.extent(on, (r) => r.x * s + ox), ey = d3.extent(on, (r) => r.y * s + oy);
+        const k = Math.min(12, 0.8 / Math.max((ex[1] - ex[0]) / w, (ey[1] - ey[0]) / h, 0.05));
+        t = d3.zoomIdentity.translate(w / 2, h / 2).scale(k).translate(-(ex[0] + ex[1]) / 2, -(ey[0] + ey[1]) / 2);
+      }
+      d3.select(canvas).call(m.zoom.transform, t);
+    }
+    const max = d3.max(rows, (r) => r[field]) || 1;
+    const big = area ? 9 : field === 'trips_per_week' ? 5 : Math.min(26, w / 22);
+    const size = (v) => Math.max(area ? 0.7 : 2, big * Math.sqrt(v / max));
+    const C = {fill: css(box, dash.colors[0]), muted: css(box, 'var(--cds-chart-muted)'), land: css(box, 'var(--color-bg)'),
+      line: css(box, 'var(--cds-chart-axis)'), ring: css(box, 'var(--color-panel)'), ink: css(box, 'var(--color-fg)')};
+    const land = dash.data('basemap').data.map((b) => new Path2D(b.path));
+    const chosen = P().site;
+    canvas.setAttribute('aria-label', `Map of Australia with ${rows.length} circles sized by ${typeName(area ? `area:${field}` : field).toLowerCase()}. The same sites are listed under Evidence by site.`);
+    m.paint = () => {
+      const g = canvas.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+      g.save(); g.translate(view.x + ox * view.k, view.y + oy * view.k); g.scale(s * view.k, s * view.k);
+      g.lineWidth = 1 / (s * view.k); g.strokeStyle = C.line; g.fillStyle = C.land;
+      land.forEach((l) => { g.fill(l); g.stroke(l); }); g.restore();
+      const grow = Math.min(2.2, view.k ** 0.35);
+      m.shown = rows.map((d) => ({d, sx: (d.x * s + ox) * view.k + view.x, sy: (d.y * s + oy) * view.k + view.y, r: size(d[field]) * grow}))
+        .filter((q) => q.sx > -30 && q.sy > -30 && q.sx < w + 30 && q.sy < h + 30);
+      for (const q of m.shown) {
+        g.beginPath(); g.arc(q.sx, q.sy, q.r, 0, 7);
+        const grey = !area && q.d.rank === 4;
+        g.globalAlpha = 0.9; g.fillStyle = C.ring; if (q.r > 3) g.fill();
+        g.globalAlpha = area ? 0.55 : grey ? 0.75 : field === 'trips_per_week' ? 0.6 : colour[q.d.rank][1];
+        g.fillStyle = grey ? C.muted : C.fill; g.fill();
+        if (q.r > 3) { g.globalAlpha = 1; g.lineWidth = 1; g.strokeStyle = grey ? C.muted : C.fill; g.stroke(); }
+      }
+      g.globalAlpha = 1;
+      const c = m.shown.find((q) => q.d.site_id === chosen);
+      if (c && !area) { g.beginPath(); g.arc(c.sx, c.sy, c.r + 4, 0, 7); g.lineWidth = 2.5; g.strokeStyle = C.ink; g.stroke(); }
+    };
+    m.paint();
+  },
+});
+
+// ---------- the chosen site ----------
+const chosen = () => {
+  const id = P().site, find = (t) => dash.data(t).data.find((r) => r.site_id === id);
+  return {id, s: find('sites'), d: find('detail') ?? {}, v: dash.data('vehicles').data.filter((r) => r.site_id === id),
+    src: dash.data('sources').data.filter((r) => r.site_id === id)};
+};
+dash.draw('site-head', (n) => {
+  if (!ok('sites')) return failed(n, 'sites');
+  const {s} = chosen();
+  if (!s) { n.replaceChildren(el('h2', {text: 'Select a site on the map'})); return; }
+  const chip = el('span', {class: 'ot-chip'});
+  const dot = el('i', {class: 'ot-dot'}); const [c, o] = colour[s.rank] ?? ['grey', 0.4];
+  dot.style.background = c === 'grey' ? 'var(--cds-chart-muted)' : dash.colors[0]; dot.style.opacity = o;
+  chip.append(dot, `Evidence: ${s.rank_name.toLowerCase()}`);
+  const who = [s.kind, s.responsible_emitter, [s.sa2_name, s.state].filter(Boolean).join(', ')].filter(Boolean).join('. ');
+  n.replaceChildren(el('h2', {text: s.facility}), el('p', {class: 'ot-muted ot-small', text: who}), chip);
+});
+dash.draw('site-none', (n) => {
+  if (!ok('sites', 'vehicles')) { n.textContent = DASH; return; }
+  const {s, v} = chosen();
+  n.textContent = v.length ? '' : s?.kind === 'Store' ? 'Stores do not hold trucks. Select its distribution centre to see them.'
+    : s?.rank === 4 ? 'Diesel use is known but vehicles are not estimated yet for this type of site.' : 'No vehicle estimate for this site.';
+});
+const BASIS = {'A stated': 'Published count', 'B planning document': 'Planning document', 'A derived': 'Worked out from published data',
+  'D modelled': 'Modelled', 'D modelled, stated minimum': 'Modelled, above a published minimum'};
+dash.draw('site-fleet', (n) => {
+  const {v} = chosen();
+  n.replaceChildren(...v.sort((a, b) => b.central - a.central).map((r) => el('tr', {'data-key': `${enc(r.site_id)},${enc(r.type)}`},
+    el('td', {text: r.type_name}), el('td', {class: 'n', text: num(r.low)}), el('td', {class: 'n', text: num(r.central)}),
+    el('td', {class: 'n', text: num(r.high)}), el('td', {text: BASIS[r.level] ?? r.level}))));
+});
+dash.draw('site-steps', (n) => {
+  if (!ok('sites', 'detail', 'vehicles', 'facts')) { n.replaceChildren(); return; }
+  const {id, s, d, v} = chosen(), out = [];
+  if (!s) { n.replaceChildren(); return; }
+  const D = (f, fmt) => mark(id, f, d[f], fmt), S = (f, fmt) => mark(id, f, s[f], fmt, 'sites');
+  const V = (r, f = 'central') => el('b', {'data-source': 'vehicles', 'data-field': f, 'data-where': `site_id=${enc(id)}&type=${r.type}`, text: num(r[f])});
+  if (s.kind === 'Store') {
+    const names = (d.dcs ?? '').split(';').map((c) => dash.data('sites').data.find((r) => r.site_id === `DC-${c}`)?.facility).filter(Boolean);
+    out.push(say('li', 'The store was found in OpenStreetMap.'),
+      say('li', `It was linked to the quickest centre by road that serves its state: ${names.join(' for one product group and ') || 'none found'}.`),
+      say('li', 'Woolworths Group\u2019s published 28,000 trips a week were shared across its stores, with small formats counted as half. Coles stores get the same rate. This store gets ', S('trips_per_week', F.d1), ' deliveries a week.'),
+      say('li', 'The average round trip is ', S('median_round_trip_km'), ` km.${d.long_haul ? ' At least one leg is over 1,500 km, where rail, sea or road trains are likely, so it is left out of the truck totals.' : ''}`));
+  } else if (s.kind === 'Distribution centre') {
+    if (v.length) {
+      out.push(say('li', 'Each store was linked to the quickest eligible centre by road. This one serves ', D('stores'), ' stores.'),
+        say('li', 'Its share of the published trip total is ', S('trips_per_week'), ' a week, on round trips of up to 1,500 km. The middle round trip is ', S('median_round_trip_km'), ' km.'),
+        say('li', 'Driving time plus 1.5 hours to load and unload, over an 84 hour truck week, keeps ', V(v[0]), ' trucks busy.'),
+        say('li', 'Those trips burn ', D('road_ml_low', F.d1), ' to ', S('road_ml', F.d1), ' ML of diesel a year. The low end uses rigid truck fuel use, the high end articulated trucks.'));
+    } else out.push(say('li', `This centre is listed but has no store trips, because its role is ${d.dc_role ?? 'not known'}. Linehaul between centres is not modelled yet.`));
+  } else {
+    if (d.method === 'n2o_only') {
+      out.push(say('li', 'The regulator published ', D('n2o_t'), ' t CO2-e of nitrous oxide for this site. At a coal mine that gas comes mainly from diesel engines.'),
+        say('li', 'Dividing by ', fact('n2o_factor', d3.format('.1f')), ' kg per GJ and ', fact('gj_per_kl', d3.format('.1f')), ' GJ per kL gives ', D('offroad_ml', F.d1), ' ML of off-road diesel, limited by the site\u2019s reported CO2.'));
+      if (d.mine_type !== 'open_cut') out.push(say('li', 'This mine is underground or mixed. Gas flaring and gas engines can look like diesel, so that figure is treated as unreliable.'));
+    } else if (d.method === 'three_gas') {
+      out.push(say('li', 'The regulator published CO2 (', D('co2_t'), ' t), methane (', D('ch4_t'), ' t) and nitrous oxide (', D('n2o_t'), ' t). Each fuel gives off these gases in a different ratio.'),
+        say('li', 'The simplest fuel mix that matches all three gives ', D('offroad_ml', F.d1), ' ML of off-road diesel, ', D('road_rail_ml', F.d1), ' ML of rail or road diesel and ', D('gas_tj'), ' TJ of natural gas. The worst mismatch is ', D('fit_error', F.pct), '.'));
+    } else if (d.covered_t != null) out.push(say('li', 'The regulator\u2019s gas data could not separate diesel here, because other fuels or gas releases dominate.'));
+    if (s.diesel_method === 'NPI nitrogen oxides') {
+      out.push(say('li', 'The site reported ', D('fugitive_nox_t'), ' t of nitrogen oxides that did not come from a stack. Its fine particles are in the range that diesel plant gives.'),
+        say('li', 'Mines with known diesel release about ', fact('nox_factor', d3.format('.1f')), ' t per ML. That gives ', S('diesel_ml', F.d1), ' ML, with a range of ', S('diesel_ml_low', F.d1), ' to ', S('diesel_ml_high', F.d1), ` ML.${d.capped === true ? ' It was capped, because sites outside the Safeguard Mechanism emit under 100,000 t.' : ''}`));
+    }
+    const haul = v.find((r) => r.type === 'haul_trucks'), loco = v.find((r) => r.type === 'locomotives');
+    if (haul) {
+      const pub = haul.level.startsWith('A') || haul.level.startsWith('B');
+      if (pub) out.push(say('li', 'A published figure sets the haul trucks at ', V(haul), '. The model rule is not used for them.'));
+      else out.push(say('li', 'Eight mines with known fleets burn ', fact('ml_rule', F.d2), ' ML of site diesel per haul truck. Applied here, that gives ', V(haul), ' trucks. The spread between those mines gives ', V(haul, 'low'), ' to ', V(haul, 'high'), '.'),
+        ...(haul.level.includes('minimum') ? [say('li', 'A published partial count was used as a floor.')] : []));
+      if (d.split_year) out.push(say('li', 'This mine changed owner during the year, so it is listed twice. The published count is split between the two entries by diesel use.'));
+      const counted = v.filter((r) => r.type !== 'haul_trucks' && r.counted).length;
+      out.push(say('li', counted ? 'Published counts also set some or all of the support plant. Anything left uses ratios per truck from three NSW coal mines.'
+        : 'Dozers, excavators and other support plant use ratios per haul truck from three NSW coal mines, with a 30% margin either side.'));
+      out.push(say('li', 'When the rule is tested on a mine it has not seen, errors run from ', fact('loo_low', F.pct), ' to +', fact('loo_high', F.pct), '.'));
+    } else if (loco) out.push(say('li', 'The operator\u2019s published fleet sets the locomotives at ', V(loco), '. Diesel is a separate estimate and was not used to count them.'));
+    else if (s.rank === 4) out.push(say('li', 'Vehicles are not estimated. The truck rule was only tested on large open-cut mines, so it is not stretched to this site.'));
+    if (!out.length || (s.rank === 5 && !out.length)) out.push(say('li', 'The site is listed in the pollutant inventory but reports no diesel-like emissions, usually because it is under the reporting threshold. No figure was made up for it.'));
+  }
+  n.replaceChildren(...out);
+});
+dash.draw('site-sources', (n) => {
+  const {src} = chosen();
+  n.replaceChildren(...src.map((r) => {
+    const name = /^https?:\/\//.test(r.url ?? '') ? el('a', {href: r.url, target: '_blank', rel: 'noopener', text: r.source}) : document.createTextNode(r.source);
+    return el('tr', {'data-key': `${enc(r.site_id)},${r.rank}`}, el('td', {class: 'n', text: r.rank}), el('td', {}, name),
+      el('td', {text: r.role}), el('td', {text: r.value ?? DASH}), el('td', {text: r.note ?? DASH}));
+  }));
+});
+dash.draw('site-checks', (n) => {
+  if (!ok('sites', 'detail')) { n.replaceChildren(); return; }
+  const {id, s, d} = chosen(), out = [];
+  if (!s) { n.replaceChildren(); return; }
+  const D = (f, fmt) => mark(id, f, d[f], fmt);
+  if (s.agreement != null) out.push(say('li', 'The pollutant inventory gives a second diesel estimate of ', D('nox_ml', F.d1), ' ML, which is ', mark(id, 'agreement', s.agreement, F.pct, 'sites'), ' of the figure used. Its conversion factor was set on these same mines, so this tests the site, not the method.'));
+  if (d.used != null && d.covered_t) out.push(d.method === 'three_gas'
+    ? say('li', 'Vehicles and KILN heat together fit the site\u2019s reported emissions. That is by design here, because diesel was worked out from them.')
+    : say('li', 'Vehicles and KILN heat together come to ', D('used', F.pct), ' of the site\u2019s reported emissions.', d.used > 1.02 ? ' That is over the limit and needs review.' : ''));
+  if (d.electrify_gwh > 0 && d.electricity_gwh > 0) out.push(say('li', 'Running this diesel plant on batteries would take about ', D('electrify_gwh'), ' GWh a year. KILN estimates the site uses ', D('electricity_gwh'), ' GWh now.'));
+  if (!out.length) out.push(el('li', {class: 'ot-muted', text: 'No second source to check against.'}));
+  n.replaceChildren(...out);
+});
+
+// ---------- charts ----------
+function frame(n) {
+  let tip = n.querySelector('.ot-tip');
+  n.replaceChildren(); tip = el('div', {class: 'ot-tip'});
+  const svg = d3.select(n).append('svg').attr('role', 'img'); n.append(tip);
+  const show = (e, head, ...lines) => {
+    tip.replaceChildren(el('strong', {text: head}), ...lines.filter(Boolean).map((t) => el('span', {text: t})));
+    const [x, y] = d3.pointer(e, n), w = n.clientWidth;
+    tip.style.left = `${Math.max(0, Math.min(w - tip.offsetWidth, x + 14))}px`;
+    tip.style.top = `${Math.max(0, y - tip.offsetHeight - 10)}px`; tip.style.visibility = 'visible';
+  };
+  return {svg, show, hide: () => { tip.style.visibility = 'hidden'; }, w: Math.max(240, n.clientWidth)};
+}
+const widest = (svg, texts, cls = '') => {
+  const t = svg.append('text').attr('class', cls); let m = 0;
+  for (const s of texts) { t.text(s); m = Math.max(m, t.node().getComputedTextLength()); }
+  t.remove(); return m;
+};
+
+dash.draw('fleet-chart', (n) => {
+  if (!ok('types')) return failed(n, 'types');
+  const rows = dash.data('types').data, {svg, show, hide, w} = frame(n);
+  const row = 34, top = 8, left = Math.min(w * 0.4, widest(svg, rows.map((r) => r.type_name)) + 12), h = top + rows.length * row + 24;
+  const x = d3.scaleLinear([0, d3.max(rows, (r) => r.high ?? r.central)], [left, w - 52]).nice(4);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Vehicles by type, with published and modelled parts and ranges');
+  const ax = svg.append('g');
+  for (const t of x.ticks(w < 500 ? 3 : 6)) {
+    ax.append('line').attr('class', 'grid').attr('x1', x(t)).attr('x2', x(t)).attr('y1', top).attr('y2', h - 22);
+    ax.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 6).attr('text-anchor', 'middle').text(F.int(t));
+  }
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${top + i * row})`);
+  g.append('text').attr('x', left - 10).attr('y', 20).attr('text-anchor', 'end').text((d) => d.type_name);
+  const bar = (from, to) => { const a = x(from), b = x(to), r = Math.min(4, (b - a) / 2); return `M${a},7H${b - r}Q${b},7 ${b},${7 + r}V${25 - r}Q${b},25 ${b - r},25H${a}Z`; };
+  g.filter((d) => d.central > d.counted).append('path').attr('d', (d) => bar(d.counted, d.central)).style('fill', dash.colors[0]).style('opacity', 0.32);
+  g.filter((d) => d.counted > 0).append('path').attr('d', (d) => (d.counted < d.central ? `M${x(0)},7H${x(d.counted) - 2}V25H${x(0)}Z` : bar(0, d.counted))).style('fill', dash.colors[0]);
+  g.filter((d) => d.low !== null && d.low !== d.high).append('path').attr('d', (d) => `M${x(d.low)},16H${x(d.high)}M${x(d.low)},12V20M${x(d.high)},12V20`)
+    .style('stroke', 'var(--color-fg)').style('stroke-width', 1.5).style('fill', 'none');
+  g.append('text').attr('x', (d) => x(Math.max(d.high ?? 0, d.central)) + 8).attr('y', 20).text((d) => F.int(d.central));
+  g.append('rect').attr('width', w).attr('height', row).style('fill', 'transparent')
+    .on('pointermove', (e, d) => show(e, `${F.int(d.central)} ${d.type_name.toLowerCase()}`, d.low !== null ? `Range ${F.int(d.low)} to ${F.int(d.high)}` : 'No range yet',
+      `${F.int(d.counted)} from published counts (${F.pct(d.counted_share)})`, `${plural(d.sites, 'site')}`)).on('pointerleave', hide);
+});
+
+dash.draw('balance', (n) => {
+  if (!ok('balance')) return failed(n, 'balance');
+  const rows = dash.data('balance').data, {svg, show, hide, w} = frame(n), total = d3.sum(rows, (r) => r.ml);
+  const left = Math.min(w * 0.42, widest(svg, rows.map((r) => r.part)) + 12), row = 30, h = rows.length * row + 6;
+  const x = d3.scaleLinear([0, d3.max(rows, (r) => r.ml)], [left, w - 130]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'National diesel by part, in megalitres');
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * row})`);
+  g.append('text').attr('x', left - 10).attr('y', 19).attr('text-anchor', 'end').text((d) => d.part);
+  g.append('rect').attr('x', left).attr('y', 6).attr('height', 18).attr('rx', 3).attr('width', (d) => Math.max(1, x(d.ml) - left))
+    .style('fill', (d) => (d.part === 'Not explained' ? 'var(--cds-chart-muted)' : dash.colors[0])).style('opacity', (d) => (d.part === 'Off-road elsewhere' ? 0.32 : 1));
+  g.append('text').attr('x', (d) => x(d.ml) + 8).attr('y', 19).text((d) => `${F.int(d.ml)} ML`);
+  g.append('rect').attr('width', w).attr('height', row).style('fill', 'transparent')
+    .on('pointermove', (e, d) => show(e, `${F.int(d.ml)} ML`, d.part, `${F.pct(d.ml / total)} of the national total`, d.basis)).on('pointerleave', hide);
+});
+
+dash.draw('ratios', (n) => {
+  if (!ok('checks')) return failed(n, 'checks');
+  const rows = dash.data('checks').data, {svg, show, hide, w} = frame(n);
+  const names = rows.map((r) => r.item), left = Math.min(w * 0.46, widest(svg, names) + 14), row = 22, gap = 28;
+  let y = 24; const at = [], heads = []; let last = null;
+  for (const r of rows) { if (r.group !== last) { heads.push([r.group, y]); y += gap; last = r.group; } at.push(y); y += row; if (r !== rows.at(-1) && rows[rows.indexOf(r) + 1].group !== r.group) y += 8; }
+  const h = y + 8, x = d3.scaleLinear([0.5, 1.2], [left + 6, w - 16]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Model as a share of each comparison figure');
+  for (const t of (w < 520 ? [0.6, 1] : [0.6, 0.8, 1, 1.2])) {
+    svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', 12).attr('text-anchor', t === 1.2 ? 'end' : 'middle').text(d3.format('.0%')(t));
+    svg.append('line').attr('class', t === 1 ? 'ref' : 'grid').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 18).attr('y2', h);
+  }
+  svg.selectAll('text.head').data(heads).join('text').attr('x', 0).attr('y', (d) => d[1] + 18).style('font-weight', 'var(--cds-font-weight-medium)').text((d) => d[0]);
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${at[i]})`);
+  g.append('text').attr('class', 'm').attr('x', left - 8).attr('y', 15).attr('text-anchor', 'end').text((d) => d.item)
+    .each(function (d) { let s = d.item; while (this.getComputedTextLength() > left - 10 && s.length > 4) { s = s.slice(0, -2); this.textContent = `${s}\u2026`; } });
+  g.append('line').attr('x1', x(1)).attr('x2', (d) => x(d.ratio)).attr('y1', 11).attr('y2', 11).style('stroke', 'var(--cds-chart-axis)').style('stroke-width', 2);
+  g.append('circle').attr('cx', (d) => x(d.ratio)).attr('cy', 11).attr('r', 5)
+    .style('fill', (d) => (d.test === 'Independent' ? dash.colors[0] : d.test === 'Different basis' ? 'var(--cds-chart-muted)' : 'var(--color-panel)'))
+    .style('stroke', (d) => (d.test === 'Different basis' ? 'var(--cds-chart-muted)' : dash.colors[0])).style('stroke-width', 2);
+  g.append('rect').attr('width', w).attr('height', row).style('fill', 'transparent')
+    .on('pointermove', (e, d) => show(e, `${F.pct(d.ratio)} of the comparison`, `${d.item}: ${F.int(d.model)} against ${F.int(d.comparison)} ${d.unit}`, d.source, /^http/.test(d.note) ? null : d.note)).on('pointerleave', hide);
+});
+
+dash.draw('ceiling', (n) => {
+  if (!ok('ceiling')) return failed(n, 'ceiling');
+  const rows = dash.data('ceiling').data.filter((r) => r.over), {svg, show, hide, w} = frame(n);
+  const parts = (r) => [r.onsite_t / r.covered_t, r.kiln_t / r.covered_t];
+  const left = Math.min(w * 0.44, widest(svg, rows.map((r) => r.facility)) + 12), row = 26, h = 24 + rows.length * row;
+  const x = d3.scaleLinear([0, 2.2], [left, w - 104]).clamp(true);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Sites where vehicles and heat together exceed reported emissions');
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${24 + i * row})`);
+  g.append('text').attr('x', left - 10).attr('y', 17).attr('text-anchor', 'end').text((d) => d.facility)
+    .each(function (d) { let s = d.facility; while (this.getComputedTextLength() > left - 12 && s.length > 4) { s = s.slice(0, -2); this.textContent = `${s}\u2026`; } });
+  g.append('rect').attr('x', left).attr('y', 5).attr('height', 16).attr('width', (d) => x(parts(d)[0]) - left).style('fill', dash.colors[0]);
+  g.append('rect').attr('x', (d) => x(parts(d)[0]) + (parts(d)[0] > 0.01 ? 2 : 0)).attr('y', 5).attr('height', 16).attr('rx', 2)
+    .attr('width', (d) => Math.max(1, x(d.used) - x(parts(d)[0]) - 2)).style('fill', dash.colors[0]).style('opacity', 0.32);
+  g.append('text').attr('x', (d) => x(d.used) + 6).attr('y', 17).text((d) => F.pct(d.used) + (d.used > 2.2 ? ', cut short' : ''));
+  svg.append('line').attr('class', 'ref').attr('x1', x(1)).attr('x2', x(1)).attr('y1', 18).attr('y2', h);
+  svg.append('text').attr('class', 'm').attr('x', x(1)).attr('y', 12).attr('text-anchor', 'middle').text('Reported emissions, 100%');
+  g.append('rect').attr('width', w).attr('height', row).style('fill', 'transparent').style('cursor', 'pointer').on('click', (e, d) => pick(d.site_id, true))
+    .on('pointermove', (e, d) => show(e, `${F.pct(d.used)} of reported emissions`, d.facility, `Vehicles ${F.int(d.onsite_t)} t, heat ${F.int(d.kiln_t)} t`, `Reported ${F.int(d.covered_t)} t. Main fuel: ${d.main_fuel}`)).on('pointerleave', hide);
+});
+
+dash.draw('curve', (n) => {
+  if (!ok('concentration')) return failed(n, 'sites');
+  const rows = dash.data('concentration').data, {svg, show, hide, w} = frame(n), h = 220;
+  const x = d3.scaleLinear([0, rows.length], [40, w - 12]), y = d3.scaleLinear([0, 1], [h - 34, 10]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Running share of off-road diesel as sites are added, largest first');
+  for (const t of [0, 0.5, 1]) {
+    svg.append('line').attr('class', 'grid').attr('x1', 40).attr('x2', w - 12).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', 34).attr('y', y(t) + 4).attr('text-anchor', 'end').text(d3.format('.0%')(t));
+  }
+  for (const t of x.ticks(3)) svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 18).attr('text-anchor', 'middle').text(F.int(t));
+  svg.append('text').attr('class', 'm').attr('x', w - 12).attr('y', h - 2).attr('text-anchor', 'end').text('Number of sites, largest first');
+  svg.append('path').attr('d', d3.line((d) => x(d.sites), (d) => y(d.share))([{sites: 0, share: 0}, ...rows])).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2);
+  const dot = svg.append('circle').attr('r', 5).style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+  const put = (r) => dot.attr('cx', x(r.sites)).attr('cy', y(r.share));
+  const half = rows.find((r) => r.share >= 0.5); if (half) put(half);
+  svg.append('rect').attr('width', w).attr('height', h).style('fill', 'transparent').on('pointermove', (e) => {
+    const i = Math.max(0, Math.min(rows.length - 1, Math.round(x.invert(d3.pointer(e)[0])) - 1)), r = rows[i];
+    put(r); show(e, `${F.pct(r.share)} of diesel`, `Largest ${plural(r.sites, 'site')}`);
+  }).on('pointerleave', () => { hide(); if (half) put(half); });
+});
+
+// ---------- tables ----------
+const table = (name, source, make) => dash.draw(name, (n) => n.replaceChildren(...(ok(source) ? dash.data(source).data.map(make) : [])));
+const td = (text, cls = '') => el('td', {class: cls, text: text ?? DASH});
+table('state-rows', 'types_state', (r) => el('tr', {'data-key': r.type}, td(r.type_name), ...['WA', 'QLD', 'NSW', 'VIC', 'SA', 'NT', 'TAS'].map((s) => td(num(r[s]), 'n'))));
+table('company-rows', 'company', (r) => el('tr', {'data-key': `${enc(r.company)},${enc(r.vehicles)}`}, td(r.company), td(r.vehicles), td(F.int(r.count), 'n')));
+table('machine-rows', 'machines_ranked', (r) => el('tr', {'data-key': r.machine}, td(r.machine), td(r.sector), td(F.int(r.count), 'n')));
+table('check-rows', 'checks', (r) => el('tr', {'data-key': `${enc(r.group)},${enc(r.item)}`}, td(r.group), td(r.item), td(F.int(r.model), 'n'), td(F.int(r.comparison), 'n'), td(r.unit), td(F.pct(r.ratio), 'n'), td(r.test), td(r.source)));
+table('scheme-rows', 'source_use', (r) => el('tr', {'data-key': r.source}, td(r.source), td(F.int(r.sets), 'n'), td(F.int(r.checks), 'n')));
+
+let sort = {key: 'rank', up: true}, limit = 50;
+const ranked = () => {
+  const p = P();
+  const rows = dash.data('ranking').data?.filter((r) => (!p.kind || r.kind === p.kind) && (!p.state || r.state === p.state) && (!p.rank || String(r.rank) === p.rank)) ?? [];
+  if (sort.key === 'rank' && sort.up) return rows;  // already in evidence order
+  const v = (r) => r[sort.key];
+  return [...rows].sort((a, b) => (v(a) == null) - (v(b) == null) || (sort.up ? d3.ascending(v(a), v(b)) : d3.descending(v(a), v(b))));
+};
+dash.draw('ranking-count', (n) => { n.textContent = ok('ranking') ? `${plural(ranked().length, 'site')}, showing up to ${F.int(limit)}.` : DASH; });
+dash.draw('ranking-rows', (n) => n.replaceChildren(...(ok('ranking') ? ranked().slice(0, limit) : []).map((r) => {
+  const tr = el('tr', {class: 'ot-pick', tabindex: '0', 'data-key': r.site_id}, td(r.facility), td(r.kind), td(r.state), td(r.rank_name), td(num(r.vehicles), 'n'),
+    td(num(r.diesel_total, F.d1), 'n'), td(r.best), td(r.second), td(num(r.agreement, F.pct), 'n'));
+  tr.addEventListener('click', () => pick(r.site_id, true));
+  tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick(r.site_id, true); });
+  return tr;
+})));
+document.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', () => {
+  sort = {key: b.dataset.sort, up: sort.key === b.dataset.sort ? !sort.up : ['facility', 'kind', 'rank'].includes(b.dataset.sort)};
+  document.querySelectorAll('[data-sort]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  dash.draw('ranking-rows');
+}));
+document.querySelectorAll('#more-rows').forEach((b) => b.addEventListener('click', () => { limit += 50; dash.draw('ranking-rows'); dash.draw('ranking-count'); }));

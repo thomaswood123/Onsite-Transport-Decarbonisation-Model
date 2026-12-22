@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 0.5, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 0.6, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -411,6 +411,16 @@ For each site and year, using scope 1 only:
 - If the total is too high, rows shrink in proportion to their uncertainty, so well-evidenced figures move least. Any change over 10% is flagged rather than hidden.
 - If the total is too low, the gap is reported as unexplained. It is not spread across the models.
 
+### First test with KILN
+
+KILN's site register (21 Dec 2026, 3,558 sites) arrived and joins on the NPI facility number: 2,448 of its sites are in this model. The other 1,110 did not report to the inventory in 2024-25 or are KILN additions.
+
+At 155 Safeguard sites where the test is independent, vehicle diesel plus KILN heat goes over reported emissions by more than 2% at 17. Causes to check include heat at full output against a year of lower output (Darwin LNG, Qenos), shared cogeneration (Pinjarra) and coal used as a chemical input (steel, smelting). KILN heat was converted with one main fuel and 80% efficiency (OT-015), so this is a screen. A KILN fuel or emissions column would make it a proper test.
+
+Metal mines are not a fair test, because their diesel was worked out from the same emissions.
+
+**Electricity.** Replacing off-road diesel at the 92 open-cut mines with batteries would need about 33 TWh a year, against 7.7 TWh of current use in KILN, about 4.3 times (OT-016, low confidence).
+
 ### Iteration
 
 1. Onsite sends freight demand to SERVO and site power demand to KILN.
@@ -432,6 +442,8 @@ Where the three compete for the same grid headroom, a stated allocation rule is 
 | 6. Expansion | NPI, networks, then all businesses | Started. Done when fuel matches national statistics by state and industry |
 
 Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut coal mine (Goonyella Riverside or Peak Downs), one off-grid gold mine using gas and diesel (Tropicana), one private rail system (Pilbara Rail Operations) and one port or alumina refinery.
+
+**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, diesel only, or listed only. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN.
 
 ## 9. Main risks
 

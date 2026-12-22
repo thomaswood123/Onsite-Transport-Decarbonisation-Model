@@ -28,6 +28,8 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-20 | Distribution centres | 01_evidence/distribution_centres.csv | 32 sites with role, area served, location quality and source |
 | D-21 | Store network | 02_processed/network_stores_2026, network_deliveries_2026, network_centres_2026 | Model output by store, by store and centre, and by centre |
 | D-22 | Premises | 02_processed/premises_mapped_2026, premises_statistical_2026, premises_coverage_2026 | Model output. Parquet files |
+| D-23 | KILN site register, 21 Dec 2026 | kiln_site_heat_electricity_2026-12-21.xlsx | 3,558 sites with heat and electricity. Supplied by Tom |
+| D-24 | Dashboard tables | 03_outputs/dashboard | JSON files behind the dashboard |
 
 ## Evidence used
 
@@ -68,7 +70,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-10 | Fuel tax credit claims by entity | Cross-check of company diesel | ATO data on data.gov.au | To check |
 | R-11 | Port and airport activity | Waves 2 and 4 | BITRE, Ports Australia | To find |
 | R-12 | SA2 2021 boundaries, mesh blocks | Control totals | SERVO folder | Held |
-| R-13 | KILN output table with NPI facility numbers | Shared ledger | Tom | Coverage confirmed as NPI sites; sample table requested |
+| R-13 | KILN fuel or emissions by site | Proper emissions limit test | Tom | Heat and electricity received; fuel use or emissions would help next |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.
 
