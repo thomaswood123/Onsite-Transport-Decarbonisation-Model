@@ -1,0 +1,21 @@
+# Settings for the yearly path of every vehicle group and site.
+start: 2026
+end: 2050
+suits_by: 2045
+draws: 1000
+ledger_years: [2026, 2030, 2035, 2040, 2045, 2050]
+# Runs that build on config/policy.yaml. "mandate" is a rising share of renewable diesel in all diesel.
+runs:
+  current:    {name: Current settings}
+  tax_cap:    {name: Fuel tax credit cap for large miners, mining_credit_cap_m: 35, from: 2028}
+  carbon:     {name: Carbon price at the $88 ceiling, carbon_at_cap: true, from: 2028}
+  voucher:    {name: Vouchers for half the extra cost of electric road trucks, voucher_share: 0.5, from: 2027}
+  clean_fuel: {name: Renewable diesel mandate reaching 10% in 2035, mandate: {from: 2028, to: 2035, share: 0.10}}
+  all:        {name: All four together, mining_credit_cap_m: 35, carbon_at_cap: true, voucher_share: 0.5, from: 2028, mandate: {from: 2028, to: 2035, share: 0.10}}
+road_trucks: [long_freight, country_stores, city_stores, local_freight, waste, farm_trucks, own_goods]
+# Growth in work. Road vehicles follow Recon's growth for that type. The rest is held at today's level.
+growth: {long_freight: articulated_trucks, country_stores: articulated_trucks, city_stores: articulated_trucks, local_freight: rigid_trucks, waste: rigid_trucks, own_goods: rigid_trucks, farm_trucks: rigid_trucks, buses: buses, minibuses: buses, utes: light_commercials, couriers: light_commercials, cars: cars}
+petrol: [cars]
+underground: [ug_haul, ug_crew]
+# Tonnes of CO2-e per kilolitre burnt.
+tonnes_per_kl: {diesel: 2.71, petrol: 2.31}

@@ -408,3 +408,110 @@
   confidence: medium
   owner: Claude
   date: 2026-12-22
+- id: OT-037
+  name: vehicle_costs
+  # price: diesel or petrol vehicle, A$ thousand. extra: added price of the battery version in 2026, as
+  # a share. fall: share of that extra lost each year. on_sale: first year of normal sales. suits: share
+  # of the work a battery can do in 2026 and in 2045. kwh: electricity per litre replaced. upkeep:
+  # yearly maintenance as a share of price. saving: maintenance saved. charger: A$ thousand a vehicle.
+  # power: price group in OT-038. turnover: years a vehicle stays in this fleet. pay: years the buyer
+  # counts costs over. now: share already electric. credit: fuel tax credit. ramp: years to full supply.
+  value:
+    pit_haul:       {price: 1800, extra: [0.40, 0.60, 0.90], fall: 0.05, on_sale: 2029, suits: [0.80, 0.95], kwh: 3.8, upkeep: 0.08, saving: 0.30, charger: 250, power: site, turnover: 12, pay: 12, now: 0.0, credit: off_road, ramp: 12, buyer: contractor}
+    ug_haul:        {price: 2000, extra: [0.20, 0.35, 0.60], fall: 0.05, on_sale: 2024, suits: [0.50, 0.90], kwh: 3.3, upkeep: 0.10, saving: 0.25, charger: 200, power: site, turnover: 8, pay: 8, now: 0.01, credit: off_road, ramp: 14, buyer: contractor}
+    mine_support:   {price: 4000, extra: [0.30, 0.50, 0.80], fall: 0.05, on_sale: 2030, suits: [0.40, 0.80], kwh: 3.5, upkeep: 0.08, saving: 0.25, charger: 300, power: site, turnover: 12, pay: 12, now: 0.0, credit: off_road, ramp: 14, buyer: major}
+    farm_machines:  {price: 180, extra: [0.40, 0.55, 0.70], fall: 0.05, on_sale: 2027, suits: [0.15, 0.55], kwh: 3.3, upkeep: 0.04, saving: 0.35, charger: 35, power: farm, turnover: 25, pay: 10, now: 0.0, credit: off_road, ramp: 16, buyer: transport}
+    construction:   {price: 280, extra: [0.30, 0.40, 0.60], fall: 0.05, on_sale: 2024, suits: [0.30, 0.75], kwh: 3.3, upkeep: 0.05, saving: 0.40, charger: 30, power: depot, turnover: 12, pay: 7, now: 0.005, credit: off_road, ramp: 16, buyer: transport}
+    yard_handling:  {price: 60, extra: [0.00, 0.15, 0.30], fall: 0.05, on_sale: 2010, suits: [0.85, 0.95], kwh: 3.0, upkeep: 0.05, saving: 0.35, charger: 6, power: depot, turnover: 12, pay: 7, now: 0.40, credit: off_road, ramp: 12, buyer: transport}
+    ug_crew:        {price: 120, extra: [0.25, 0.40, 0.70], fall: 0.05, on_sale: 2024, suits: [0.60, 0.95], kwh: 2.8, upkeep: 0.10, saving: 0.30, charger: 20, power: site, turnover: 7, pay: 7, now: 0.01, credit: off_road, ramp: 12, buyer: contractor}
+    trains:         {price: 4500, extra: [0.35, 0.50, 0.80], fall: 0.04, on_sale: 2030, suits: [0.20, 0.60], kwh: 4.0, upkeep: 0.05, saving: 0.25, charger: 800, power: site, turnover: 28, pay: 20, now: 0.0, credit: off_road, ramp: 16, buyer: major}
+    long_freight:   {price: 265, extra: [0.55, 0.87, 1.10], fall: 0.06, on_sale: 2025, suits: [0.30, 0.85], kwh: 3.0, upkeep: 0.09, saving: 0.30, charger: 150, power: road, turnover: 15, pay: 7, now: 0.001, credit: on_road, ramp: 16, buyer: transport}
+    country_stores: {price: 265, extra: [0.55, 0.87, 1.10], fall: 0.06, on_sale: 2025, suits: [0.05, 0.60], kwh: 3.0, upkeep: 0.15, saving: 0.30, charger: 200, power: road, turnover: 8, pay: 7, now: 0.0, credit: on_road, ramp: 16, buyer: transport}
+    city_stores:    {price: 265, extra: [0.55, 0.80, 1.00], fall: 0.06, on_sale: 2025, suits: [0.80, 0.98], kwh: 3.0, upkeep: 0.13, saving: 0.30, charger: 150, power: depot, turnover: 8, pay: 7, now: 0.01, credit: on_road, ramp: 12, buyer: transport}
+    local_freight:  {price: 120, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 17, pay: 7, now: 0.004, credit: on_road, ramp: 14, buyer: transport}
+    waste:          {price: 450, extra: [0.40, 0.60, 0.85], fall: 0.06, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.6, upkeep: 0.07, saving: 0.35, charger: 60, power: depot, turnover: 12, pay: 8, now: 0.005, credit: on_road, ramp: 14, buyer: transport}
+    buses:          {price: 600, extra: [0.14, 0.30, 0.50], fall: 0.05, on_sale: 2022, suits: [0.70, 0.95], kwh: 3.5, upkeep: 0.05, saving: 0.30, charger: 80, power: depot, turnover: 20, pay: 15, now: 0.03, credit: on_road, ramp: 10, buyer: major}
+    farm_trucks:    {price: 130, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2025, suits: [0.20, 0.70], kwh: 2.9, upkeep: 0.03, saving: 0.35, charger: 30, power: farm, turnover: 28, pay: 10, now: 0.0, credit: on_road, ramp: 16, buyer: transport}
+    own_goods:      {price: 120, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2024, suits: [0.60, 0.92], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 18, pay: 7, now: 0.002, credit: on_road, ramp: 14, buyer: transport}
+    utes:           {price: 58, extra: [0.05, 0.15, 0.35], fall: 0.08, on_sale: 2025, suits: [0.35, 0.92], kwh: 2.0, upkeep: 0.03, saving: 0.40, charger: 2, power: light, turnover: 12, pay: 5, now: 0.01, credit: none, ramp: 12, buyer: transport}
+    couriers:       {price: 60, extra: [0.05, 0.15, 0.30], fall: 0.08, on_sale: 2023, suits: [0.80, 0.98], kwh: 2.0, upkeep: 0.05, saving: 0.40, charger: 4, power: depot, turnover: 8, pay: 5, now: 0.04, credit: none, ramp: 10, buyer: transport}
+    cars:           {price: 45, extra: [0.00, 0.10, 0.25], fall: 0.08, on_sale: 2022, suits: [0.75, 0.97], kwh: 1.8, upkeep: 0.03, saving: 0.40, charger: 2, power: light, turnover: 6, pay: 5, now: 0.05, credit: none, ramp: 14, buyer: transport}
+    minibuses:      {price: 75, extra: [0.20, 0.40, 0.60], fall: 0.06, on_sale: 2025, suits: [0.60, 0.95], kwh: 2.2, upkeep: 0.04, saving: 0.40, charger: 4, power: depot, turnover: 14, pay: 7, now: 0.005, credit: none, ramp: 14, buyer: transport}
+  helps_battery: low
+  unit: see the notes above
+  source: >
+    Extra price. Grattan (2026), $74,000 for a rigid truck and $230,000 for an articulated truck in
+    2027. EVSE, 50 to 100% for heavy rigids. Bus Industry Confederation, $840,000 against $735,000;
+    iMOVE, 36 to 39%. TYG Finance, 40 to 70% for tractors and $385,000 against $280,000 for a 20 t
+    excavator; Volvo L120 loader, 30 to 45%. Market report, 20 to 40% for underground loaders. Trade
+    press, $3.5 to 4.5 million against $2.5 to 3.0 million for a locomotive. KGM Musso ute, about
+    $5,000. Fleet already electric. IndexBox, 35 to 50% of forklift sales. AEMO, 2.9% of cars in
+    2026. Turnover. Grattan, about 17 years for road trucks. Prices for large mine machines, suited
+    share, upkeep, charger cost and ramp years are judgement.
+  confidence: low
+  owner: Claude
+  date: 2026-12-23
+- id: OT-038
+  name: vehicle_power_price
+  value: {site: 200, depot: 220, farm: 250, light: 300, road: 320, range: {low: 0.75, central: 1.0, high: 1.35}}
+  helps_battery: {range: low}
+  unit: A$ per MWh without GST, delivered; range multiplies every price
+  source: >
+    Depot as OT-027. NSW Government fleet guides (August 2026) use 15 to 30 cents a kWh at the depot
+    and 60 cents at public chargers. Road and light prices mix depot, home and public charging. The
+    mix is judgement.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-23
+- id: OT-039
+  name: hydrogen
+  value:
+    price: {low: 9.0, central: 12.0, high: 15.0}
+    fall: 0.015
+    kg_per_litre: 0.19
+    extra: {low: 0.7, central: 0.9, high: 1.3}
+    extra_fall: 0.03
+    on_sale: 2030
+    suits: 0.9
+    ramp: 16
+    moves: [pit_haul, ug_haul, mine_support, farm_machines, construction, trains, long_freight, country_stores, local_freight, waste, buses, farm_trucks]
+  unit: A$ per kg at the pump in 2026; share lost each year; kg per litre of diesel replaced; added vehicle price as a share
+  source: >
+    Hiringa, about $12 a kg retail target. WA study, $10 to 25 a kg at the pump. CSIRO (2023), $6.78
+    dispensed at large scale. Bus Industry Confederation, $1.4 million for a fuel cell bus against
+    $735,000 for diesel. Yearly falls, sale year and energy use are judgement, set so the long run
+    result can be compared with CSIRO's 3% (1 to 5%) of trucks and buses.
+  confidence: low
+  owner: Claude
+  date: 2026-12-23
+- id: OT-040
+  name: renewable_diesel
+  value: {extra: {low: 0.8, central: 1.5, high: 2.0}, fall: 0.02, spread: 0.10}
+  unit: A$ per litre above diesel in 2026; share lost each year; share of diesel price that splits buyers
+  source: >
+    NatRoad, about $2 a litre dearer. Grattan, $2.94 a litre average cost of clean fuel made here. BDO,
+    almost $5 a litre in 2025. In Germany the gap was only a few cents in 2026, so it could fall.
+  confidence: low
+  owner: Claude
+  date: 2026-12-23
+- id: OT-041
+  name: transition_extras
+  value: {ventilation_per_litre: 0.30, petrol: 1.75, spare_battery_vehicles: 0.03, load_factor: 0.40, bus_purchase_rule: {2026: 0.45, 2035: 0.70}}
+  unit: A$ of ventilation saved per litre taken out underground; A$ per litre of petrol without GST; share; average to peak charging; least electric share of bus purchases
+  source: >
+    Ventilation. Studies give 40 to 58% lower ventilation energy; the value per litre is judgement.
+    Buses. NSW and Victoria buy only zero emission public buses since July 2025; about 46% of all bus
+    deliveries in April and May 2026 were electric. Others are judgement.
+  confidence: low
+  owner: Claude
+  date: 2026-12-23
+- id: OT-042
+  name: trolley
+  value: {fuel_replaced: {low: 0.25, central: 0.40, high: 0.55}, kwh_per_litre: 4.0}
+  unit: share of a haul truck's diesel replaced by an overhead line on the main ramp; kWh per litre
+  source: >
+    Crawford nickel study, 73% of uphill work under the line for the largest trucks. The share of all
+    fuel is judgement. No public cost per kilometre was found, so only a break-even is worked out.
+  confidence: low
+  owner: Claude
+  date: 2026-12-23

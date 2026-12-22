@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 1.2, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 1.3, 23 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -513,7 +513,7 @@ Brackets hold 80% of 600 runs with inputs drawn at random. For one mine, read a 
 **How it differs from the design above**
 - Buyers compare the yearly cost of one truck's work. Whole-site packages, such as trolley with battery, are not built yet.
 - Fleet size is held at today's level. Recon growth and coal demand are not applied.
-- Hydrogen, renewable diesel, hybrids and trolley lines are left out. On present carbon prices, renewable diesel would need to cost no more than about 11 cents a litre above diesel, or 24 cents at the $88 ceiling.
+- Only diesel and battery trucks compete here. Other fuels are in the paths below. On present carbon prices, renewable diesel would need to cost no more than about 11 cents a litre above diesel, or 24 cents at the $88 ceiling.
 - Time to build power lines and depots is not included, so city trucks are likely to switch more slowly than shown.
 
 **Outside check.** The Grattan Institute (November 2026) has battery trucks at about 18% of the mining fleet by 2050 on current settings and 64% with the same cap. Jimblebar and Goonyella reach 55 to 64%, and 78 to 85% with the cap. The direction agrees, but the levels here are probably optimistic. The model was not adjusted to match.
@@ -543,6 +543,46 @@ SERVO has no truck results yet, so the city store case could not be checked agai
 **What would narrow the answer.** Each input was tested for how much of the spread in the 2040 battery share it causes alone. At one mine, truck ages cause 29% and mine life 12%. Nationally, the year of sale causes 13%, the two truck prices 12% each and the diesel price 10%. If every fact that exists today were known, the likely range at one mine would shrink from 29 to 16 points, and the national range from 21 to 16. The weight on truck ages rests on a judgement that half of each fleet was bought at about the same time.
 
 **Outside check.** Grattan also finds the cap makes battery trucks cheaper for most purchases, 86% from 2030. Its 2050 shares are much lower, at 18% on current settings and 65% with the cap. Costs cross earlier here, and slow uptake is counted from the year of sale, not from the year battery trucks become cheaper. Treat the later years as an upper view.
+
+### Paths to 2050 for every vehicle group and site
+
+`python -m onsite paths` gives every vehicle group and named site a yearly path. Inputs are OT-037 to OT-042 and settings are in config/transition.yaml.
+
+1. Each year, vehicles that reach the end of their time in a fleet, plus growth, are bought new.
+2. Buyers compare the yearly cost of diesel, battery and hydrogen. Near-equal costs split the choice.
+3. Battery and hydrogen can only take work they suit, and supply ramps up along an S-curve.
+4. Renewable diesel can go into any diesel left, by price or by a mandate.
+5. Large mine haulage keeps its own mine-by-mine result. Fuel with no vehicle type, such as generators, does not switch.
+6. Each site takes the path of its groups. Its owner's credit cap and carbon price status apply.
+
+| Policy | Emissions 2040, Mt | 2050, Mt | Cut 2026 to 2050, Mt | Cost |
+|---|---|---|---|---|
+| Current settings (75.8 Mt in 2026) | 67.2 | 49.7 (44 to 58) | | |
+| Fuel tax credit cap | 66.7 | 48.0 | 14 | Saves government $40 billion |
+| $88 carbon price | 67.0 | 49.4 | 3 | Small |
+| Electric truck vouchers | 63.9 | 44.9 | 65 | $12 billion, $184 a tonne |
+| 10% renewable diesel mandate | 60.8 | 45.2 | 118 | $50 billion to fuel users, $422 a tonne |
+| All four | 57.4 | 39.2 | 190 | |
+
+Costs are not discounted, and lost fuel excise is not counted.
+
+**What it shows**
+- **The problem moves from mines to freight and farms.** Mines go from 30% of these emissions to 13% by 2050. Road trucks go from 30% to 46%.
+- **Distance decides which trucks switch.** City store runs are already cheaper on batteries. The average freight truck is not by 2050.
+- **Hydrogen stays under 1% of trucks and buses.** CSIRO has about 3% in the long run.
+- **Charging could use more power in 2040 than the site does now** at 42 of 170 sites with a KILN figure (low confidence).
+- **Trolley lines** pay if they cost under $1.7 million a haul truck at a typical large mine, or $2.7 million with the cap. No public cost was found, so trolley is not in the paths.
+
+**Outside checks**
+
+| Item | Model | Published |
+|---|---|---|
+| Electric road trucks, 2040 | 84,000 | 26,000 (Grattan, no new policy) |
+| Electric road trucks, 2050 | 322,000 | 100,000 (Grattan). A 2026 university model allows for many more |
+| Electric share of company cars, 2030 | 25% | 12.5% of all cars (CSIRO for AEMO) |
+| Electric share of company cars, 2050 | 78% | 81% of all cars |
+
+**Limits.** Each group uses one average vehicle, so high-distance trucks switch sooner than shown. Work at named sites is held at today's level. When a large mine closes its own path ends, but the national total moves its work to other mines. Ramp-up years and the share of work a battery suits are judgement.
 
 ### Carbon and fuel tax: the starting economics
 
@@ -596,7 +636,7 @@ SERVO runs on calendar years and CER data on financial years. Onsite calculates 
 
 ### Shared site ledger
 
-Each model writes rows to one table. No model reads another's internals.
+Each model writes rows to one table. No model reads another's internals. Onsite's rows are built: 02_processed/site_ledger.parquet holds 1,033 sites, six years and six policy runs. No site rises above today's vehicle emissions after growth in its own road work. For SERVO, 02_processed/paths_areas.parquet gives trucks and buses by SA2, year and fuel.
 
 | Field | Meaning |
 |---|---|
@@ -647,26 +687,26 @@ Where the three compete for the same grid headroom, a stated allocation rule is 
 | 1. Diesel baseline | CER table, gas method, back-tests | Built; needs your review |
 | 2. Fleet evidence | Counts for the 20 largest diesel sites, then the rest of wave 1 | In progress. Done when the diesel balance closes at each of the 20 |
 | 3. Pilot | Full decision method on contrasting sites | First version built for haul trucks at three mines and city store runs. Done when a mining specialist agrees the results make sense |
-| 4. Policy | Levers and scenarios across wave 1 | Started: tax credit cap, carbon price and vouchers move the right way in the pilots |
-| 5. Connection | Shared ledger with SERVO, then KILN | No site exceeds its emissions ceiling |
+| 4. Policy | Levers and scenarios across wave 1 | First version built for every vehicle group: credit cap, carbon price, vouchers and a renewable diesel mandate |
+| 5. Connection | Shared ledger with SERVO, then KILN | Onsite's side is built. Done when SERVO and KILN rows are in and no site exceeds its emissions ceiling |
 | 6. Expansion | NPI, networks, then all businesses | Started. Done when fuel matches national statistics by state and industry |
 
 Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut coal mine (Goonyella Riverside or Peak Downs), one off-grid gold mine using gas and diesel (Tropicana), one private rail system (Pilbara Rail Operations) and one port or alumina refinery.
 
-**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles`, `business`, `archetypes`, `pilots` and `mines` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN. Live page: https://claude.ai/artifact/KNMeAJzUB81tA2FtHK7DTY
+**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles`, `business`, `archetypes`, `pilots`, `mines` and `paths` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN. Live page: https://claude.ai/artifact/KNMeAJzUB81tA2FtHK7DTY
 
 ## 9. Are the inputs confirmed?
 
-01_evidence/input_register.csv lists 107 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
+01_evidence/input_register.csv lists 119 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
 
 | Result | Inputs | High effect |
 |---|---|---|
-| Confirmed by two independent sources | 17 | 10 |
+| Confirmed by two independent sources | 19 | 11 |
 | Set by rule, so others can only repeat it | 5 | 2 |
 | Second source rests on the same data or people | 9 | 3 |
-| Sources differ | 25 | 12 |
-| One source | 33 | 9 |
-| Judgement | 18 | 4 |
+| Sources differ | 28 | 12 |
+| One source | 37 | 9 |
+| Judgement | 21 | 7 |
 
 Single published counts at 28 other sites are one line in the register.
 

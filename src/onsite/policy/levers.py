@@ -38,6 +38,11 @@ RANGED = {
 }
 
 
+def used(name: str) -> bool:
+    """Ranged inputs for other vehicle groups are drawn in transition.py, not here."""
+    return any(a == name for a, _ in RANGED.values())
+
+
 def pick(register: dict, lean: dict[str, str]) -> dict:
     """Values with every range settled. lean maps a RANGED label to "for" or "against" battery."""
     out = {}
@@ -51,7 +56,7 @@ def pick(register: dict, lean: dict[str, str]) -> dict:
             best = helps[key] if isinstance(helps, dict) else helps
             return best if side == "for" else ENDS[best]
 
-        if helps is None:
+        if helps is None or not used(name):
             out[name] = value
             continue
         label = {(a, k): n for n, (a, k) in RANGED.items()}
@@ -178,7 +183,7 @@ def draw(register: dict, rng: np.random.Generator) -> dict:
     out = {}
     for name, item in register.items():
         value = item["value"]
-        if item.get("helps_battery") is None:
+        if item.get("helps_battery") is None or not used(name):
             out[name] = value
         elif "central" in value:
             out[name] = triangle(value, rng.random())

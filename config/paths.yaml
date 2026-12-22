@@ -25,6 +25,7 @@ evidence:
   networks: "01_evidence/network_evidence.csv"
   fleet: "01_evidence/fleet_evidence.csv"
   mining: "01_evidence/mining_checks.csv"
+  paths: "01_evidence/path_checks.csv"
   register: "01_evidence/input_register.csv"
   portfolio: "01_evidence/portfolio_evidence.csv"
   contractors: "01_evidence/site_contractors.csv"

@@ -55,6 +55,10 @@
 | OD-49 | 22 Dec 2026 | Bengalla uses the 53 trucks in its 2023 noise plan. The truck rule moves from 1.72 to 1.69 ML | Proposed |
 | OD-50 | 22 Dec 2026 | Fortescue's plan for 300 battery trucks by 2030 is counted as delivered, with a case that leaves it out | Proposed |
 | OD-51 | 22 Dec 2026 | Mines with no known end date draw their life from national reserve and resource lives by mineral. Mines that end are not replaced | Proposed |
+| OD-52 | 23 Dec 2026 | Every vehicle group gets a yearly path from the same decision step, with diesel, battery, hydrogen and renewable diesel as options | Proposed |
+| OD-53 | 23 Dec 2026 | Trolley lines are shown as a break-even cost only, until a public cost is found | Proposed |
+| OD-54 | 23 Dec 2026 | Work at named sites stays at today's level. Road vehicles grow with Recon | Proposed |
+| OD-55 | 23 Dec 2026 | A 10% renewable diesel mandate from 2028 to 2035 is tested as a fourth policy | Proposed |
 
 ## Session log
 
@@ -134,3 +138,10 @@
 - Pilot results fell after OD-47 and OD-48. Jimblebar's 2040 battery share goes from 44% to 35%, and Goonyella's from 41% to 26%.
 - Inputs ranked by how much of the uncertainty each causes. Truck ages come first for one mine; truck prices and the year of sale come first nationally.
 - Next: truck ages and mine end dates for the largest mines, a haul truck price quote, and a check of mine owners.
+
+### Session 13, 23 Dec 2026
+- Decision step extended from haul trucks to all 20 kinds of work, with hydrogen and renewable diesel added.
+- Yearly path built for 1,033 named sites and for business vehicles by SA2. Onsite's side of the shared table is done.
+- Vehicle emissions fall 34% by 2050 on current settings and 48% with four policies.
+- Electric road trucks come out about three times Grattan's figure without new policy, so they need the closest review.
+- Next: split truck groups by distance, load SERVO and KILN rows into the shared table, then review with someone in freight.

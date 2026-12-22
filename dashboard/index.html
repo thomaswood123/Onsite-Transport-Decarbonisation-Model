@@ -18,6 +18,7 @@
     <button class="ot-tab" role="tab" data-page="moves" aria-selected="false" aria-controls="moves">Transport moves</button>
     <button class="ot-tab" role="tab" data-page="pilots" aria-selected="false" aria-controls="pilots">When fleets switch</button>
     <button class="ot-tab" role="tab" data-page="mines" aria-selected="false" aria-controls="mines">All large mines</button>
+    <button class="ot-tab" role="tab" data-page="paths" aria-selected="false" aria-controls="paths">Paths to 2050</button>
     <button class="ot-tab" role="tab" data-page="types" aria-selected="false" aria-controls="types">Vehicle types</button>
     <button class="ot-tab" role="tab" data-page="checks" aria-selected="false" aria-controls="checks">Reconciliation</button>
     <button class="ot-tab" role="tab" data-page="evidence" aria-selected="false" aria-controls="evidence">Evidence</button>
@@ -116,6 +117,8 @@
           <tbody data-draw="site-fleet"></tbody></table></div>
         <h3 id="site-method">How this estimate was made</h3>
         <ol class="ot-steps" data-draw="site-steps"></ol>
+        <h3>Vehicle emissions to 2050</h3>
+        <div class="ot-chart" data-draw="site-path" data-source="site_paths" style="min-height:40px"></div>
         <h3 id="site-sources">Sources, best first</h3>
         <div class="ot-scroll"><table class="ot-table" data-source="sources" data-row-key="site_id,rank">
           <thead><tr><th class="n" data-field="rank">Rank</th><th data-field="source">Source</th><th data-field="role">Used for</th><th data-field="value">Value</th><th data-field="note">Detail</th></tr></thead>
@@ -263,6 +266,54 @@
         <h2>How this compares, and what it leaves out</h2>
         <p>The Grattan Institute also finds that the cap makes battery trucks cheaper for most purchases, 86% from 2030 against <span data-draw="fact" data-key="m_cheap_cap" data-fmt="pct">—</span> here in 2031. On current settings it puts the crossover at 2042. Here it falls between about 2035 and 2040 for most trucks. By 2050 Grattan has 18% of the fleet on batteries now and 65% with the cap. This model has <span data-draw="fact" data-key="m_current_2050" data-fmt="pct">—</span> and <span data-draw="fact" data-key="m_tax_cap_2050" data-fmt="pct">—</span>. Two things probably explain the gap: costs cross earlier here, and slow uptake is counted from the year trucks go on sale, not from the year they become cheaper. Treat the later years here as an upper view.</p>
         <p class="ot-muted ot-small">Left out: new mines, changes in output, trolley lines, renewable diesel, hydrogen, machines other than haul trucks, the cost of rebuilding old trucks, and time to build power supply. A capped owner is treated as losing the credit on every litre of haulage, since its other fuel already uses up the $35 million.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ot-page" id="paths" hidden>
+    <div class="ot-stack">
+      <div class="ot-card" id="path-card" data-embeddable>
+        <h2>Vehicle emissions fall about <span data-draw="fact" data-key="p_fall_current" data-fmt="pct">—</span> by 2050 on current settings, and <span data-draw="fact" data-key="p_fall_all" data-fmt="pct">—</span> with all four policies</h2>
+        <p>Every vehicle group now has a yearly path, from haul trucks to forklifts. Emissions barely move before 2035, because fleets turn over slowly and the work grows. They go from <span data-draw="fact" data-key="p_current_2026" data-fmt="d1">—</span> Mt now to <span data-draw="fact" data-key="p_current_2050" data-fmt="d1">—</span> Mt in 2050, with a likely range of <span data-draw="fact" data-key="p_low_2050" data-fmt="int">—</span> to <span data-draw="fact" data-key="p_high_2050" data-fmt="int">—</span> Mt.</p>
+        <div class="ot-filters"><label class="ot-field">Policy
+          <select class="dash-select" id="path-run" aria-label="Policy"><option value="current">Current settings</option><option value="tax_cap">Fuel tax credit cap</option><option value="carbon">$88 carbon price</option><option value="voucher">Electric truck vouchers</option><option value="clean_fuel">10% renewable diesel mandate</option><option value="all">All four together</option></select></label></div>
+        <h3>Emissions from business vehicles and site machines, Mt CO2-e a year</h3>
+        <div class="ot-chart" data-draw="path-chart" data-source="paths_total" style="min-height:320px"></div>
+        <p class="ot-muted ot-small">Lines use central values. The band holds 80% of 1,000 random runs for the chosen policy. Private cars, ships and aircraft are left out, and so are emissions from making electricity.</p>
+      </div>
+      <div class="ot-card" id="left-card" data-embeddable>
+        <h2>The problem moves from mines to trucks and farms</h2>
+        <p>On current settings, mine vehicles fall <span data-draw="fact" data-key="p_mines_fall" data-fmt="pct">—</span> by 2050, from <span data-draw="fact" data-key="p_mines_2026" data-fmt="pct">—</span> of the total to <span data-draw="fact" data-key="p_mines_2050" data-fmt="pct">—</span>. Road trucks rise from <span data-draw="fact" data-key="p_trucks_2026" data-fmt="pct">—</span> to <span data-draw="fact" data-key="p_trucks_2050" data-fmt="pct">—</span>, because freight grows and most trucks do too few kilometres to pay back a dearer one.</p>
+        <h3>Emissions by kind of work, Mt CO2-e, for the policy chosen above</h3>
+        <div class="ot-chart" data-draw="left-chart" data-source="paths_groups" style="min-height:560px"></div>
+      </div>
+      <div class="ot-card" id="score-card" data-embeddable>
+        <h2>Truck vouchers cut more than the mining credit cap, but they cost money and the cap saves it</h2>
+        <div class="ot-scroll"><table class="ot-table" data-source="paths_policy" data-row-key="run">
+          <thead><tr><th data-field="run">Policy</th><th class="n" data-field="cut_mt">Emissions cut, 2026 to 2050, Mt</th><th class="n" data-field="cut_2040_mt">Cut in 2040, Mt</th><th class="n" data-field="public_bn">Cost to government, $ billion</th><th class="n" data-field="fuel_bn">Cost to fuel users, $ billion</th><th class="n" data-field="public_per_t">Government cost, $ a tonne</th><th class="n" data-field="fuel_per_t">User cost, $ a tonne</th></tr></thead>
+          <tbody data-draw="score-rows"></tbody></table></div>
+        <p class="ot-muted ot-small">All against current settings, in today's dollars and not discounted. A minus sign is a saving. The cap's saving is fuel tax credits not paid, and it is a cost to miners. Lost fuel excise as trucks electrify is not counted.</p>
+      </div>
+      <div class="ot-card" id="group-card" data-embeddable>
+        <h2>Distance decides which trucks switch first</h2>
+        <p>A truck on city store runs covers enough kilometres to make battery the cheaper choice now. The average freight truck does about half as many, so battery still costs more in 2035.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="paths_costs" data-row-key="move">
+          <thead><tr><th data-field="name">Kind of work</th><th class="n" data-field="gap_2026">Battery cost against diesel, 2026</th><th class="n" data-field="gap_2035">Same, 2035</th><th class="n" data-field="cheaper_from">Battery on sale and cheaper from</th><th class="n" data-field="hydrogen_gap_2035">Hydrogen cost against diesel, 2035</th><th class="n">Battery share 2030</th><th class="n">2040</th><th class="n">2050</th></tr></thead>
+          <tbody data-draw="group-rows"></tbody></table></div>
+        <p class="ot-muted ot-small">Yearly cost of owning and running an average vehicle in each group, on current settings. A group can start to switch before battery is cheaper on average, because buyers differ. It can also lag when battery is already cheaper, because few models are on sale or many jobs do not suit them.</p>
+      </div>
+      <div class="ot-card" id="tech-card" data-embeddable>
+        <h2>Hydrogen and renewable diesel stay small unless a rule or a much lower price brings them in</h2>
+        <ul class="ot-steps">
+          <li><b>Hydrogen</b> reaches <span data-draw="fact" data-key="p_hydrogen_2050" data-fmt="pct">—</span> of trucks and buses in 2050. At $12 a kilogram, a hydrogen truck costs well above diesel in 2035. CSIRO has about 3% in the long run.</li>
+          <li><b>Renewable diesel</b> costs about $1.50 a litre more than diesel. The carbon price is worth 11 to 24 cents. A 10% mandate cuts the most of the four policies, at about $<span data-draw="fact" data-key="p_fuel_t" data-fmt="int">—</span> a tonne paid by fuel users.</li>
+          <li><b>Trolley lines</b> work with today's diesel-electric trucks, so they could help the haul trucks that fall due before battery ones are on sale. At a typical large mine, a line pays if it costs under $<span data-draw="fact" data-key="p_trolley_now" data-fmt="d1">—</span> million a truck, or $<span data-draw="fact" data-key="p_trolley_cap" data-fmt="d1">—</span> million with the credit cap. No public cost for a line was found, so this is not in the paths yet.</li>
+        </ul>
+      </div>
+      <div class="ot-card" id="path-method">
+        <h2>How far to trust this</h2>
+        <p>The road truck result is the least certain. Without new policy, the Grattan Institute expects 100,000 electric trucks in 2050. This model has <span data-draw="fact" data-key="p_trucks_e_2050" data-fmt="int">—</span>, or <span data-draw="fact" data-key="p_truck_share_2050" data-fmt="pct">—</span> of the fleet. A 2026 university model has over a third of trucks still on diesel in 2050, which allows for far more electric trucks than either.</p>
+        <p class="ot-muted ot-small">Prices, suited work and ramp-up years for most groups are low confidence and many are judgement (OT-037 to OT-042). Each group uses one average vehicle, so high-distance trucks in a group switch sooner than shown. Work on named sites is held at today's level. Road vehicles grow with Recon. When a large mine closes, its own path ends, but the national total moves its work to other mines.</p>
       </div>
     </div>
   </section>
@@ -445,6 +496,15 @@
       <article class="ot-card" id="i-cars" data-embeddable>
         <h2>One haul truck's share of site diesel equals the petrol of about <span data-draw="fact" data-key="cars_per_truck" data-fmt="int">—</span> cars</h2>
         <p>Each truck matches <span data-draw="fact" data-key="ml_per_truck" data-fmt="d2">—</span> ML of site diesel a year. The comparison is litre for litre, using average petrol sold per car.</p>
+      </article>
+      <article class="ot-card" id="i-shift" data-embeddable>
+        <h2>By 2050 the hard part is freight and farms, not mines</h2>
+        <p>Mines make <span data-draw="fact" data-key="p_mines_2026" data-fmt="pct">—</span> of these vehicle emissions now and <span data-draw="fact" data-key="p_mines_2050" data-fmt="pct">—</span> in 2050. Road trucks go from <span data-draw="fact" data-key="p_trucks_2026" data-fmt="pct">—</span> to <span data-draw="fact" data-key="p_trucks_2050" data-fmt="pct">—</span>. Farm machines and trucks still emit <span data-draw="fact" data-key="p_farm_2050" data-fmt="d1">—</span> Mt, almost as much as now, because big battery tractors are not on offer and farm vehicles last for decades.</p>
+      </article>
+      <article class="ot-card" id="i-grid" data-embeddable>
+        <h2>At <span data-draw="fact" data-key="p_power_sites" data-fmt="int">—</span> of <span data-draw="fact" data-key="p_power_known" data-fmt="int">—</span> sites, charging in 2040 could use more power than the site does now</h2>
+        <p>That is on current settings, at sites where KILN gives an electricity figure and charging is over 1 GWh. These are the first places to check for grid headroom.</p>
+        <p class="ot-tag">Low confidence. KILN electricity is itself estimated at most mines.</p>
       </article>
       <article class="ot-card" id="i-newold" data-embeddable>
         <h2>BHP's newest diesel fleet may switch before its older ones</h2>
