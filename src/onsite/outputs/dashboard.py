@@ -383,12 +383,13 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
         "counted_share": float(veh[veh.counted].central.sum() / veh.central.sum()),
         "balance_share": (off + rail + road_ml + rest) / national,
         "half_sites": half, "half_of_sites": len(order), "half_share": half / len(order),
-        "ftc_total_m": ocml * ftc, "ftc_per_truck_m": ocml * ftc / trucks_n,
+        "ftc_total_bn": ocml * ftc / 1000, "ftc_per_truck_m": ocml * ftc / trucks_n,
         "ml_per_truck": ocml / trucks_n,
         "petrol_kl_per_car": float(sa2.road_petrol_kl.sum() / sa2.cars.sum()),
-        "cars_per_truck": ocml / trucks_n * 1000 / float(sa2.road_petrol_kl.sum()
-                                                         / sa2.cars.sum()),
-        "electrify_gwh": ocml * gwh, "mine_electricity_gwh": float(oc.electricity_gwh.sum()),
+        "cars_per_truck": round(ocml / trucks_n * 1000 / float(
+            sa2.road_petrol_kl.sum() / sa2.cars.sum()), -2),
+        "electrify_twh": ocml * gwh / 1000,
+        "mine_electricity_twh": float(oc.electricity_gwh.sum() / 1000),
         "electrify_ratio": ocml * gwh / float(oc.electricity_gwh.sum()),
         "ceiling_tested": int(ceil.independent.sum()), "ceiling_over": len(over),
         "mining_gap_ml": abs_mining - float(ctl.mining.sum()),
@@ -400,7 +401,8 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
                                  / near.trips_per_week.sum()),
         "bigw_km_share": float(near[near.network.eq("BIG W")].truck_km_per_year.sum()
                                / near.truck_km_per_year.sum()),
-        "home_based": float(cover.home_based.sum()), "businesses": float(cover.total.sum()),
+        "home_based_m": float(cover.home_based.sum() / 1e6),
+        "businesses_m": float(cover.total.sum() / 1e6),
         "makers_mapped": float(cover[cover.division.eq("C")].found.sum()),
         "makers_with_premises": float(cover[cover.division.eq("C")].with_premises.sum()),
         "nox_factor": factor, "ml_rule_low": 0.0, "ml_rule": 0.0, "ml_rule_high": 0.0,

@@ -63,9 +63,7 @@ dash.calc('concentration', {
 // ---------- small helpers ----------
 const F = {
   int: d3.format(',.0f'), pct: (v) => d3.format(Math.abs(v) < 0.1 ? '.1%' : '.0%')(v), d1: d3.format(',.1f'), d2: d3.format(',.2f'),
-  x: (v) => `${d3.format('.1f')(v)} times`, twh: (v) => d3.format('.1f')(v / 1000),
-  bn: (v) => d3.format('.1f')(v / 1000), mil: (v) => d3.format('.1f')(v / 1e6),
-  h: (v) => d3.format(',')(Math.round(v / 100) * 100),
+  x: (v) => `${d3.format('.1f')(v)} times`,
 };
 const ok = (...ids) => ids.every((id) => dash.data(id).status === 'ok');
 const el = (tag, props = {}, ...kids) => {
