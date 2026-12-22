@@ -181,3 +181,14 @@
   confidence: high
   owner: Tom
   date: 2026-12-22
+- id: OT-019
+  name: overture
+  value: {min_confidence: 0.5, same_name_km: 0.3, similar_km: 0.1, home_km: 0.1}
+  unit: score from 0 to 1; km; km; km
+  source: >
+    Judgement, set before the file arrived. Set min_confidence again from the share of places in
+    each confidence band that OpenStreetMap also has. home_km is how close a shop or factory must
+    be before a small trade or consultant is listed at its address.
+  confidence: low
+  owner: Claude
+  date: 2026-12-22

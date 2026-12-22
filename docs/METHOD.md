@@ -304,6 +304,14 @@ The last two rows add to more than 793,244 because ABS counts a chain once but t
 
 Coverage on the map is strong for shops and food (74,894 and 61,052 places) and weak for industry: 3,488 manufacturers against 47,205 with premises. That gap is what Overture Maps should help close.
 
+**Overture Maps (loader built, data not yet received).** Each Overture place goes through these steps:
+1. Drop closed, unnamed and low-confidence places. The cut-off is 0.5 for now. It will be set from how often OpenStreetMap confirms places at each confidence level.
+2. Turn its category into an industry, using config/overture.yaml.
+3. Match it to OpenStreetMap by name and distance, so no business is counted twice. In a trial with made-up data, all 150,000 planted duplicates were found.
+4. Trades, drivers and consultants with no shop or factory within 100 m are probably at someone's home. They are counted by area and not listed.
+
+Phone numbers, emails and web links are never read.
+
 **Road fuel by industry** now uses ABS Energy Account Table 4. Diesel used by the owning industry less its off-road use leaves 41 PJ for farming, 34 PJ for manufacturing, 101 PJ for construction and 94 PJ for commercial businesses. It is still spread by jobs. The next step moves it to where vehicles are garaged.
 
 ### Known weaknesses in layer 3

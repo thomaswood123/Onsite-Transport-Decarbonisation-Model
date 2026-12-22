@@ -61,7 +61,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 |---|---|---|---|---|
 | R-01 | NPI facilities, reports, emissions | Coordinates, more sites, second diesel estimate | https://data.gov.au/data/dataset/npi | Done |
 | R-17 | Vehicle census by postcode | Business vehicles | SERVO D-01 | Held; SERVO folder connected |
-| R-18 | Overture Maps places | Industrial and trade premises the map lacks | docs/DOWNLOADS.md | Access requested by Tom |
+| R-18 | Overture Maps places | Industrial and trade premises the map lacks | docs/DOWNLOADS.md | Loader ready; file not yet in 00_raw/overture |
 | R-19 | NSW development applications | Building sites | https://data.gov.au/data/dataset/nsw-online-da-data-api | To arrange |
 | R-02 | CER facility tables for earlier years | Diesel trend by site | cer.gov.au | Gas split availability by year to check |
 | R-03 | National Greenhouse Accounts Factors workbook | Confirm OT-001 | dcceew.gov.au | To download |

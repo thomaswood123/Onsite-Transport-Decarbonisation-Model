@@ -37,6 +37,8 @@
 | OD-31 | 22 Dec 2026 | Use the rules in config/fleet_rules.yaml, and label the results indicative until tested | Proposed |
 | OD-32 | 22 Dec 2026 | Give no vehicles to sites whose diesel most likely runs generators, rigs or ships | Proposed |
 | OD-33 | 22 Dec 2026 | Whether coal mine fleets should follow Recon's coal output, which reaches 2.2 times its 2026 level by 2051 | Open |
+| OD-34 | 22 Dec 2026 | OpenStreetMap stays the base list; Overture Maps adds places it lacks and an industry where it has none | Proposed |
+| OD-35 | 22 Dec 2026 | Small trades and consultants away from other businesses are counted by area, never listed at an address | Proposed |
 
 ## Session log
 

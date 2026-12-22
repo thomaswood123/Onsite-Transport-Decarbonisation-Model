@@ -15,6 +15,8 @@ pip install overturemaps
 overturemaps download --bbox=112.9,-43.8,153.7,-9.1 -f geoparquet --type=place -o australia_places.parquet
 ```
 
+The file lands in the folder the terminal was open in. Move it to 00_raw/overture, then run `python -m onsite places`.
+
 Area boundaries are no longer needed; the SERVO folder has them.
 
 ## Priority 2: checks and factors

@@ -1,0 +1,56 @@
+# Overture Maps categories to ANZSIC divisions. The most specific category in a place's hierarchy
+# that is listed decides. "words" are tried next, on the same categories. "top" is the last resort.
+# "none" is not a business. "unknown" is a business of no clear industry.
+# DRAFT: written from Overture's 2025 category list. Labels changed during 2026, so check the
+# unmatched list that `python -m onsite places` prints when the real file arrives.
+categories:
+  A: [farm, orchard, dairy_farm, pig_farm, poultry_farm, ranch, urban_farm, attraction_farm, crops_production, livestock_breeder, livestock_dealer, forestry_service, fish_farms_and_hatcheries, agricultural_production, b2b_farms, grain_production]
+  B: [mining, coal_and_coke, oil_and_gas, oil_and_gas_exploration_and_development, oil_and_gas_field_equipment_and_services, b2b_oil_and_gas_extraction_and_services, quarries, gold_mining, metals_mining]
+  C: [business_manufacturing_and_supply, commercial_industrial, machine_shop, motorcycle_manufacturer, commercial_printer, printing_services, sign_making, screen_printing_t_shirt_printing, powder_coating_service, sandblasting_service, distillery, winery, brewery, auto_company, sawmill, metal_fabricator, food_and_beverage_production]
+  D: [utility_service, public_utility_company, recycling_center, hazardous_waste_disposal, junk_removal_and_hauling, septic_services, energy_company, water_supplier, garbage_collection_service, electricity_supplier, natural_gas_supplier, b2b_energy_and_mining]
+  E: [home_service, contractor, construction_services, builders, electrician, plumbing, carpenter, roofing, painting, demolition_service, excavation_service, crane_services, well_drilling, solar_installation, civil_engineers_construction]
+  F: [business_equipment_and_supply, wholesale_store, wholesaler, distribution_services, propane_supplier, ice_supplier, junkyard, b2b_agriculture_and_food, wholesale_grocer, industrial_equipment]
+  G: [gas_station, fuel_dock, truck_stop, automotive_dealer, boat_dealer, aircraft_dealer, automotive_parts_and_accessories, auto_parts_and_supply_store, tire_shop, pharmacy, drugstore, electric_vehicle_charging_station]
+  H: [lodging, accommodation, food_and_drink, eat_and_drink]
+  I: [business_storage_and_transportation, transportation, airport, movers, courier_and_delivery_services, post_office, shipping_center, storage_facility, freight_and_cargo_service, trucks_and_industrial_vehicles, warehouses, bus_station, train_station, ferry_service, taxi_service, railway_service, motor_freight_trucking, package_locker, customs_broker]
+  J: [mass_media, media_news_company, print_media, internet_service_provider, telephone_services, telecommunications_company, library, radio_station, television_station, cinema, data_center, recording_and_rehearsal_studio, video_film_production]
+  K: [financial_service, bank_credit_union, insurance_agency, investing, holding_companies]
+  L: [real_estate, rental_service, machine_and_tool_rentals, bus_rentals, furniture_rental_service, property_management, commercial_real_estate, automobile_leasing]
+  M: [lawyer, legal_services, accountant, bookkeeper, tax_services, architect, engineering_services, structural_engineer, advertising_agency, marketing_agency, business_consulting, graphic_designer, web_designer, software_development, it_service_and_computer_repair, veterinarian, laboratory, photographer, b2b_science_and_technology, business_advertising, interior_design, notary_public]
+  N: [cleaning_services, home_cleaning, carpet_cleaning, window_washing, landscaping, pest_control_service, security_services, employment_agencies, travel_services, travel_agents, tours, event_planning, packaging_contractors_and_service]
+  O: [government_services, central_government_office, federal_government_offices, local_and_state_government_offices, courthouse, police_department, fire_department, law_enforcement, jail_and_prison, town_hall, armed_forces_branch, embassy, tax_office]
+  P: [education, school, college_university, tutoring_center, driving_school, specialty_school]
+  Q: [health_care, health_and_medical, child_care_and_day_care, retirement_home, hospital, doctor, dentist, assisted_living_facility, community_services]
+  R: [sports_and_recreation, active_life, museum, zoo, amusement_park, performing_arts, theaters_and_performance_venues, casino, stadium_arena, betting_center, gym]
+  S: [automotive_repair, automotive_services_and_repair, beauty_and_spa, hair_salon, barber, laundry_services, funeral_services_and_cemeteries, religious_organization, church_cathedral, pet_services, animal_shelter, social_club, organization, car_wash, electronics_repair_shop, appliance_repair_service, shoe_repair, sewing_and_alterations, tattoo_and_piercing, massage]
+  none: [structure_and_geography, geographic_entities, park, beach, lake, trail, monument, sculpture_statue, lookout, public_toilet, public_plaza, bridge, river, mountain, forest, atms, apartments, condominium, community_gardens, cemeteries, private_residence, housing_cooperative, low_income_housing]
+  unknown: [business, corporate_office, private_establishments_and_corporates, business_to_business, business_to_business_services, professional_services]
+words:   # first match wins; whole words of the category
+  - [C, [manufacturer, manufacturers, manufacturing, fabricator, factory, foundry, mill]]
+  - [F, [wholesaler, wholesale, wholesalers, distributor, distributors]]
+  - [B, [mining, quarry]]
+  - [I, [freight, trucking, logistics, warehouse, warehousing, courier]]
+  - [E, [construction, contractor, builder, installation, roofing, plumbing, electrician]]
+  - [S, [repair]]
+  - [L, [rental, rentals]]
+  - [G, [store, shop, market, dealer, retail]]
+top:
+  services_and_business: unknown
+  shopping: G
+  retail: G
+  food_and_drink: H
+  health_care: Q
+  lifestyle_services: S
+  travel_and_transportation: I
+  travel: N
+  education: P
+  sports_and_recreation: R
+  cultural_and_historic: R
+  attractions_and_activities: R
+  arts_and_entertainment: R
+  lodging: H
+  community_and_government: O
+  public_service_and_government: O
+  automotive: S
+  pets: S
+  geographic_entities: none
