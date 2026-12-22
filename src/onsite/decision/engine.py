@@ -46,7 +46,7 @@ def run(p: dict, truck, price, fuel, carbon, choice: dict, start: int, end: int)
     limit_to = p["trucks"] * p["suitable"]
     rows = []
     for y in range(start, end + 1):
-        d, b = truck.diesel(y, fuel, carbon), truck.battery(price(y))
+        d, b = truck.diesel(y, fuel, carbon), truck.battery(price(y), p["last_year"] - y + 1)
         cost_d, cost_b = sum(d.values()), sum(b.values())
         running = sum(truck.diesel(y, fuel, carbon, capital=False).values())
         open_ = y <= p["last_year"]

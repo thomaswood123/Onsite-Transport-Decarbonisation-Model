@@ -5,8 +5,8 @@ decarbonise, and how policy changes that. Connects to SERVO (road freight) and K
 energy and grid headroom).
 
 **Status:** diesel at 4,432 named sites, fleets at 92 open-cut mines, deliveries to 2,174 stores, and
-a location or area total for every Australian business. The decision, policy and reconciliation
-modules are specified in docs/METHOD.md but not yet built.
+a location or area total for every Australian business. Yearly paths to 2050 for 1,033 sites and every
+vehicle group, with closures, five technologies and five policies. KILN and SERVO are joined.
 
 - Method: docs/METHOD.md
 - Data register: docs/DATA_REGISTER.md

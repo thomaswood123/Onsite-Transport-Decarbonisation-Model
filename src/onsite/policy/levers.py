@@ -35,6 +35,7 @@ RANGED = {
     "Road truck maintenance saving": ("road_truck_running", "maintenance_saving"),
     "Road truck charger": ("road_truck_running", "charger"),
     "Extra road trucks": ("road_truck_running", "extra_trucks"),
+    "Output lost while switching": ("lost_output", "range"),
 }
 
 
@@ -97,12 +98,14 @@ def build_truck(p: dict, v: dict, t_per_litre: float) -> tuple[Truck, object, in
     litres = p["ml"] * 1e6 / p["trucks"]
     rate = v["hurdle_rate"][p["buyer"]]
     power = v["electricity_price"][p["power"]]
+    lost = v["lost_output"]
     if p.get("network"):
         r, c = v["road_truck_running"], v["road_truck_price"]
         km = p["km"] / p["trucks"]
         truck = Truck(litres, km * r["kwh_per_km"], c["diesel"], km * r["maintenance_per_km"] / 1e6,
                       r["maintenance_saving"], 0.0, r["charger"], r["extra_trucks"], r["life"],
-                      rate, t_per_litre, power)
+                      rate, t_per_litre, power, lost["range"] * lost["moves"]["city_stores"]["value"]
+                      * lost["moves"]["city_stores"]["battery"] / 1000)
         suits = float(p["within"][p["within"].index <= r["range_km"]].sum() / p["within"].sum())
 
         def price(year, voucher=0.0):
@@ -114,7 +117,8 @@ def build_truck(p: dict, v: dict, t_per_litre: float) -> tuple[Truck, object, in
     truck = Truck(litres, litres * v["haul_kwh_per_litre"], v["haul_truck_price_diesel"],
                   hours * m["diesel_per_hour"] / 1e6, m["saving"], v["haul_battery_wear"],
                   v["haul_charging"], v["haul_extra_trucks"], v["haul_truck_life"], rate,
-                  t_per_litre, power)
+                  t_per_litre, power,
+                  lost["range"] * lost["haul_days"]["battery"] * lost["haul_value"][p["mineral"]] / 1000)
 
     def price(year, voucher=0.0):
         return v["haul_truck_price_battery"] * (1 - v["haul_truck_price_battery_fall"]) \
@@ -172,7 +176,7 @@ def breakdown(p: dict, v: dict, run: dict, policy: dict, group_ml: dict, a: dict
     t = sum(a["emission_factors"][OFFROAD].values()) * a["diesel_gj_per_kl"] / 1e6
     truck, price, _, _ = build_truck(p, v, t)
     fuel, carbon, _ = prices(p, v, run, policy, group_ml)
-    both = (("Diesel", truck.diesel(year, fuel, carbon)), ("Battery", truck.battery(price(year))))
+    both = (("Diesel", truck.diesel(year, fuel, carbon)), ("Battery", truck.battery(price(year), p["last_year"] - year + 1)))
     return pd.DataFrame([{"option": n, "part": k, "a_m": x} for n, c in both
                          for k, x in c.items()])
 

@@ -38,15 +38,18 @@ Updated 23 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-30 | Overture checks | 02_processed/overture_confidence_check.csv, overture_home_counts_2026.csv, overture_left_out_2026.csv | Confirmation rate by score, and counts by area of places not listed |
 | D-31 | Business fleet evidence | 01_evidence/business_fleet_evidence.csv | 23 published figures on business vehicles, each with date, use and link |
 | D-32 | Vehicles by business premises | 02_processed/business_vehicles_2026.parquet | Model output: eight vehicle types at 699,333 premises. Companion files hold small areas, home-based totals, kinds of business, districts and checks |
-| D-33 | Input register | 01_evidence/input_register.csv | 119 inputs with first and second source, result and effect |
+| D-33 | Input register | 01_evidence/input_register.csv | 132 inputs with first and second source, result and effect |
 | D-34 | Transport moves and archetypes | 02_processed/transport_moves_2026.csv, transport_archetypes_2026.csv | Model output: vehicles, distance, weight and fuel |
 | D-35 | Pilot results | 02_processed/pilot_years.csv, pilot_ranges.csv, pilot_summary.csv, pilot_costs.csv, pilot_sensitivity.csv, pilot_cases.csv | Model output for four pilots under five policy settings |
 | D-36 | Published mining figures used as tests | 01_evidence/mining_checks.csv | 18 national, company and machine figures |
 | D-37 | All large mines | 02_processed/mines_years.csv, mines_sites.csv, mines_refine.csv, mines_narrowed.csv, mines_groups.csv, mines_checks.csv | Model output for 92 mines under nine cases |
-| D-38 | Paths to 2050 | 02_processed/paths_national.csv, paths_ranges.csv, paths_scorecard.csv, paths_costs.csv, paths_trolley.csv, paths_sites.parquet | Model output: 21 groups and 1,033 sites under six policy runs |
-| D-39 | Shared site ledger, Onsite rows | 02_processed/site_ledger.parquet | For SERVO and KILN. Fields as in METHOD section 7 |
-| D-40 | Business vehicles by SA2 to 2050 | 02_processed/paths_areas.parquet | For SERVO. Eight vehicle types, battery and hydrogen counts, charging |
+| D-38 | Paths to 2050 | 02_processed/paths_national.csv, paths_ranges.csv, paths_scorecard.csv, paths_costs.csv, paths_tests.csv, paths_trolley.csv, paths_sites.parquet | Model output: 22 groups and 1,033 sites under seven policy runs, and six one-change tests |
+| D-39 | Shared site ledger, Onsite and KILN rows | 02_processed/site_ledger.parquet | For SERVO and KILN. Fields as in METHOD section 7 |
+| D-40 | Business vehicles by SA2 to 2050 | 02_processed/paths_areas.parquet | For SERVO. Eight vehicle types, with electric, swap, hybrid and hydrogen counts and charging |
 | D-41 | Outside projections used as tests | 01_evidence/path_checks.csv | Six figures from Grattan and CSIRO |
+| D-42 | SERVO national results, 22 Dec 2026 (v4) | 00_raw/servo/national_classes.parquet, national_years.parquet | Copied from the SERVO folder. Electric share of truck kilometres by class, and public cost, for 24 scenarios |
+| D-43 | Site closures | 02_processed/site_closures.csv | Model output: end dates and chance of being open for every mine and coal power station |
+| D-44 | Limit and power tests by year | 02_processed/limit_test.csv, power_test.csv | Model output: vehicles and KILN against reported emissions and current power |
 
 ## Evidence used
 
@@ -74,13 +77,19 @@ Updated 23 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | E-20 | GlobalData machine counts, 2024: https://finance.yahoo.com/news/mining-equipment-carrying-load-073620849.html | Trucks, dozers, excavators, graders and loaders at surface mines |
 | E-21 | Fuel tax credit claims, 2024-25, Tax Office data as reported by Grattan and the press | Mine diesel, company diesel. The Tax Office files themselves are still to be downloaded |
 | E-22 | Bengalla noise management plan, 2023: https://newhopegroup.com.au/wp-content/uploads/2023/08/230727-Bengalla-Noise-Management-Plan-1.pdf | Fleet of 53 haul trucks |
-| E-23 | NSW Government submission on post-mining land use, May 2024 | Closure dates to 2030. Appendix B, with later dates, is still to be read |
+| E-23 | NSW Government submission on post-mining land use, May 2024 | Closure dates, and consent end dates from Appendix B as at May 2024 |
 | E-24 | Geoscience Australia, 2026 preliminary | Reserve and resource life by mineral |
 | E-25 | GenCost 2026, and south west WA user prices | Electricity prices |
 | E-26 | CSIRO for AEMO, electric vehicle projections 2026: https://www.aemo.com.au/-/media/files/major-publications/isp/2027/csiro-electric-vehicle-projections.pdf | Outside check on cars and hydrogen |
 | E-27 | NSW Government fleet guides, August 2026: https://www.energy.nsw.gov.au/sites/default/files/2026-08/DCCEEW-Electric-medium-duty-trucks_0.pdf | Electric truck and van costs |
 | E-28 | University model of truck uptake, 2026: https://arxiv.org/pdf/2610.41042 | Outside check on trucks |
 | E-29 | Prices for buses, machines, tractors, locomotives, hydrogen and renewable diesel | Links are in the input register |
+| E-30 | Treasury net zero modelling, 2025: https://treasury.gov.au/sites/default/files/2025-11/p2025-700922.pdf | Fast coal path |
+| E-31 | Australia's emissions projections 2024 and 2025: https://www.dcceew.gov.au/sites/default/files/documents/australias-emissions-projections-2024.pdf | Slow coal path. Read from search extracts; the 2025 file did not open |
+| E-32 | Resources and Energy Quarterly, September 2026: https://www.industry.gov.au/sites/default/files/2026-10/resources-and-energy-quarterly-september-2026.pdf | Export earnings by mineral |
+| E-33 | Grattan chart data and method note, 2026 | Truck kilometres by distance from base, truck life, hybrid fuel use, coal diesel. Held in the SERVO folder |
+| E-34 | Hybrid haul truck trials: https://magazine.cim.org/en/news/2026/hybrid-truck-deployed-at-caserones-mine/ | Fuel saved |
+| E-35 | Battery swap studies and Janus Electric: https://medatech.ca/fast-charging-beats-battery-swapping-for-underground-electric-haul-trucks/ | Swap cost against fast charging |
 
 ## Needed
 
@@ -104,16 +113,18 @@ Updated 23 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-13 | KILN fuel or emissions by site | Proper emissions limit test | Tom | Closed: KILN cannot export it. Heat and electricity held |
 | R-20 | Mine type for each inventory mine: open cut, underground or both | Decides which vehicles a site gets | Tom to review the lists in config/fleet_rules.yaml | To review |
 | R-22 | Fleet counts for the largest operators, such as freight, bus, waste, utilities and government | The model has too few very large fleets | Company and agency reports | To find |
-| R-23 | Split of articulated trucks between local and interstate work | The long-haul archetype mixes the two | SERVO freight routes | To ask SERVO |
-| R-24 | Truck ages or purchase years by mine | Causes about 29% of the uncertainty at a single mine | Miners, Parker Bay database (paid), dealer and contractor announcements | To find |
-| R-25 | End date of each mine plan and consent | Causes about 12% of the uncertainty at a single mine | NSW Government submission Appendix B, Queensland approvals, WA closure plans | To find |
-| R-26 | Prices of a 220 to 240 tonne diesel truck and its battery version | Cause about 24% of the national uncertainty | Dealer quote or Costmine handbook (paid) | To find |
-| R-27 | Delivered power price at mines | Causes about 6% of the national uncertainty | Power agreements, connection quotes | To find |
+| R-23 | Split of articulated trucks between local and interstate work | The long-haul archetype mixes the two | SERVO freight routes | Done with ABS shares in Grattan's note |
+| R-24 | Truck ages or purchase years by mine | Causes about 10% of the uncertainty at a single mine | Miners, Parker Bay database (paid), dealer and contractor announcements | To find |
+| R-25 | End date of each mine plan and consent | Causes about 28% of the uncertainty at a single mine, the most of any input | Queensland approvals, WA closure plans, company reserve statements | NSW held. 56 coal mines and most metal mines still to find |
+| R-26 | Prices of a 220 to 240 tonne diesel truck and its battery version | Cause about 30% of the national uncertainty | Dealer quote or Costmine handbook (paid) | To find |
+| R-27 | Delivered power price at mines | Causes about 5% of the national uncertainty | Power agreements, connection quotes | To find |
 | R-28 | Diesel by machine type at a few mines | Sets how much diesel is haulage | NSW annual reviews and greenhouse plans | To find |
 | R-29 | Parent company of each mine | The credit cap works by company | Company filings | To check |
-| R-30 | Spread of yearly distance within each truck group | One average vehicle hides the trucks that switch first | SERVO freight routes, telematics summaries, ABS vehicle use survey | To find |
+| R-30 | Spread of yearly distance within each truck group | One average vehicle hides the trucks that switch first | SERVO freight routes, telematics summaries, ABS vehicle use survey | Split in thirds by judgement; real data still to find |
 | R-31 | Cost of a trolley line per kilometre | Brings trolley into the paths | Feasibility studies, ABB, mine trials | To find |
 | R-32 | Fuel used by dozers, excavators and generators at mines | Mine support is the largest single group today | NSW annual reviews, miners' fuel systems | To find |
+| R-33 | Days of output lost when a site converts | No public figure was found | Miners who have run a trial, equipment suppliers | To ask |
+| R-34 | Yearly heat and power paths from KILN | KILN rows are held flat | Tom | To ask |
 | R-21 | Fleet counts at factories, waste sites and feedlots | None held, so those rules are untested | Company sources | To find |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.

@@ -38,23 +38,8 @@ pilbara_south_edge: -24.5
 power:
   swis: [Fimiston Operations, Newmont Boddington Gold Operation, Greenbushes Lithium Operation, Premier Coal Mine (Open Cut)]
   goldfields: [Telfer Gold Mine, Rio Tinto Weipa, GEM01, McArthur River Mine Operations]
-# Last year of mining, where published. Consents can be extended, so these are the present end dates.
-last_year:
-  Tropicana Gold Mine: 2027                             # joint venture plan
-  Mangoola: 2029                                        # NSW Government, May 2024
-  HVY01 Hunter Valley Energy Coal - CCL Facility: 2030  # NSW Government, May 2024
-  Bengalla Operations: 2039                             # NSW consent
-  Bulga Coal Complex: 2039                              # Global Energy Monitor; consent was 2035
-  Ravensworth Operations: 2039                          # Bioregional assessment
-  Hunter Valley Operations mine: 2045                   # 19-year extension reported in 2026
-  Mount Pleasant Operations: 2048                       # approval, still before the courts
-  Caval Ridge Mine: 2056                                # approved extension
-  Saraji Mine: 2055                                     # proposed
-  Peak Downs Mine: 2116                                 # proposed
-  Goonyella Broadmeadow Mine: 2053                      # as in the pilot
-  Jimblebar Mine: 2060                                  # as in the pilot
-  Olive Downs Complex: 2100                             # 80-year life
-# Everywhere else, years left are drawn from a triangle. The middle is the life of reserves plus
+# Published end dates are in closures.yaml.
+# Without a published end date, years left are drawn from a triangle. The middle is the life of reserves plus
 # measured and indicated resources, and the high end adds inferred resources, by mineral, at 2024
 # output (Geoscience Australia, 2026). The low end is half the life of reserves alone, because single
 # mines vary more than the national average (judgement). A mine that ends is not replaced by a new one.
@@ -118,3 +103,7 @@ refine:
   Year battery trucks are on sale: {kind: later, get: "First year of normal orders", where: "Trial results and maker announcements, checked twice a year"}
   Years to full rollout: {kind: later, get: "How fast supply and sites can ramp up", where: "Fortescue's rollout from 2028 is the first real test"}
   Growth in carbon price: {kind: later, get: "Safeguard unit price path", where: "2026-27 Safeguard review"}
+  Output lost while switching: {kind: now, get: "Days of output lost for each truck switched", where: "Miners' own shutdown plans; Fortescue's rollout and the BHP and Rio Tinto trials"}
+  Added cost of battery swap: {kind: now, get: "Price of a swap station and spare batteries for large trucks", where: "Chinese and Swedish suppliers; no 200 tonne swap truck is on sale yet"}
+  Hybrid kit price: {kind: now, get: "Price of a hybrid kit for a 220 tonne truck", where: "Cummins First Mode, Rolls-Royce mtu"}
+  Fuel a hybrid saves: {kind: now, get: "Fuel saved on Australian haul profiles, with and without plugging in", where: "Cummins trial at Caserones, scaled to pit depth"}

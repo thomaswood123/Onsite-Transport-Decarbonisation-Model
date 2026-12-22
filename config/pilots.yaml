@@ -9,6 +9,7 @@ pilots:
     name: Jimblebar
     what: Iron ore, Pilbara
     facility: Jimblebar Mine
+    mineral: iron
     buyer: major
     group: BHP
     power: pilbara
@@ -21,6 +22,7 @@ pilots:
     name: Goonyella Riverside
     what: Metallurgical coal, Bowen Basin
     facility: Goonyella Broadmeadow Mine
+    mineral: coal
     buyer: major
     group: BMA
     power: bowen_basin
@@ -31,6 +33,7 @@ pilots:
     name: Tropicana
     what: Gold, off-grid, run by a contractor
     facility: Tropicana Gold Mine
+    mineral: gold
     buyer: contractor
     group: AngloGold Ashanti
     power: goldfields

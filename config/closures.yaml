@@ -1,0 +1,86 @@
+# When sites shut. A closed site keeps no vehicles. Coal work that ends is not replaced. Other mines
+# that end are replaced by new ones elsewhere, so national work holds, but the named site falls.
+draws: 300                # closure draws behind the central result
+until: 2062
+# Coal output against 2026, by kind of coal. slow: Australia's emissions projections 2024 and 2025
+# (DCCEEW). fast: Treasury's net zero modelling, total coal down 42 to 51% by 2035 and 71 to 74% by
+# 2050, split between the two kinds by judgement. central: half way between.
+coal_output:
+  years: [2026, 2030, 2035, 2040, 2050, 2062]
+  thermal:
+    slow:    [1.0, 1.00, 0.72, 0.63, 0.50, 0.40]
+    central: [1.0, 0.92, 0.53, 0.43, 0.31, 0.22]
+    fast:    [1.0, 0.84, 0.35, 0.24, 0.12, 0.05]
+  metallurgical:
+    slow:    [1.0, 1.02, 1.00, 0.98, 0.90, 0.82]
+    central: [1.0, 0.97, 0.83, 0.77, 0.67, 0.58]
+    fast:    [1.0, 0.92, 0.67, 0.56, 0.45, 0.33]
+# Mines that sell mainly thermal coal, on general knowledge. Every other coal mine is metallurgical.
+thermal: [HVY01 Hunter Valley, Hunter Valley Operations, Warkworth, Bulga Coal, Carmichael, Maules Creek, Ravensworth, Batchfire, Boggabri, Rolleston, Bengalla, Moolarben, Mt Owen, United Coal, Wilpinjong, Clermont, Mount Pleasant, Mangoola, Premier Coal, "Rix's Creek", Blair Athol, Meandu, New Acland, Cameby Downs, Tarrawonga, Ewington, Newlands, Vickery, Kogan Creek, Bloomfield, Commodore, Muswellbrook, Ulan, Invincible, Mandalong, Ensham, Werris Creek, Narrabri, Wambo, Springvale, Clarence, Liddell, Newstan, Myuna, Charbon, AIRLY, Mannering, Collinsvile, Meteor Downs]
+# Last year of mining or operation, [low, middle, high]. NSW: consent end in the NSW Government's table
+# of May 2024, with the proposed date as the high end, or eight more years where none is proposed,
+# because consents are often extended.
+known:
+  HVY01 Hunter Valley Energy Coal - CCL Facility: [2030, 2030, 2030]   # BHP
+  Wilpinjong Coal Mine: [2031, 2033, 2041]
+  Maules Creek Open Cut Mine: [2032, 2034, 2045]
+  Rix's Creek Mine: [2033, 2035, 2049]
+  Boggabri Coal Minesite: [2034, 2036, 2044]
+  Warkworth Mine: [2035, 2037, 2045]
+  Mt Owen Glendell Complex: [2035, 2037, 2045]
+  Moolarben Coal Mine (Open Cut & Underground): [2036, 2038, 2046]
+  Bengalla Operations: [2037, 2039, 2047]
+  Bulga Coal Complex: [2037, 2039, 2047]
+  Ravensworth Operations: [2037, 2039, 2047]
+  United Coal Mine: [2039, 2041, 2049]
+  Mount Pleasant Operations: [2036, 2048, 2048]     # approval still before the courts
+  Hunter Valley Operations mine: [2035, 2045, 2045]
+  Mangoola: [2029, 2029, 2031]
+  Werris Creek No 2 Coal Mine: [2026, 2032, 2032]
+  Metropolitan Colliery: [2030, 2032, 2040]
+  Myuna Colliery: [2030, 2032, 2040]
+  TAHMOOR COAL MINE: [2031, 2033, 2041]
+  Ulan Coal Mine: [2033, 2033, 2035]
+  Ashton Coal Mine (Underground): [2033, 2035, 2043]
+  CENTENNIAL AIRLY MINE: [2035, 2037, 2045]
+  Mandalong Mine: [2038, 2040, 2048]
+  APN01 Appin Colliery - ICH Facility: [2039, 2041, 2049]
+  Wambo Coal Mine: [2040, 2042, 2050]
+  Narrabri Underground Mine: [2042, 2044, 2052]
+  Maxwell Underground Mine: [2045, 2047, 2055]
+  Hail Creek Mine: [2035, 2038, 2040]               # approved to 2038; IEA has 2040
+  Clermont Coal Operations: [2027, 2027, 2031]      # GlobalData
+  South Walker Creek: [2032, 2048, 2048]            # extension under federal assessment
+  Newlands Coal Complex including Newlands Northern UG: [2028, 2030, 2032]   # mining ended 2023, rehabilitation to 2030
+  Premier Coal Mine (Open Cut): [2029, 2030, 2033]  # WA leaves coal power by 2030
+  Ewington Mine: [2026, 2030, 2031]                 # GlobalData has 2026
+  Meandu Mine: [2034, 2037, 2041]                   # feeds Tarong
+  Kogan Creek Mine: [2036, 2042, 2046]              # feeds Kogan Creek power station
+  Commodore Coal Mine: [2040, 2051, 2055]           # feeds Millmerran
+  Caval Ridge Mine: [2045, 2056, 2062]
+  Saraji Mine: [2040, 2055, 2062]
+  Goonyella Broadmeadow Mine: [2045, 2053, 2062]
+  Peak Downs Mine: [2050, 2062, 2062]
+  Olive Downs Complex: [2050, 2062, 2062]
+  Tropicana Gold Mine: [2027, 2027, 2029]
+  Yandicoogina Mine: [2036, 2039, 2045]             # trade list, at least 2039
+  Christmas Creek Mine: [2031, 2036, 2050]          # trade list has 2031; reserves suggest longer
+  Jimblebar Mine: [2050, 2060, 2062]
+# Coal power stations, on owners' dates given to the market operator, July 2026.
+power_stations:
+  EnergyAustralia Yallourn: 2028
+  Eraring Power Station: 2029
+  Gladstone Power Station: 2029
+  Bayswater Power Station: 2033
+  Vales Point Power Station: 2033
+  AGL Loy Yang: 2035
+  Tarong Power Station: 2037
+  Tarong North PS: 2037
+  Mount Piper Power Station: 2040
+  Kogan Creek Power Station: 2042
+  Stanwell Power Station: 2046
+  Loy Yang B Power Station: 2047
+  Millmerran Power: 2051
+  Callide Power Station (A & B): 2031
+  Muja Power Station: 2030
+  Bluewaters Power Station No 1&2: 2030

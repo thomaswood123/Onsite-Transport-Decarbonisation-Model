@@ -16,24 +16,24 @@ def table(**change):
     d = {"facility": ["A", "B"], "central": [70.0, 30.0], "low": [60.0, 20.0],
          "high": [90.0, 45.0], "diesel_ml": [120.0, 50.0], "group": ["BHP", "Small"],
          "over_cap": [True, False], "region": ["pilbara", "bowen_basin"],
-         "buyer": ["major", "contractor"], "life_low": 2060.0, "life_mid": 2060.0,
+         "buyer": ["major", "contractor"], "mineral": ["iron", "coal"], "life_low": 2060.0, "life_mid": 2060.0,
          "life_high": 2060.0}
     return pd.DataFrame(d | change)
 
 
-def sim(run="current", m=None, u=None):
+def sim(run="current", m=None, u=None, **more):
     m = table() if m is None else m
     runs = POL["runs"] | CFG["extra_runs"]
-    return mn.simulate(m, mn.settle(m, u, REG, SHARE, CFG, A), runs[run], POL, CHOICE, CFG)
+    return mn.simulate(m, mn.settle(m, u, REG, SHARE, CFG, A), runs[run] | more, POL, CHOICE, CFG)
 
 
 @pytest.mark.parametrize("run", ["current", "tax_cap", "carbon", "both"])
 def test_fast_version_matches_the_one_mine_version(run):
-    m, o = table(), sim(run)
+    m, o = table(), sim(run, battery_only=True)
     v = lv.pick(REG, {})
     for i, r in enumerate(m.itertuples()):
         p = {"trucks": r.central, "ml": r.diesel_ml * SHARE["central"], "buyer": r.buyer,
-             "group": r.group, "power": r.region, "safeguard": True, "last_year": 2060,
+             "group": r.group, "power": r.region, "safeguard": True, "mineral": r.mineral, "last_year": 2060,
              "due": [{"trucks": "rest", "from": 2027, "to": 2040}]}
         d = lv.simulate(p, v, POL["runs"][run], POL, {"BHP": 1000.0, "Small": 1.0}, A, 2026, 2050)
         assert o["battery"][0, i] == pytest.approx(d.battery_work.to_numpy(), abs=1e-6)
@@ -57,7 +57,7 @@ def test_early_replacement_matches_too():
         def diesel(self, y, fuel, carbon, capital=True):
             return {"x": 3.0 if capital else 2.0}
 
-        def battery(self, price):
+        def battery(self, price, left):
             return {"x": 1.0}
     d = engine.run({"trucks": 70.0, "due": [{"trucks": "rest", "from": 2027, "to": 2040}],
                     "last_year": 2060, "available": 2031, "suitable": 1.0}, Fake(),
@@ -70,7 +70,8 @@ def test_trucks_are_never_lost_and_closed_mines_have_none():
     m = table(life_low=[2035.0, 2060.0], life_mid=[2035.0, 2060.0], life_high=[2035.0, 2060.0])
     u = mn.sample(m, REG, SHARE, CFG, 50, np.random.default_rng(3))
     o = sim("both", m, u)
-    n = o["battery"] + o["diesel"]
+    n = o["work"]
+    assert min(o[k].min() for k in ("diesel", "battery", "swap", "hybrid")) > -1e-6
     assert np.ptp(n[:, 1], axis=1) == pytest.approx(0, abs=1e-6)
     assert n[:, 0, 10:] == pytest.approx(0) and (n[:, 0, :10] > 0).all()
 

@@ -36,6 +36,7 @@ class Truck:
     rate: float
     t_per_litre: float
     power: float             # A$ per MWh
+    lost: float = 0.0        # output lost while one truck is switched, A$ million
 
     def diesel(self, year: int, fuel, carbon, capital: bool = True) -> dict[str, float]:
         """fuel(year) in A$ per litre after tax credits; carbon(year) in A$ per tonne."""
@@ -47,11 +48,13 @@ class Truck:
             * levelised(carbon, year, self.life, self.rate) / 1e6,
             "charging": 0.0}
 
-    def battery(self, price: float) -> dict[str, float]:
+    def battery(self, price: float, left: float = 99) -> dict[str, float]:
+        """left: years the site has to run. Costs sunk in the site must be paid back by then."""
         n = 1 + self.extra
         return {
             "truck": n * price * annuity(self.rate, self.life),
             "energy": self.kwh * (self.power / 1000 + self.wear) / 1e6,
             "maintenance": n * self.maintenance * (1 - self.maintenance_saving),
             "carbon": 0.0,
-            "charging": n * self.charger * annuity(self.rate, CHARGER_LIFE)}
+            "charging": n * self.charger * annuity(self.rate, max(1, min(CHARGER_LIFE, left))),
+            "lost output": self.lost * annuity(self.rate, max(1, min(self.life, left)))}

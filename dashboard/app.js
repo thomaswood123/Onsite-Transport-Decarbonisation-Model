@@ -3,7 +3,7 @@ const unpack = {description: 'Turns a table stored by column into rows.', fn: ({
   columns: answer.columns,
   data: answer.cells.map((c) => Object.fromEntries(answer.columns.map((k, i) => [k, c[i]]))),
 })};
-for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet', 'pilot_years', 'pilot_ranges', 'mines_years', 'mines_sites', 'paths_groups', 'site_paths']) dash.loader(id, unpack);
+for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet', 'pilot_years', 'pilot_ranges', 'mines_years', 'mines_sites', 'paths_groups', 'site_paths', 'coal_mines']) dash.loader(id, unpack);
 
 dash.calc('ranking', {
   title: 'Sites ranked by evidence', description: 'Each site with its two best sources.',
@@ -692,7 +692,7 @@ dash.draw('pilot-chart', (n) => {
     show(e, String(yr), ...lines.map((l) => `${RUNS[l.k]}: ${d3.format('.0%')(l.v.find((r) => r.year === yr).battery_share)}`), `Likely range, ${RUNS[run].replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}: ${d3.format('.0%')(b.p10)} to ${d3.format('.0%')(b.p90)}`);
   }).on('pointerleave', () => { hide(); rule.style('visibility', 'hidden'); });
 });
-const COST = {truck: 'Truck', energy: 'Fuel or electricity', maintenance: 'Maintenance', carbon: 'Carbon', charging: 'Charging equipment'};
+const COST = {truck: 'Truck', energy: 'Fuel or electricity', maintenance: 'Maintenance', carbon: 'Carbon', charging: 'Charging equipment', 'lost output': 'Lost output'};
 dash.draw('pilot-cost', (n) => {
   if (!ok('pilot_costs')) return failed(n, 'pilot_costs');
   const {svg, show, hide, w} = frame(n), rows = forPilot('pilot_costs', pilotPick.run.value), parts = Object.keys(COST);
@@ -751,6 +751,7 @@ dash.draw('pilot-rows', (n) => {
 
 // ---------- all large mines ----------
 const CASES = {...RUNS, fast: 'Four-year ramp-up', fast_cap: 'Cap and four-year ramp-up', hold: 'Old trucks kept four more years', no_plan: 'Without the Fortescue plan'};
+const TRUCK = {diesel: 'Diesel', battery: 'Fixed charging', swap: 'Battery swap', hybrid: 'Plug-in hybrid', hydrogen: 'Hydrogen'};
 const REGIONS = {bowen_basin: 'East coast grid', pilbara: 'Pilbara', goldfields: 'Off the grid', swis: 'South west WA grid'};
 const casePick = document.querySelector('#mine-run'), regionPick = document.querySelector('#mine-region');
 casePick?.addEventListener('change', () => dash.draw('mine-chart'));
@@ -822,14 +823,14 @@ dash.draw('refine-rows', (n) => {
 dash.draw('mine-rows', (n) => {
   const z = (v) => (v === null ? DASH : d3.format('.0%')(v)), gap = d3.format('+.0%');
   const rows = ok('mines_sites') ? dash.data('mines_sites').data.filter((r) => !regionPick.value || r.region === regionPick.value) : [];
-  n.replaceChildren(...rows.map((r) => el('tr', {'data-key': r.site_id}, td(r.facility), td(r.owners), td(REGIONS[r.region]), td(F.int(r.trucks), 'n'), td(F.int(r.due_early), 'n'), td(gap(r.gap_current), 'n'), td(gap(r.gap_tax_cap), 'n'),
-    td(z(r.share_current_2040), 'n'), td(z(r.share_tax_cap_2040), 'n'), td(z(r.share_current_2050), 'n'), td(z(r.share_tax_cap_2050), 'n'), td(r.learn_first))));
+  n.replaceChildren(...rows.map((r) => el('tr', {'data-key': r.site_id}, td(r.facility), td(r.owners), td(REGIONS[r.region]), td(F.int(r.trucks), 'n'), td(r.last_year > 2055 ? 'After 2055' : String(r.last_year), 'n'), td(z(r.open_2040), 'n'), td(F.d1(r.lost_each_m), 'n'), td(TRUCK[r.cheapest]), td(gap(r.gap_current), 'n'), td(gap(r.gap_tax_cap), 'n'),
+    td(z(r.share_current_2040), 'n'), td(z(r.share_tax_cap_2040), 'n'), td(z(r.hybrid_2040), 'n'), td(z(r.share_current_2050), 'n'), td(r.learn_first))));
 });
 
 // ---------- paths to 2050 ----------
-const PLANS = {current: 'Current settings', tax_cap: 'Fuel tax credit cap', carbon: '$88 carbon price', voucher: 'Electric truck vouchers', clean_fuel: '10% renewable diesel mandate', all: 'All four together'};
+const PLANS = {current: 'Current settings', tax_cap: 'Fuel tax credit cap', carbon: '$88 carbon price', voucher: 'Electric truck vouchers', clean_fuel: '10% renewable diesel mandate', network: 'SERVO highway program', all: 'All five together'};
 const planPick = document.querySelector('#path-run');
-planPick?.addEventListener('change', () => { dash.draw('path-chart'); dash.draw('left-chart'); });
+planPick?.addEventListener('change', () => { dash.draw('path-chart'); dash.draw('left-chart'); dash.draw('mix-chart'); });
 dash.draw('path-chart', (n) => {
   if (!ok('paths_total')) return failed(n, 'paths_total');
   const {svg, show, hide, w} = frame(n), h = 320, run = planPick.value, all = d3.group(dash.data('paths_total').data, (r) => r.run);
@@ -862,7 +863,7 @@ dash.draw('path-chart', (n) => {
 dash.draw('left-chart', (n) => {
   if (!ok('paths_groups')) return failed(n, 'paths_groups');
   const {svg, show, hide, w} = frame(n), row = 34, all = dash.data('paths_groups').data.filter((r) => r.run === planPick.value), at = d3.group(all, (r) => r.move);
-  const rows = [...at.values()].map((g) => ({name: g[0].name, now: g.find((r) => r.year === 2026).mt, then: g.find((r) => r.year === 2050).mt, mid: g.find((r) => r.year === 2040).mt, share: g.find((r) => r.year === 2050).battery_share})).sort((a, b) => b.then - a.then).slice(0, 16);
+  const rows = [...at.values()].map((g) => ({name: g[0].name, now: g.find((r) => r.year === 2026).mt, then: g.find((r) => r.year === 2050).mt, mid: g.find((r) => r.year === 2040).mt, share: g.find((r) => r.year === 2050)})).sort((a, b) => b.then - a.then).slice(0, 16);
   const left = Math.min(w * 0.46, widest(svg, rows.map((r) => r.name)) + 14), h = rows.length * row + 10, x = d3.scaleLinear([0, d3.max(rows, (r) => Math.max(r.now, r.then))], [left, w - 44]);
   svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Emissions by kind of work in 2026 and 2050');
   const g = svg.selectAll('g.r').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * row})`);
@@ -872,21 +873,55 @@ dash.draw('left-chart', (n) => {
     g.append('rect').attr('x', left).attr('y', 3 + i * 13).attr('height', 11).attr('rx', 2).attr('width', (d) => Math.max(1, x(d[k]) - left)).style('fill', i ? dash.colors[0] : 'var(--cds-chart-muted)');
     g.append('text').attr('class', 'm').attr('x', (d) => Math.max(left + 1, x(d[k])) + 5).attr('y', 12 + i * 13).text((d) => F.d1(d[k]));
   });
-  g.append('rect').attr('width', w).attr('height', row).style('fill', 'transparent').on('pointermove', (e, d) => show(e, d.name, `2026: ${F.d1(d.now)} Mt`, `2040: ${F.d1(d.mid)} Mt`, `2050: ${F.d1(d.then)} Mt`, ...(d.share === null ? [] : [`On batteries in 2050: ${F.pct(d.share)}`]))).on('pointerleave', hide);
+  g.append('rect').attr('width', w).attr('height', row).style('fill', 'transparent').on('pointermove', (e, d) => show(e, d.name, `2026: ${F.d1(d.now)} Mt`, `2040: ${F.d1(d.mid)} Mt`, `2050: ${F.d1(d.then)} Mt`, ...(d.share.battery === null ? [] : [`On batteries in 2050: ${F.pct(d.share.battery + d.share.swap)}`, `Hybrids in 2050: ${F.pct(d.share.hybrid)}`]))).on('pointerleave', hide);
   n.append(legend([['2026', 'var(--cds-chart-muted)'], ['2050', dash.colors[0]]]));
 });
 dash.draw('score-rows', (n) => {
   const m = (v, f = '.1f') => (v === null || v === undefined ? DASH : d3.format(f)(Math.abs(v) < 0.05 ? 0 : v).replace('\u2212', '-'));
   const rows = ok('paths_policy') ? dash.data('paths_policy').data.filter((r) => r.run !== 'current').sort((a, b) => b.cut_mt - a.cut_mt) : [];
   n.replaceChildren(...rows.map((r) => el('tr', {'data-key': r.run}, td(PLANS[r.run]), td(F.int(r.cut_mt), 'n'), td(F.d1(r.cut_2040_mt), 'n'), td(m(r.public_bn), 'n'), td(m(r.fuel_bn), 'n'),
-    td(['voucher'].includes(r.run) ? m(r.public_per_t, ',.0f') : DASH, 'n'), td(['clean_fuel'].includes(r.run) ? m(r.fuel_per_t, ',.0f') : DASH, 'n'))));
+    td(['voucher', 'network'].includes(r.run) ? m(r.public_per_t, ',.0f') : DASH, 'n'), td(['clean_fuel'].includes(r.run) ? m(r.fuel_per_t, ',.0f') : DASH, 'n'))));
+});
+const MIX = [['battery', 'Fixed charging', 0], ['swap', 'Battery swap', 2], ['hybrid', 'Plug-in hybrid', 3], ['hydrogen', 'Hydrogen', 1], ['diesel', 'Diesel', null]];
+const mixInk = (i) => (i === null ? 'var(--cds-chart-muted)' : dash.colors[i]);
+const mixYear = document.querySelector('#mix-year');
+mixYear?.addEventListener('change', () => dash.draw('mix-chart'));
+dash.draw('mix-chart', (n) => {
+  if (!ok('paths_groups')) return failed(n, 'paths_groups');
+  const {svg, show, hide, w} = frame(n), row = 28, z = d3.format('.0%');
+  const rows = dash.data('paths_groups').data.filter((r) => r.run === planPick.value && r.year === +mixYear.value && r.battery !== null)
+    .map((r) => ({...r, diesel: Math.max(0, 1 - r.battery - r.swap - r.hybrid - r.hydrogen)})).sort((a, b) => a.diesel - b.diesel);
+  const left = Math.min(w * 0.46, widest(svg, rows.map((r) => r.name)) + 14), h = rows.length * row + 6, x = d3.scaleLinear([0, 1], [left, w - 10]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', `What each kind of work runs on in ${mixYear.value}`);
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * row})`);
+  g.append('text').attr('x', left - 10).attr('y', 18).attr('text-anchor', 'end').text((d) => d.name)
+    .each(function (d) { let t = d.name; while (this.getComputedTextLength() > left - 12 && t.length > 4) { t = t.slice(0, -2); this.textContent = `${t}\u2026`; } });
+  g.each(function (d) {
+    let at = 0;
+    for (const [k, , c] of MIX) {
+      const v = d[k], a = x(at), b = x(at + v);
+      if (b - a > 2.5) d3.select(this).append('rect').attr('x', a).attr('y', 5).attr('height', 18).attr('width', b - a - 2).attr('rx', 2).style('fill', mixInk(c));
+      at += v;
+    }
+  });
+  g.append('rect').attr('width', w).attr('height', row).style('fill', 'transparent').on('pointermove', (e, d) => show(e, `${d.name}, ${d.year}`, ...MIX.map(([k, t]) => `${t}: ${z(d[k])}`))).on('pointerleave', hide);
+  n.append(legend(MIX.map(([, t, c]) => [t, mixInk(c)])));
+});
+dash.draw('coal-rows', (n) => {
+  const z = (v) => d3.format('.0%')(v), rows = ok('coal_mines') ? dash.data('coal_mines').data : [];
+  n.replaceChildren(...rows.map((r) => el('tr', {'data-key': r.site_id}, td(r.facility), td(r.kind === 'thermal' ? 'Thermal' : 'Metallurgical'), td(F.int(r.diesel_ml), 'n'), td(r.last_year ? (r.last_year > 2055 ? 'After 2055' : String(r.last_year)) : DASH, 'n'),
+    td(z(r.open_2030), 'n'), td(z(r.open_2035), 'n'), td(z(r.open_2040), 'n'), td(z(r.open_2050), 'n'))));
+});
+dash.draw('test-rows', (n) => {
+  const m = (v) => (Math.abs(v) < 0.05 ? '0.0' : d3.format('+.1f')(v)), rows = ok('paths_tests') ? [...dash.data('paths_tests').data].sort((a, b) => b.change_total - a.change_total) : [];
+  n.replaceChildren(...rows.map((r) => el('tr', {'data-key': r.run}, td(r.name), td(m(r.change_2035), 'n'), td(m(r.change_2050), 'n'), td(m(r.change_total), 'n'))));
 });
 dash.draw('group-rows', (n) => {
-  const gap = (v) => (v === null || v === undefined ? DASH : Math.abs(v) < 0.005 ? 'Equal' : d3.format('+.0%')(v)), z = (v) => (v === null || v === undefined ? DASH : d3.format('.0%')(v));
-  const rows = ok('paths_costs', 'paths_groups') ? [...dash.data('paths_costs').data].sort((a, b) => a.gap_2026 - b.gap_2026) : [], g = rows.length ? dash.data('paths_groups').data.filter((r) => r.run === 'current') : [];
-  const s = (m, y) => g.find((r) => r.move === m && r.year === y)?.battery_share;
-  n.replaceChildren(...rows.map((r) => el('tr', {'data-key': r.move}, td(r.name), td(gap(r.gap_2026), 'n'), td(gap(r.gap_2035), 'n'), td(r.cheaper_from ? (r.cheaper_from === 2026 ? 'Now' : String(r.cheaper_from)) : 'After 2050', 'n'), td(gap(r.hydrogen_gap_2035), 'n'),
-    ...[2030, 2040, 2050].map((y) => td(z(s(r.move, y)), 'n')))));
+  const when = (y) => (y === 2026 ? 'Now' : y > 2050 ? 'After 2050' : String(y));
+  const gap = (v) => (v === null || v === undefined ? DASH : Math.abs(v) < 0.005 ? 'Equal' : d3.format('+.0%')(v)), z = (v) => (v < 0.005 ? '<1%' : d3.format('.0%')(v));
+  const rows = ok('paths_costs') ? [...dash.data('paths_costs').data].sort((a, b) => a.battery_2035 - b.battery_2035) : [];
+  n.replaceChildren(...rows.map((r) => el('tr', {'data-key': `${r.move},${r.band}`}, td(r.name), td(r.cheapest), ...['battery_2035', 'swap_2035', 'hybrid_2035', 'hydrogen_2035', 'battery_2045'].map((k) => td(gap(r[k]), 'n')),
+    td(when(r.cheaper_from ?? 9999), 'n'), td(r.cheaper_from_hard ? when(r.cheaper_from_hard) : DASH, 'n'), td(z(r.lost_share), 'n'))));
 });
 dash.draw('site-path', (n) => {
   if (!ok('site_paths', 'sites')) return failed(n, 'site_paths');
@@ -904,10 +939,10 @@ dash.draw('site-path', (n) => {
   for (const [p, c] of [['c', 'var(--cds-text-secondary)'], ['a', dash.colors[0]]]) {
     svg.append('path').attr('d', d3.line((q) => x(q), (q) => y((r[`${p}${q}`] ?? 0) / k))(years)).style('fill', 'none').style('stroke', c).style('stroke-width', 2.5);
     svg.selectAll(`circle.${p}`).data(years).join('circle').attr('cx', (q) => x(q)).attr('cy', (q) => y((r[`${p}${q}`] ?? 0) / k)).attr('r', 4).style('fill', c)
-      .on('pointermove', (e, q) => show(e, String(q), `Current settings: ${F.int(r[`c${q}`])} t`, `All four policies: ${F.int(r[`a${q}`])} t`)).on('pointerleave', hide);
+      .on('pointermove', (e, q) => show(e, String(q), `Current settings: ${F.int(r[`c${q}`])} t`, `All five policies: ${F.int(r[`a${q}`])} t`)).on('pointerleave', hide);
   }
-  n.append(legend([['Current settings', 'var(--cds-text-secondary)'], ['All four policies', dash.colors[0]]]));
-  n.append(el('p', {class: 'ot-muted ot-small', text: `${k === 1000 ? 'Thousand tonnes' : 'Tonnes'} of CO2-e a year.${r.c2050 === 0 ? ' Mining is assumed to have ended by 2050.' : ''} Charging would need about ${F.d1(r.g2040 ?? 0)} GWh in 2040 and ${F.d1(r.g2050 ?? 0)} GWh in 2050. Low confidence for any single site.`}));
+  n.append(legend([['Current settings', 'var(--cds-text-secondary)'], ['All five policies', dash.colors[0]]]));
+  n.append(el('p', {class: 'ot-muted ot-small', text: `${k === 1000 ? 'Thousand tonnes' : 'Tonnes'} of CO2-e a year.${(r.o2050 ?? 1) < 0.995 ? ` The line allows for closure: the chance the site is still open is ${d3.format('.0%')(r.o2035)} in 2035 and ${d3.format('.0%')(r.o2050)} in 2050.` : ''}${r.lost_each_m ? ` Each haul truck switched to fixed charging costs about $${F.d2(r.lost_each_m)} million in lost revenue, or $${F.int(r.lost_m)} million for this mine by 2050 on current settings.` : ''} Charging would need about ${F.d1(r.g2040 ?? 0)} GWh in 2040 and ${F.d1(r.g2050 ?? 0)} GWh in 2050. Low confidence for any single site.`}));
 });
 
 dash.draw('road-chart', (n) => {

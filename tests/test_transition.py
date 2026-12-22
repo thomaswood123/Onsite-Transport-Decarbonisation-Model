@@ -39,9 +39,15 @@ def test_s_curve_matches_the_haul_truck_engine():
 def test_stock_adds_up_every_year():
     size = np.linspace(1, 1.5, 25)[None].repeat(len(MOVES), 0)
     o = sim(size=size)
-    total = o["diesel"] + o["battery"] + o["hydrogen"]
+    total = o["diesel"] + sum(o[k] for k in tr.OPTIONS)
     assert total[0] == pytest.approx(size)
-    assert min(o[k].min() for k in ("diesel", "battery", "hydrogen")) > -1e-9
+    assert min(o[k].min() for k in ("diesel", *tr.OPTIONS)) > -1e-9
+
+
+def test_shrinking_work_leaves_no_spare_vehicles():
+    size = np.linspace(1, 0.1, 25)[None].repeat(len(MOVES), 0)
+    o = sim(size=size)
+    assert (o["diesel"] + sum(o[k] for k in tr.OPTIONS))[0] == pytest.approx(size)
 
 
 def test_first_year_burns_todays_fuel():
@@ -61,7 +67,7 @@ def test_diesel_cost_by_hand():
 def test_policies_reach_only_who_they_should():
     g = groups(["mine_support", "mine_support", "local_freight"], over_cap=[True, False, False],
                safeguard=[True, True, False])
-    a = {r: sim(r, g)["battery"][0, :, -1] for r in CFG["runs"]}
+    a = {r: sim(r, g)["electric"][0, :, -1] for r in CFG["runs"]}
     assert a["tax_cap"][0] > a["current"][0]
     assert a["tax_cap"][1:] == pytest.approx(a["current"][1:])
     assert (a["carbon"][:2] > a["current"][:2]).all() and a["carbon"][2] == pytest.approx(a["current"][2])
@@ -90,7 +96,9 @@ def test_site_fuel_is_split_without_loss():
         "road_rail_ml": [0, 0, 0, 90.0], "anzsic": ["60", "080", "211", "471"], "source_list": "Safeguard",
         "responsible_emitter": ["BHP IRON ORE", "Small", "Small", "Rail Co"]})
     classes = pd.DataFrame({"site_id": ["b"], "site_class": ["underground"]})
-    s = tr.site_groups(master, classes, set(), config("archetypes"), config("mines"), {"BHP"})
+    ends = pd.DataFrame({"site_id": ["a", "b"], "kind": ["thermal", "gold"]})
+    s = tr.site_groups(master, classes, set(), config("archetypes"), config("mines"), {"BHP"}, ends)
+    assert s.groupby("site_id").kind.first().to_dict() == {"a": "coal", "b": "mine", "c": "", "d": ""}
     assert s.groupby("site_id").ml.sum().to_dict() == pytest.approx({"a": 100, "b": 40, "c": 7, "d": 90})
     assert set(s[s.site_id.eq("a")].move) == {"large_haul", "mine_support"}
     assert s.set_index("site_id").over_cap["a"].all() and not s.set_index("site_id").over_cap["b"].any()
@@ -110,3 +118,79 @@ def test_ledger_rows_and_limit():
     low = pd.DataFrame({"site_id": ["a"], "calendar_year": [2030], "limit_t": [2000.0]})
     assert len(ledger.problems(t, low)) == 1
     assert ledger.problems(t, low.assign(limit_t=2710.0)).empty
+
+
+def one(v):
+    return np.full((1, 1, 1), float(v))
+
+
+def test_a_copy_of_an_option_wins_no_extra_buyers():
+    ones, cost = one(1), {"diesel": one(100), "battery": one(98)}
+    alone = options.split(cost, {"battery": ones}, {"battery": ones}, 0.08)
+    both = options.split(cost | {"swap": one(98)}, {"battery": ones, "swap": ones},
+                         {"battery": ones, "swap": ones}, 0.08)
+    assert (both["battery"] + both["swap"]).item() == pytest.approx(alone["battery"].item())
+    assert both["swap"].item() == pytest.approx(both["battery"].item())
+
+
+def test_buyers_held_back_by_supply_take_the_next_best():
+    ones, cost = one(1), {"diesel": one(100), "battery": one(80), "hybrid": one(95), "swap": one(1e9)}
+    suits = {"battery": ones, "hybrid": ones, "swap": one(0)}
+    free = options.split(cost, suits, {"battery": ones, "hybrid": ones, "swap": ones}, 0.08)
+    held = options.split(cost, suits, {"battery": one(0.1), "hybrid": ones, "swap": ones}, 0.08)
+    assert held["battery"].item() == pytest.approx(0.1)
+    assert held["hybrid"].item() > free["hybrid"].item()
+    assert sum(v.item() for v in held.values()) == pytest.approx(1)
+
+
+def test_no_option_does_work_it_does_not_suit():
+    ones, cost = one(1), {"diesel": one(100), "battery": one(50), "swap": one(50), "hybrid": one(60)}
+    s = options.split(cost, {"battery": one(0.3), "swap": one(0.5), "hybrid": one(0.9)},
+                      dict.fromkeys(("battery", "swap", "hybrid"), ones), 0.08)
+    assert s["battery"].item() < 0.3 and (s["battery"] + s["swap"]).item() <= 0.5
+    assert s["diesel"].item() == pytest.approx(0.1, abs=0.02)
+
+
+def test_distance_split_keeps_trucks_and_fuel():
+    g = groups(["local_freight", "long_freight", "trains"], named=False, kind="", band="", use=1.0)
+    d = tr.by_distance(g, REG)
+    assert d.groupby("move").ml.sum().to_dict() == pytest.approx(dict.fromkeys(g.move, 10.0))
+    assert d.groupby("move").vehicles.sum().to_dict() == pytest.approx(dict.fromkeys(g.move, 100.0))
+    each = d.ml * 1000 / d.vehicles
+    assert (each / d.kl_each).round(6).nunique() == 1
+    near = d[d.move.eq("local_freight") & d.band.eq("near")].ml.sum() / 10
+    assert near == pytest.approx(REG["truck_distance"]["value"]["near"]["rigid"])
+
+
+def test_long_trips_take_their_electric_share_from_servo():
+    g = tr.by_distance(groups(["long_freight"], named=False, kind="", band="", use=1.0), REG)
+    e = np.linspace(0, 0.2, 25)
+    servo = {"current": {"articulated": np.array([0 * e, e, 2 * e])}}
+    o = tr.simulate(g, np.ones((len(g), 25)), REG, CFG["runs"]["current"], POL, CFG, servo=servo)
+    far = g.band.eq("far").to_numpy()
+    assert o["electric"][0, far] == pytest.approx(np.tile(e, (far.sum(), 1)))
+    assert (o["diesel"] + sum(o[k] for k in tr.OPTIONS))[0] == pytest.approx(1)
+
+
+def test_lost_output_slows_the_switch_and_counts_revenue():
+    g = groups(["ug_haul"])
+    size = np.ones((1, 25))
+    a, b = (tr.simulate(g, size, REG, r, POL, CFG) for r in ({}, {"lost": "none"}))
+    assert a["electric"][0, 0, -1] < b["electric"][0, 0, -1]
+    assert a["lost_m"].sum() > 0 and b["lost_m"].sum() == 0
+
+
+def test_renewable_diesel_costs_what_tom_set():
+    z = tr.costs(groups(["trains"]), REG, {}, POL, CFG)[1]
+    assert z["dearer"][0, 0] == pytest.approx(3.50 - REG["diesel_price"]["value"]["central"])
+
+
+def test_kiln_rows_fall_as_a_site_shuts():
+    m = pd.DataFrame({"site_id": ["a"], "npi_facility_ids": ["1"], "sa2_code": [101]})
+    k = pd.DataFrame({"site_id": ["a"], "main_fuel": ["coal"], "heat_tj": [80.0], "kiln_t": [9000.0],
+                      "electricity_gwh": [10.0]})
+    open_ = pd.DataFrame([[1.0, 0.5]], index=["a"])
+    t = ledger.kiln_rows(k, m, open_, {"heat_efficiency": 0.8}, 0.4, [2026, 2027], 2026)
+    h = t[t.activity.eq("process_heat")].set_index("calendar_year")
+    assert h.energy_tj.to_dict() == pytest.approx({2026: 100.0, 2027: 50.0})
+    assert list(t.columns) == ledger.FIELDS

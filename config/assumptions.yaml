@@ -425,14 +425,14 @@
     yard_handling:  {price: 60, extra: [0.00, 0.15, 0.30], fall: 0.05, on_sale: 2010, suits: [0.85, 0.95], kwh: 3.0, upkeep: 0.05, saving: 0.35, charger: 6, power: depot, turnover: 12, pay: 7, now: 0.40, credit: off_road, ramp: 12, buyer: transport}
     ug_crew:        {price: 120, extra: [0.25, 0.40, 0.70], fall: 0.05, on_sale: 2024, suits: [0.60, 0.95], kwh: 2.8, upkeep: 0.10, saving: 0.30, charger: 20, power: site, turnover: 7, pay: 7, now: 0.01, credit: off_road, ramp: 12, buyer: contractor}
     trains:         {price: 4500, extra: [0.35, 0.50, 0.80], fall: 0.04, on_sale: 2030, suits: [0.20, 0.60], kwh: 4.0, upkeep: 0.05, saving: 0.25, charger: 800, power: site, turnover: 28, pay: 20, now: 0.0, credit: off_road, ramp: 16, buyer: major}
-    long_freight:   {price: 265, extra: [0.55, 0.87, 1.10], fall: 0.06, on_sale: 2025, suits: [0.30, 0.85], kwh: 3.0, upkeep: 0.09, saving: 0.30, charger: 150, power: road, turnover: 15, pay: 7, now: 0.001, credit: on_road, ramp: 16, buyer: transport}
+    long_freight:   {price: 265, extra: [0.55, 0.87, 1.10], fall: 0.06, on_sale: 2025, suits: [0.30, 0.85], kwh: 3.0, upkeep: 0.09, saving: 0.30, charger: 150, power: road, turnover: 20, pay: 7, now: 0.001, credit: on_road, ramp: 16, buyer: transport}
     country_stores: {price: 265, extra: [0.55, 0.87, 1.10], fall: 0.06, on_sale: 2025, suits: [0.05, 0.60], kwh: 3.0, upkeep: 0.15, saving: 0.30, charger: 200, power: road, turnover: 8, pay: 7, now: 0.0, credit: on_road, ramp: 16, buyer: transport}
     city_stores:    {price: 265, extra: [0.55, 0.80, 1.00], fall: 0.06, on_sale: 2025, suits: [0.80, 0.98], kwh: 3.0, upkeep: 0.13, saving: 0.30, charger: 150, power: depot, turnover: 8, pay: 7, now: 0.01, credit: on_road, ramp: 12, buyer: transport}
-    local_freight:  {price: 120, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 17, pay: 7, now: 0.004, credit: on_road, ramp: 14, buyer: transport}
+    local_freight:  {price: 120, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 22, pay: 7, now: 0.004, credit: on_road, ramp: 14, buyer: transport}
     waste:          {price: 450, extra: [0.40, 0.60, 0.85], fall: 0.06, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.6, upkeep: 0.07, saving: 0.35, charger: 60, power: depot, turnover: 12, pay: 8, now: 0.005, credit: on_road, ramp: 14, buyer: transport}
     buses:          {price: 600, extra: [0.14, 0.30, 0.50], fall: 0.05, on_sale: 2022, suits: [0.70, 0.95], kwh: 3.5, upkeep: 0.05, saving: 0.30, charger: 80, power: depot, turnover: 20, pay: 15, now: 0.03, credit: on_road, ramp: 10, buyer: major}
     farm_trucks:    {price: 130, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2025, suits: [0.20, 0.70], kwh: 2.9, upkeep: 0.03, saving: 0.35, charger: 30, power: farm, turnover: 28, pay: 10, now: 0.0, credit: on_road, ramp: 16, buyer: transport}
-    own_goods:      {price: 120, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2024, suits: [0.60, 0.92], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 18, pay: 7, now: 0.002, credit: on_road, ramp: 14, buyer: transport}
+    own_goods:      {price: 120, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2024, suits: [0.60, 0.92], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 23, pay: 7, now: 0.002, credit: on_road, ramp: 14, buyer: transport}
     utes:           {price: 58, extra: [0.05, 0.15, 0.35], fall: 0.08, on_sale: 2025, suits: [0.35, 0.92], kwh: 2.0, upkeep: 0.03, saving: 0.40, charger: 2, power: light, turnover: 12, pay: 5, now: 0.01, credit: none, ramp: 12, buyer: transport}
     couriers:       {price: 60, extra: [0.05, 0.15, 0.30], fall: 0.08, on_sale: 2023, suits: [0.80, 0.98], kwh: 2.0, upkeep: 0.05, saving: 0.40, charger: 4, power: depot, turnover: 8, pay: 5, now: 0.04, credit: none, ramp: 10, buyer: transport}
     cars:           {price: 45, extra: [0.00, 0.10, 0.25], fall: 0.08, on_sale: 2022, suits: [0.75, 0.97], kwh: 1.8, upkeep: 0.03, saving: 0.40, charger: 2, power: light, turnover: 6, pay: 5, now: 0.05, credit: none, ramp: 14, buyer: transport}
@@ -446,7 +446,7 @@
     excavator; Volvo L120 loader, 30 to 45%. Market report, 20 to 40% for underground loaders. Trade
     press, $3.5 to 4.5 million against $2.5 to 3.0 million for a locomotive. KGM Musso ute, about
     $5,000. Fleet already electric. IndexBox, 35 to 50% of forklift sales. AEMO, 2.9% of cars in
-    2026. Turnover. Grattan, about 17 years for road trucks. Prices for large mine machines, suited
+    2026. Turnover. Grattan method note, mean life of 23.7 years for rigid and 21.5 for articulated trucks. Prices for large mine machines, suited
     share, upkeep, charger cost and ramp years are judgement.
   confidence: low
   owner: Claude
@@ -486,13 +486,14 @@
   date: 2026-12-23
 - id: OT-040
   name: renewable_diesel
-  value: {extra: {low: 0.8, central: 1.5, high: 2.0}, fall: 0.02, spread: 0.10}
-  unit: A$ per litre above diesel in 2026; share lost each year; share of diesel price that splits buyers
+  value: {price: 3.50, spread: 0.10}
+  unit: A$ per litre at site, real and flat, on the same basis as OT-029; share of diesel price that splits buyers
   source: >
-    NatRoad, about $2 a litre dearer. Grattan, $2.94 a litre average cost of clean fuel made here. BDO,
-    almost $5 a litre in 2025. In Germany the gap was only a few cents in 2026, so it could fall.
-  confidence: low
-  owner: Claude
+    Set by Tom, 23 Dec 2026. It takes the same excise and fuel tax credit as diesel, so the gap is $1.65
+    a litre against the central diesel price. Replaces $1.50 above diesel, falling 2% a year. For
+    comparison: Grattan, $2.94 average cost of clean fuel made here; NatRoad, about $2 a litre dearer.
+  confidence: medium
+  owner: Tom
   date: 2026-12-23
 - id: OT-041
   name: transition_extras
@@ -512,6 +513,140 @@
   source: >
     Crawford nickel study, 73% of uphill work under the line for the largest trucks. The share of all
     fuel is judgement. No public cost per kilometre was found, so only a break-even is worked out.
+  confidence: low
+  owner: Claude
+  date: 2026-12-23
+- id: OT-043
+  name: battery_swap
+  # added_price multiplies the added price of the battery version, for the spare batteries. station
+  # multiplies the charger cost. power multiplies the power price, because spare batteries charge slowly
+  # and off peak. extra_vehicles is for time still lost. later: years after fixed charging trucks.
+  value:
+    added_price: {low: 1.2, central: 1.5, high: 1.7}
+    station: 1.5
+    power: 0.92
+    extra_vehicles: {mine: 0.04, other: 0.01}
+    large_haul: {later: 2, suits: 0.90}
+    moves:
+      pit_haul:      {on_sale: 2028, suits: [0.85, 0.97]}
+      ug_haul:       {on_sale: 2024, suits: [0.65, 0.95]}
+      construction:  {on_sale: 2026, suits: [0.35, 0.80]}
+      yard_handling: {on_sale: 2010, suits: [0.90, 0.97]}
+      long_freight:  {on_sale: 2025, suits: [0.80, 0.95]}
+      city_stores:   {on_sale: 2025, suits: [0.88, 0.99]}
+      local_freight: {on_sale: 2025, suits: [0.80, 0.97]}
+      waste:         {on_sale: 2025, suits: [0.75, 0.97]}
+  unit: see the notes above; suits is the share of work in 2026 and in 2045
+  source: >
+    Underground haul truck study by Medatech and Queen's University, swap costs 48% more than fast
+    charging for equal output, and 65% more with the largest battery. Journal of Sustainable Mining,
+    same output, fewer batteries with fast charging. Swap time 4 to 10 minutes (Janus, eHaul). Janus,
+    $150,000 to 175,000 to convert a truck, before batteries; 90 batteries for 50 trucks on its
+    Melbourne to Newcastle route. Factors, sale years and suited work are judgement.
+  confidence: low
+  owner: Claude
+  date: 2026-12-23
+- id: OT-044
+  name: plug_in_hybrid
+  # extra: added price as a share. cut: share of diesel saved in all. plug: share of diesel replaced by
+  # grid power (the rest of the cut is braking energy and engine running). cut_range multiplies cut.
+  value:
+    cut_range: {low: 0.6, central: 1.0, high: 1.35}
+    extra_fall: 0.03
+    charger: 0.3
+    large_haul: {kit: {low: 1.0, central: 1.6, high: 2.5}, cut: 0.25, plug: 0.10, on_sale: 2029, ramp: 8}
+    moves:
+      pit_haul:       {extra: 0.20, cut: 0.25, plug: 0.10, on_sale: 2029, suits: 0.90}
+      ug_haul:        {extra: 0.15, cut: 0.25, plug: 0.10, on_sale: 2028, suits: 0.90}
+      mine_support:   {extra: 0.15, cut: 0.20, plug: 0.00, on_sale: 2024, suits: 0.80}
+      farm_machines:  {extra: 0.20, cut: 0.15, plug: 0.05, on_sale: 2028, suits: 0.80}
+      construction:   {extra: 0.18, cut: 0.22, plug: 0.05, on_sale: 2024, suits: 0.85}
+      ug_crew:        {extra: 0.20, cut: 0.35, plug: 0.25, on_sale: 2026, suits: 0.90}
+      trains:         {extra: 0.20, cut: 0.15, plug: 0.05, on_sale: 2030, suits: 0.80}
+      long_freight:   {extra: 0.35, cut: 0.25, plug: 0.18, on_sale: 2027, suits: 0.95}
+      country_stores: {extra: 0.35, cut: 0.12, plug: 0.07, on_sale: 2027, suits: 0.95}
+      city_stores:    {extra: 0.35, cut: 0.35, plug: 0.27, on_sale: 2027, suits: 0.95}
+      local_freight:  {extra: 0.35, cut: 0.45, plug: 0.35, on_sale: 2027, suits: 0.95}
+      waste:          {extra: 0.30, cut: 0.45, plug: 0.30, on_sale: 2027, suits: 0.95}
+      buses:          {extra: 0.25, cut: 0.40, plug: 0.25, on_sale: 2020, suits: 0.95}
+      farm_trucks:    {extra: 0.35, cut: 0.25, plug: 0.18, on_sale: 2028, suits: 0.90}
+      own_goods:      {extra: 0.35, cut: 0.45, plug: 0.35, on_sale: 2027, suits: 0.95}
+      utes:           {extra: 0.10, cut: 0.50, plug: 0.50, on_sale: 2025, suits: 0.90}
+      couriers:       {extra: 0.12, cut: 0.50, plug: 0.50, on_sale: 2025, suits: 0.90}
+      cars:           {extra: 0.10, cut: 0.47, plug: 0.35, on_sale: 2018, suits: 0.95}
+      minibuses:      {extra: 0.20, cut: 0.45, plug: 0.35, on_sale: 2027, suits: 0.90}
+  unit: see the notes above; A$ million for a haul truck kit
+  source: >
+    Haul trucks. Cummins, about 20% in the first 500 hours at Caserones and 10 to 25% on its
+    specification sheet; those kits do not plug in, so a plug-in part of 10% of fuel is added by
+    judgement. No kit price is public. Machines. Cat D7E, 10 to 30%; hybrid excavators and loaders, 20 to
+    30%. Road trucks. Trade guide, 25 to 50% dearer; 15 to 30% saved in stop and go work without
+    plugging in. Light vehicles. Grattan, plug-in hybrids burn 0.50 of a ute's fuel and 0.53 of a car's.
+    Locomotives, sale years and suited work are judgement.
+  confidence: low
+  owner: Claude
+  date: 2026-12-23
+- id: OT-045
+  name: lost_output
+  # days: days of one vehicle's output lost for each vehicle switched, after stockpiles and spare
+  # vehicles are used, for site works, commissioning and learning. haul_value and value: revenue that one
+  # vehicle's work brings in, A$ thousand a day. profit: share of that revenue that is profit, used only
+  # in the test where lost profit is counted in place of lost revenue.
+  value:
+    range: {low: 0.3, central: 1.0, high: 2.5}
+    haul_days: {battery: 6, swap: 5, hybrid: 3, hydrogen: 10}
+    haul_value: {iron: 270, coal: 75, gold: 200, lithium: 200, bauxite: 110, other: 100}
+    profit: {iron: 0.65, coal: 0.25, gold: 0.50, lithium: 0.40, bauxite: 0.30, other: 0.30}
+    moves:
+      pit_haul:       {value: 15,  battery: 6, swap: 5, hybrid: 3, hydrogen: 10}
+      ug_haul:        {value: 100, battery: 6, swap: 4, hybrid: 2, hydrogen: 10}
+      mine_support:   {value: 30,  battery: 3, swap: 3, hybrid: 1, hydrogen: 5}
+      farm_machines:  {value: 0.6, battery: 2, swap: 2, hybrid: 0.5, hydrogen: 4}
+      construction:   {value: 1.5, battery: 2, swap: 1, hybrid: 0.5, hydrogen: 4}
+      yard_handling:  {value: 0.3, battery: 1, swap: 1, hybrid: 0, hydrogen: 3}
+      ug_crew:        {value: 5,   battery: 1, swap: 1, hybrid: 0.5, hydrogen: 3}
+      trains:         {value: 18,  battery: 10, swap: 10, hybrid: 4, hydrogen: 15}
+      long_freight:   {value: 1.8, battery: 4, swap: 6, hybrid: 0.5, hydrogen: 6}
+      country_stores: {value: 2.2, battery: 4, swap: 6, hybrid: 0.5, hydrogen: 6}
+      city_stores:    {value: 2.2, battery: 3, swap: 6, hybrid: 0.5, hydrogen: 6}
+      local_freight:  {value: 0.8, battery: 3, swap: 6, hybrid: 0.5, hydrogen: 6}
+      waste:          {value: 1.5, battery: 3, swap: 6, hybrid: 0.5, hydrogen: 6}
+      buses:          {value: 0.9, battery: 3, swap: 6, hybrid: 0.5, hydrogen: 6}
+      farm_trucks:    {value: 0.7, battery: 2, swap: 6, hybrid: 0.5, hydrogen: 6}
+      own_goods:      {value: 0.7, battery: 2, swap: 6, hybrid: 0.5, hydrogen: 6}
+      utes:           {value: 0.25, battery: 0.5, swap: 1, hybrid: 0, hydrogen: 2}
+      couriers:       {value: 0.4, battery: 1, swap: 1, hybrid: 0, hydrogen: 2}
+      cars:           {value: 0.1, battery: 0.5, swap: 1, hybrid: 0, hydrogen: 2}
+      minibuses:      {value: 0.3, battery: 1, swap: 1, hybrid: 0, hydrogen: 2}
+  helps_battery: {range: low}
+  unit: see the notes above; range multiplies every number of days
+  source: >
+    Tom asked for lost revenue during conversion to be counted (23 Dec 2026). Revenue. Export earnings in
+    the Resources and Energy Quarterly of September 2026, spread over this model's haul trucks: iron ore
+    about $120 billion, thermal coal $31 billion, gold $72 billion. Metallurgical coal, about $40 billion,
+    is worked out from 150 Mt and a judged price. Road vehicles use typical daily hire. Days. No public
+    figure was found. The one published conversion time is six days for a Janus truck, used for swap on
+    the road. All other days are judgement.
+  confidence: low
+  owner: Claude
+  date: 2026-12-23
+- id: OT-046
+  name: truck_distance
+  # near: share of kilometres within 100 km of base. far_km: yearly distance of a truck working beyond
+  # that, against one near base. use: yearly distance of light, middle and heavy users against the mean,
+  # a third of trucks each. price: added price of the battery version by band.
+  value:
+    near: {rigid: 0.705, articulated: 0.247, waste: 0.95, city_stores: 1.0, country_stores: 0.0}
+    far_km: {rigid: 1.8, articulated: 2.2}
+    use: [0.35, 0.85, 1.80]
+    price: {near: 0.85, far: 1.10}
+    suits: {rigid: [0.80, 0.98], articulated: [0.70, 0.95]}
+    types: {long_freight: articulated, country_stores: articulated, city_stores: articulated, local_freight: rigid, waste: rigid, farm_trucks: rigid, own_goods: rigid}
+  unit: see the notes above
+  source: >
+    Near base. ABS vehicle use survey 2019-20, table 27, as set out in Grattan's method note (table 2.4).
+    Average distance by band, spread between users and price by band are judgement. Work beyond 100 km
+    takes its electric share from SERVO.
   confidence: low
   owner: Claude
   date: 2026-12-23

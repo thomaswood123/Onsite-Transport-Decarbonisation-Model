@@ -9,9 +9,24 @@ runs:
   current:    {name: Current settings}
   tax_cap:    {name: Fuel tax credit cap for large miners, mining_credit_cap_m: 35, from: 2028}
   carbon:     {name: Carbon price at the $88 ceiling, carbon_at_cap: true, from: 2028}
-  voucher:    {name: Vouchers for half the extra cost of electric road trucks, voucher_share: 0.5, from: 2027}
+  voucher:    {name: Vouchers for half the extra cost of electric road trucks, voucher_share: 0.5, from: 2027, servo: voucher}
   clean_fuel: {name: Renewable diesel mandate reaching 10% in 2035, mandate: {from: 2028, to: 2035, share: 0.10}}
-  all:        {name: All four together, mining_credit_cap_m: 35, carbon_at_cap: true, voucher_share: 0.5, from: 2028, mandate: {from: 2028, to: 2035, share: 0.10}}
+  network:    {name: SERVO's highway program of chargers and truck grants, servo: network}
+  all:        {name: All five together, mining_credit_cap_m: 35, carbon_at_cap: true, voucher_share: 0.5, from: 2028, mandate: {from: 2028, to: 2035, share: 0.10}, servo: both}
+# One change at a time to the current settings, central case only.
+tests:
+  battery_only:   {name: No battery swap or hybrids, battery_only: true}
+  no_lost:        {name: No output lost while switching, lost: none}
+  lost_profit:    {name: Lost profit counted instead of lost revenue, lost: profit}
+  coal_slow:      {name: Coal follows the official emissions projections, coal: slow}
+  coal_fast:      {name: Coal follows Treasury's net zero modelling, coal: fast}
+  coal_steady:    {name: No coal mine or coal power station shuts, coal: steady}
+# SERVO scenarios that set the electric share of trips beyond 100 km of base: low, central, high.
+servo:
+  current: ["plug|market|delivery|low", "plug|market|delivery|central", "plug|market|delivery|high"]
+  voucher: ["plug|market|delivery|low", "plug|market|delivery|central|truckgrant", "plug|market|delivery|high"]
+  network: ["plug|program|package|low", "plug|program|package|central", "plug|program|package|high"]
+  both:    ["plug|program|package|central", "plug|program|package|central|trucks", "plug|program|package|high"]
 road_trucks: [long_freight, country_stores, city_stores, local_freight, waste, farm_trucks, own_goods]
 # Growth in work. Road vehicles follow Recon's growth for that type. The rest is held at today's level.
 growth: {long_freight: articulated_trucks, country_stores: articulated_trucks, city_stores: articulated_trucks, local_freight: rigid_trucks, waste: rigid_trucks, own_goods: rigid_trucks, farm_trucks: rigid_trucks, buses: buses, minibuses: buses, utes: light_commercials, couriers: light_commercials, cars: cars}

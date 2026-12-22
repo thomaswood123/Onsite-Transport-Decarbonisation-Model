@@ -555,7 +555,7 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
            for r in ("current", "tax_cap", "carbon")},
         "jimblebar_gwh_now": float(d.set_index("facility").electricity_gwh["Jimblebar Mine"]),
         "jimblebar_gwh_2050": float(at.power_gwh_2050["jimblebar", "tax_cap"]),
-        **mine_facts(fleetwide, allsites), **path_facts(pt, allsites), "abs_excess": abs_mining / float(new.published[0]) - 1,
+        **mine_facts(fleetwide, allsites), **path_facts(pt), "abs_excess": abs_mining / float(new.published[0]) - 1,
         "coal_2051": float(coal[2051] / coal[2026]),
         "coal_drop_2026": float(1 - coal[2026] / coal[2025]),
         "nox_factor": factor, "ml_rule_low": 0.0, "ml_rule": 0.0, "ml_rule_high": 0.0,
@@ -607,7 +607,7 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "road": clean(road_total), "premises": clean(prem), **biz,
         "input_register": clean(register), "moves": clean(moves), "archetypes": clean(archetypes),
         **{f"pilot_{n}": clean(t) for n, t in pilot.items()},
-        **{k: clean(pt[k]) for k in ("paths_groups", "paths_total", "paths_policy", "paths_costs",
+        **{k: clean(pt[k]) for k in ("paths_groups", "paths_total", "paths_policy", "paths_costs", "paths_tests", "coal_mines",
                                      "site_paths")},
         "mines_years": clean(fleetwide["years"].drop(columns=["p50", "credits_m"])),
         "mines_sites": clean(fleetwide["sites"].drop(columns=["group", "life_known"])),
@@ -622,6 +622,12 @@ ROAD_TRUCKS = ["long_freight", "country_stores", "city_stores", "local_freight",
                "own_goods"]
 
 
+BANDS = {"near": ", near base", "far": ", beyond 100 km"}
+OPTION_NAMES = {"diesel": "Diesel", "battery": "Fixed charging", "swap": "Battery swap",
+                "hybrid": "Plug-in hybrid", "hydrogen": "Hydrogen"}
+COAL = ["thermal", "metallurgical"]
+
+
 def path_tables(proc: Path, moves: pd.DataFrame) -> dict:
     """Tables for the yearly paths, and the model's side of the outside checks."""
     n, r = pd.read_csv(proc / "paths_national.csv"), pd.read_csv(proc / "paths_ranges.csv")
@@ -631,45 +637,78 @@ def path_tables(proc: Path, moves: pd.DataFrame) -> dict:
         **{k: total[c] / 1000 for k, c in (("mt", "emissions_kt"), ("low", "low"), ("high", "high"),
                                            ("twh", "power_gwh"))})[
         ["run", "year", "mt", "low", "high", "twh"]]
-    g = n[n.year.isin([2026, 2030, 2035, 2040, 2045, 2050])].copy()
-    g["name"], g["battery_share"] = g.move.map(name), g.battery / g.work
-    g["hydrogen_share"], g["mt"] = g.hydrogen / g.work, g.emissions_kt / 1000
-    g = g[["run", "move", "year", "name", "battery_share", "hydrogen_share", "mt"]]
-    cost = pd.read_csv(proc / "paths_costs.csv")
-    cost.insert(1, "name", cost.move.map(name))
+    five = ["battery", "swap", "hybrid", "hydrogen"]
+    g = n[n.year.isin([2026, 2030, 2035, 2040, 2045, 2050])] \
+        .groupby(["run", "move", "year"], as_index=False)[[*five, "work", "emissions_kt"]].sum()
+    g["name"], g["mt"] = g.move.map(name), g.emissions_kt / 1000
+    for k in five:
+        g[k] = (g[k] / g.work.where(g.work > 0)).round(4)
+    g = g[["run", "move", "year", "name", *five, "mt"]]
+    cost = pd.read_csv(proc / "paths_costs.csv", keep_default_na=False, na_values=[""])
+    cost["band"] = cost.band.fillna("")
+    cost.insert(1, "name", cost.move.map(name) + cost.band.map(BANDS).fillna(""))
+    cost.loc[cost.move.eq("long_freight") & cost.band.eq(""), "name"] = "Road trains on mine haul roads"
+    cost["cheapest"] = cost.cheapest_2035.map(OPTION_NAMES)
     s = pd.read_parquet(proc / "paths_sites.parquet")
     wide = [s[s.run.eq(run)].pivot(index="site_id", columns="year", values="emissions_t")
             .rename(columns=lambda y, p=p: f"{p}{y}") for run, p in (("current", "c"), ("all", "a"))]
-    gwh = s[s.run.eq("current")].pivot(index="site_id", columns="year", values="power_gwh")
-    site = pd.concat([*wide, gwh[[2040, 2050]].rename(columns=lambda y: f"g{y}")], axis=1).reset_index()
+    now = s[s.run.eq("current")]
+    gwh = now.pivot(index="site_id", columns="year", values="power_gwh")
+    open_ = now.pivot(index="site_id", columns="year", values="open")
+    lost = pd.read_csv(proc / "mines_sites.csv").set_index("site_id")[["lost_m", "lost_each_m"]]
+    site = pd.concat([*wide, gwh[[2040, 2050]].rename(columns=lambda y: f"g{y}"),
+                      open_[[2035, 2050]].rename(columns=lambda y: f"o{y}"), lost], axis=1) \
+        .reindex(wide[0].index).reset_index()
     q = n[n.run.eq("current")]
-    t = q[q.move.isin(ROAD_TRUCKS)].groupby("year")[["battery", "hydrogen", "work"]].sum()
+    t = q[q.move.isin(ROAD_TRUCKS)].groupby("year")[["electric", *five, "work"]].sum()
     heavy = q[q.move.isin([*ROAD_TRUCKS, "buses"])].groupby("year")[["hydrogen", "work"]].sum()
     car = q[q.move.eq("cars")].set_index("year")
+    closing = pd.read_csv(proc / "site_closures.csv")
+    coal = closing[closing.kind.isin(COAL) & closing["size"].gt(5)].sort_values("size", ascending=False)
+    coal = coal[["site_id", "facility", "kind", "known", "mid", "size", "open_2030", "open_2035",
+                 "open_2040", "open_2050"]].rename(columns={"size": "diesel_ml", "mid": "last_year"})
+    coal["last_year"] = coal.last_year.where(coal.known)
+    tests = pd.read_csv(proc / "paths_tests.csv")
+    base = q.groupby("year").emissions_kt.sum() / 1000
+    k = tests.assign(mt=tests.emissions_kt / 1000).pivot(index=["run", "name"], columns="year", values="mt")
+    test = pd.DataFrame({"mt_2035": k[2035], "mt_2050": k[2050], "change_2035": k[2035] - base[2035],
+                         "change_2050": k[2050] - base[2050],
+                         "change_total": k.sum(axis=1) - base.sum()}).reset_index()
     return {"paths_groups": g, "paths_total": total, "paths_costs": cost, "site_paths": site.round(2),
-            "paths_policy": pd.read_csv(proc / "paths_scorecard.csv"), "national": n,
+            "paths_policy": pd.read_csv(proc / "paths_scorecard.csv"), "paths_tests": test,
+            "coal_mines": coal, "national": n, "closures": closing,
+            "limit": pd.read_csv(proc / "limit_test.csv"), "power": pd.read_csv(proc / "power_test.csv"),
             "trolley": pd.read_csv(proc / "paths_trolley.csv"),
-            "checks": {**{f"trucks_{y}": float(t.battery[y]) for y in (2030, 2040, 2050)},
-                       **{f"cars_{y}": float(100 * car.battery[y] / car.work[y]) for y in (2030, 2050)},
+            "checks": {**{f"trucks_{y}": float(t.electric[y]) for y in (2030, 2040, 2050)},
+                       **{f"cars_{y}": float(100 * car.electric[y] / car.work[y]) for y in (2030, 2050)},
                        "hydrogen_2050": float(100 * heavy.hydrogen[2050] / heavy.work[2050]),
-                       "truck_share_2050": float(t.battery[2050] / t.work[2050])}}
+                       "truck_share_2050": float(t.electric[2050] / t.work[2050]),
+                       "truck_hybrid_2050": float(t.hybrid[2050] / t.work[2050])}}
 
 
-def path_facts(pt: dict, sites: pd.DataFrame) -> dict[str, float]:
+def path_facts(pt: dict) -> dict[str, float]:
     """Single figures for the page from the yearly paths."""
     t, n = pt["paths_total"].set_index(["run", "year"]), pt["national"]
     p, line = pt["paths_policy"].set_index("run"), pt["trolley"]
     mines = ["large_haul", "mine_support", "pit_haul", "ug_haul", "ug_crew"]
     on = n[n.run.eq("current")]
-    by = {y: on[on.year.eq(y)].set_index("move") for y in (2026, 2050)}
-    part = {k: {y: float(b.emissions_kt.reindex(m).sum() / b.emissions_kt.sum()) for y, b in by.items()}
+    by = {y: on[on.year.eq(y)].groupby("move").emissions_kt.sum() for y in (2026, 2050)}
+    part = {k: {y: float(b.reindex(m).sum() / b.sum()) for y, b in by.items()}
             for k, m in (("mines", mines), ("trucks", ROAD_TRUCKS))}
-    load = pt["site_paths"].set_index("site_id")
-    now = sites.set_index("site_id").electricity_gwh.reindex(load.index)
-    both = now.gt(0) & load.g2040.gt(1)
+    w = pt["power"]
+    w = w[w.scenario.eq("current") & w.today_gwh.gt(0) & w.charging_gwh.gt(1)].set_index("calendar_year")
+    lim = pt["limit"]
+    lim = lim[lim.fair & lim.limit_t.gt(0)].groupby("calendar_year").over.agg(["sum", "size"])
     tr = line[line.worth_now_m.gt(0)]
-    out = {f"p_{r}_{y}": float(t.mt[r, y]) for r in ("current", "tax_cap", "carbon", "voucher",
-                                                     "clean_fuel", "all") for y in (2026, 2030, 2040, 2050)}
+    x, c = pt["paths_tests"].set_index("run"), pt["closures"]
+    coal = c[c.kind.isin(COAL) & c["size"].gt(0.5)]
+    thermal = coal[coal.kind.eq("thermal")]
+    haul = on[on.move.eq("large_haul")].set_index("year")
+    out = {f"p_{r}_{y}": float(t.mt[r, y]) for r in p.index for y in (2026, 2030, 2035, 2040, 2050)}
+    out |= {f"x_{r}_{k}": float(x[k][r]) for r in x.index for k in ("change_2035", "change_2050",
+                                                                    "change_total")}
+    out |= {f"p_{k}_{r}": float(p[c_][r]) for r in p.index if r != "current" for k, c_ in (
+        ("public", "public_bn"), ("fuel", "fuel_bn"), ("cut", "cut_mt"))}
     return out | {
         "p_low_2050": float(t.low["current", 2050]), "p_high_2050": float(t.high["current", 2050]),
         "p_fall_current": 1 - float(t.mt["current", 2050] / t.mt["current", 2026]),
@@ -677,17 +716,25 @@ def path_facts(pt: dict, sites: pd.DataFrame) -> dict[str, float]:
         "p_twh_2050": float(t.twh["current", 2050]), "p_twh_2040": float(t.twh["current", 2040]),
         "p_mines_2026": part["mines"][2026], "p_mines_2050": part["mines"][2050],
         "p_trucks_2026": part["trucks"][2026], "p_trucks_2050": part["trucks"][2050],
-        "p_mines_fall": 1 - float(by[2050].emissions_kt.reindex(mines).sum()
-                                  / by[2026].emissions_kt.reindex(mines).sum()),
-        "p_farm_2050": float(by[2050].emissions_kt.reindex(["farm_machines", "farm_trucks"]).sum() / 1000),
-        "p_voucher_bn": float(p.public_bn["voucher"]), "p_voucher_t": float(p.public_per_t["voucher"]),
-        "p_fuel_bn": float(p.fuel_bn["clean_fuel"]), "p_fuel_t": float(p.fuel_per_t["clean_fuel"]),
-        "p_cap_bn": float(-p.public_bn["tax_cap"]), "p_cap_mt": float(p.cut_mt["tax_cap"]),
+        "p_mines_fall": 1 - float(by[2050].reindex(mines).sum() / by[2026].reindex(mines).sum()),
+        "p_farm_2050": float(by[2050].reindex(["farm_machines", "farm_trucks"]).sum() / 1000),
+        "p_voucher_t": float(p.public_per_t["voucher"]), "p_fuel_t": float(p.fuel_per_t["clean_fuel"]),
+        "p_network_t": float(p.public_per_t["network"]), "p_cap_bn": float(-p.public_bn["tax_cap"]),
         "p_hydrogen_2050": pt["checks"]["hydrogen_2050"] / 100,
         "p_trucks_e_2050": pt["checks"]["trucks_2050"], "p_truck_share_2050": pt["checks"]["truck_share_2050"],
+        "p_truck_hybrid_2050": pt["checks"]["truck_hybrid_2050"],
         "p_trolley_now": float(tr.worth_now_m.median()), "p_trolley_cap": float(tr.worth_capped_m.median()),
-        "p_sites": len(load), "p_power_sites": int((both & load.g2040.gt(now)).sum()),
-        "p_power_known": int(both.sum())}
+        "p_sites": len(pt["site_paths"]), "p_lost_bn": float(on.lost_m.sum() / 1000),
+        **{f"p_power_{y}": int(w.times[y].gt(1).sum()) for y in (2030, 2040, 2050)},
+        **{f"p_power_known_{y}": len(w.loc[[y]]) for y in (2030, 2040, 2050)},
+        **{f"p_limit_{y}": int(lim["sum"][y]) for y in (2026, 2050)}, "p_limit_sites": int(lim["size"][2026]),
+        "p_hybrid_2035": float(haul.hybrid[2035] / haul.work[2035]),
+        "p_hybrid_2050": float(haul.hybrid[2050] / haul.work[2050]),
+        "p_swap_2050": float(haul.swap[2050] / haul.work[2050]),
+        "c_coal_gone_2040": 1 - float((coal["size"] * coal.open_2040).sum() / coal["size"].sum()),
+        "c_mines": len(coal), "c_known": int(coal.known.sum()),
+        **{f"c_{k}_{y}": float((q["size"] * q[f"open_{y}"]).sum() / q["size"].sum()) for k, q in (
+            ("coal", coal), ("thermal", thermal)) for y in (2035, 2040, 2050)}}
 
 
 def mine_facts(t: dict[str, pd.DataFrame], sites: pd.DataFrame) -> dict[str, float]:
@@ -703,6 +750,13 @@ def mine_facts(t: dict[str, pd.DataFrame], sites: pd.DataFrame) -> dict[str, flo
            for run in ("current", "tax_cap", "carbon", "fast", "fast_cap", "hold", "no_plan")
            for yr in (2030, 2035, 2040, 2045, 2050) for tag, col in (("", "share"), ("_lo", "p10"), ("_hi", "p90"))}
     return out | {
+        "m_hybrid_2040": float(y.hybrid["current", 2040]), "m_swap_2040": float(y.swap["current", 2040]),
+        "m_hybrid_2050": float(y.hybrid["current", 2050]), "m_swap_2050": float(y.swap["current", 2050]),
+        "m_lost_bn": float(s.lost_m.sum() / 1000),
+        "m_lost_iron": float(s.lost_each_m[s.mineral.eq("iron")].iloc[0]),
+        "m_lost_coal": float(s.lost_each_m[s.mineral.eq("coal")].iloc[0]),
+        **{f"m_cheapest_{k}": float(s.trucks[s.cheapest.eq(k)].sum() / n) for k in (
+            "diesel", "battery", "swap", "hybrid")},
         "m_mines": len(s), "m_trucks": float(n), "m_haul_ml": float(s.haul_ml.sum()),
         "m_cheap_now": float(s.trucks[s.gap_current.lt(0)].sum() / n),
         "m_cheap_cap": float(s.trucks[s.gap_tax_cap.lt(0)].sum() / n),
@@ -789,7 +843,7 @@ def by_industry(cover: pd.DataFrame, mapped: pd.DataFrame, left_out: Path) -> pd
     return out
 
 
-BIG = {"sites", "detail", "sources", "vehicles", "areas", "premises_fleet", "pilot_years", "pilot_ranges",
+BIG = {"coal_mines", "sites", "detail", "sources", "vehicles", "areas", "premises_fleet", "pilot_years", "pilot_ranges",
        "mines_years", "mines_sites",
        "paths_groups", "site_paths"}  # stored by column order to stay small
 

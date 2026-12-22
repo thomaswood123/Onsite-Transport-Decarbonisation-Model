@@ -36,7 +36,7 @@
 | OD-30 | 22 Dec 2026 | Turn site diesel into vehicle counts at every named site | Agreed, Tom |
 | OD-31 | 22 Dec 2026 | Use the rules in config/fleet_rules.yaml, and label the results indicative until tested | Proposed |
 | OD-32 | 22 Dec 2026 | Give no vehicles to sites whose diesel most likely runs generators, rigs or ships | Proposed |
-| OD-33 | 22 Dec 2026 | Whether coal mine fleets should follow Recon's coal output, which reaches 2.2 times its 2026 level by 2051 | Open |
+| OD-33 | 22 Dec 2026 | Whether coal mine fleets should follow Recon's coal output, which reaches 2.2 times its 2026 level by 2051 | Closed by OD-59: they do not |
 | OD-34 | 22 Dec 2026 | OpenStreetMap stays the base list; Overture Maps adds places it lacks and an industry where it has none | Proposed |
 | OD-35 | 22 Dec 2026 | Small trades and consultants away from other businesses are counted by area, never listed at an address | Proposed |
 | OD-36 | 22 Dec 2026 | Overture Maps cannot set how many businesses there are. Each industry is held to the ABS count, best-supported places first | Proposed |
@@ -59,6 +59,13 @@
 | OD-53 | 23 Dec 2026 | Trolley lines are shown as a break-even cost only, until a public cost is found | Proposed |
 | OD-54 | 23 Dec 2026 | Work at named sites stays at today's level. Road vehicles grow with Recon | Proposed |
 | OD-55 | 23 Dec 2026 | A 10% renewable diesel mandate from 2028 to 2035 is tested as a fourth policy | Proposed |
+| OD-56 | 23 Dec 2026 | Fixed charging, battery swap and plug-in hybrid are all considered | Agreed, Tom |
+| OD-57 | 23 Dec 2026 | Each option carries the revenue a site loses while it converts | Agreed, Tom; days and values proposed |
+| OD-58 | 23 Dec 2026 | Renewable diesel costs $3.50 a litre. Taken as flat, delivered to site, with the same excise and credit as diesel | Price from Tom; reading proposed |
+| OD-59 | 23 Dec 2026 | Sites shut over time. Coal follows published end dates and a demand path half way between the government's two outlooks, and is not replaced. This settles OD-33 and replaces part of OD-51 and OD-54 | Closures agreed, Tom; path proposed |
+| OD-60 | 23 Dec 2026 | Mines closed to fit coal demand are picked at random and shown as a chance of being open, never as a forecast | Proposed |
+| OD-61 | 23 Dec 2026 | Road trucks are split at 100 km from base. SERVO's electric share stands beyond that | Proposed, follows OD-10 |
+| OD-62 | 23 Dec 2026 | SERVO's highway program is run as a fifth policy, at SERVO's cost | Proposed |
 
 ## Session log
 
@@ -145,3 +152,12 @@
 - Vehicle emissions fall 34% by 2050 on current settings and 48% with four policies.
 - Electric road trucks come out about three times Grattan's figure without new policy, so they need the closest review.
 - Next: split truck groups by distance, load SERVO and KILN rows into the shared table, then review with someone in freight.
+
+### Session 14, 23 Dec 2026
+- Battery swap and plug-in hybrids added to every vehicle choice, with revenue lost during conversion. Renewable diesel set at $3.50.
+- Closures added for coal mines, other mines and coal power stations. Coal work falls to 61% of today's by 2040.
+- Road trucks split by distance and use. Electric trucks in 2050 fall from 322,000 to 198,000, about twice Grattan's figure.
+- KILN rows and SERVO's long-trip share are in the shared table. The limit test finds the same 17 sites over in every year.
+- Correction: earlier notes said SERVO had no truck results. It has national results from 18 to 22 December 2026, now used here.
+- Vehicle emissions fall 30% by 2050 on current settings (was 34%) and 44% with five policies (was 48% with four).
+- Next: end dates for mines without one, days of output lost from someone who has run a conversion, and yearly paths from KILN.
