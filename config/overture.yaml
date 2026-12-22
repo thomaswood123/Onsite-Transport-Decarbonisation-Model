@@ -1,56 +1,77 @@
-# Overture Maps categories to ANZSIC divisions. The most specific category in a place's hierarchy
-# that is listed decides. "words" are tried next, on the same categories. "top" is the last resort.
-# "none" is not a business. "unknown" is a business of no clear industry.
-# DRAFT: written from Overture's 2025 category list. Labels changed during 2026, so check the
-# unmatched list that `python -m onsite places` prints when the real file arrives.
+# Overture Maps categories to ANZSIC divisions, set from the December 2026 Australian file.
+# 1. The most specific category listed under "categories" decides.
+# 2. If none is listed, "words" in the category names decide, then "top" by first category.
+# 3. Where the category is vague (listed under "vague", missing, or "unknown"), the business name
+#    decides if it holds a word from "names". Otherwise the category's own division stands.
+# "none" is not a business premises. "unknown" is a business of no clear industry.
 categories:
-  A: [farm, orchard, dairy_farm, pig_farm, poultry_farm, ranch, urban_farm, attraction_farm, crops_production, livestock_breeder, livestock_dealer, forestry_service, fish_farms_and_hatcheries, agricultural_production, b2b_farms, grain_production]
-  B: [mining, coal_and_coke, oil_and_gas, oil_and_gas_exploration_and_development, oil_and_gas_field_equipment_and_services, b2b_oil_and_gas_extraction_and_services, quarries, gold_mining, metals_mining]
-  C: [business_manufacturing_and_supply, commercial_industrial, machine_shop, motorcycle_manufacturer, commercial_printer, printing_services, sign_making, screen_printing_t_shirt_printing, powder_coating_service, sandblasting_service, distillery, winery, brewery, auto_company, sawmill, metal_fabricator, food_and_beverage_production]
-  D: [utility_service, public_utility_company, recycling_center, hazardous_waste_disposal, junk_removal_and_hauling, septic_services, energy_company, water_supplier, garbage_collection_service, electricity_supplier, natural_gas_supplier, b2b_energy_and_mining]
-  E: [home_service, contractor, construction_services, builders, electrician, plumbing, carpenter, roofing, painting, demolition_service, excavation_service, crane_services, well_drilling, solar_installation, civil_engineers_construction]
-  F: [business_equipment_and_supply, wholesale_store, wholesaler, distribution_services, propane_supplier, ice_supplier, junkyard, b2b_agriculture_and_food, wholesale_grocer, industrial_equipment]
-  G: [gas_station, fuel_dock, truck_stop, automotive_dealer, boat_dealer, aircraft_dealer, automotive_parts_and_accessories, auto_parts_and_supply_store, tire_shop, pharmacy, drugstore, electric_vehicle_charging_station]
-  H: [lodging, accommodation, food_and_drink, eat_and_drink]
-  I: [business_storage_and_transportation, transportation, airport, movers, courier_and_delivery_services, post_office, shipping_center, storage_facility, freight_and_cargo_service, trucks_and_industrial_vehicles, warehouses, bus_station, train_station, ferry_service, taxi_service, railway_service, motor_freight_trucking, package_locker, customs_broker]
-  J: [mass_media, media_news_company, print_media, internet_service_provider, telephone_services, telecommunications_company, library, radio_station, television_station, cinema, data_center, recording_and_rehearsal_studio, video_film_production]
-  K: [financial_service, bank_credit_union, insurance_agency, investing, holding_companies]
-  L: [real_estate, rental_service, machine_and_tool_rentals, bus_rentals, furniture_rental_service, property_management, commercial_real_estate, automobile_leasing]
-  M: [lawyer, legal_services, accountant, bookkeeper, tax_services, architect, engineering_services, structural_engineer, advertising_agency, marketing_agency, business_consulting, graphic_designer, web_designer, software_development, it_service_and_computer_repair, veterinarian, laboratory, photographer, b2b_science_and_technology, business_advertising, interior_design, notary_public]
-  N: [cleaning_services, home_cleaning, carpet_cleaning, window_washing, landscaping, pest_control_service, security_services, employment_agencies, travel_services, travel_agents, tours, event_planning, packaging_contractors_and_service]
-  O: [government_services, central_government_office, federal_government_offices, local_and_state_government_offices, courthouse, police_department, fire_department, law_enforcement, jail_and_prison, town_hall, armed_forces_branch, embassy, tax_office]
-  P: [education, school, college_university, tutoring_center, driving_school, specialty_school]
-  Q: [health_care, health_and_medical, child_care_and_day_care, retirement_home, hospital, doctor, dentist, assisted_living_facility, community_services]
-  R: [sports_and_recreation, active_life, museum, zoo, amusement_park, performing_arts, theaters_and_performance_venues, casino, stadium_arena, betting_center, gym]
-  S: [automotive_repair, automotive_services_and_repair, beauty_and_spa, hair_salon, barber, laundry_services, funeral_services_and_cemeteries, religious_organization, church_cathedral, pet_services, animal_shelter, social_club, organization, car_wash, electronics_repair_shop, appliance_repair_service, shoe_repair, sewing_and_alterations, tattoo_and_piercing, massage]
-  none: [structure_and_geography, geographic_entities, park, beach, lake, trail, monument, sculpture_statue, lookout, public_toilet, public_plaza, bridge, river, mountain, forest, atms, apartments, condominium, community_gardens, cemeteries, private_residence, housing_cooperative, low_income_housing]
-  unknown: [business, corporate_office, private_establishments_and_corporates, business_to_business, business_to_business_services, professional_services]
-words:   # first match wins; whole words of the category
-  - [C, [manufacturer, manufacturers, manufacturing, fabricator, factory, foundry, mill]]
-  - [F, [wholesaler, wholesale, wholesalers, distributor, distributors]]
-  - [B, [mining, quarry]]
-  - [I, [freight, trucking, logistics, warehouse, warehousing, courier]]
-  - [E, [construction, contractor, builder, installation, roofing, plumbing, electrician]]
+  A: [agricultural_service, farm, livestock_breeder, forestry_service, logging_service, fish_farm, fish_farm_hatchery, b2b_farming, farming_service, agriculture, b2b_agriculture_service, pet_breeder, orchard]
+  B: [b2b_quarry]
+  C: [manufacturer, metal_fabricator, machine_shop, chemical_plant, plastics_company, industrial_company, bottled_water_company, b2b_food_products, printing_service, screen_printing_service, sign_making, powder_coating_service, sandblasting_service, industrial_facility_or_service, winery, brewery, distillery, welder, cabinet_sales_service, countertop_installation, auto_company, commercial_industrial]
+  D: [garbage_collection_service, public_utility, electric_utility_provider, water_utility_provider, septic_service, recycling_center, energy_company, b2b_water_treatment_service, b2b_cleaning_and_waste_management, hazardous_waste_disposal, junk_removal_and_hauling]
+  E: [home_service, building_or_construction_service, contractor, electrician, plumbing, hvac_service, carpenter, painting, landscaping, roofing, builder, home_developer, solar_installation, excavation_service, crane_service, b2b_energy_and_utility_service, elevator_service, commercial_refrigeration, security_systems]
+  F: [supplier_or_distributor, wholesaler, industrial_equipment_manufacturer, warehouse_club_store, farm_equipment_and_supply, agricultural_cooperative, b2b_surgical_appliances_and_supplies, b2b_hospital_equipment_and_supplies, truck_dealer, trailer_dealer, commercial_vehicle_dealer, auction_house, junkyard, book_magazine_distribution]
+  G: [shopping, fueling_station, tire_shop, tire_dealer_and_repair, pharmacy]
+  H: [food_and_drink, hotel, motel, lodge, resort, hostel, campground, rv_park, bed_and_breakfast, service_apartment, lodging, caterer]
+  I: [b2b_transportation_and_storage_service, freight_and_cargo_service, b2b_storage, post_office, courier_and_delivery_service, shipping_center, mover, towing_service, train_station, airport, airport_terminal, bus_station, taxi_service, limo_service, taxi_or_ride_share_service, airline, ferry_service, ferry_boat_company, ground_transport_facility_or_service, air_transport_facility_or_service, water_transport_facility_or_service, food_delivery_service]
+  J: [media_news_company, print_media, media_news_website, record_label, recording_and_rehearsal_studio, video_film_production, movie_theater, library, telecommunications_service, telecommunications_company, internet_service_provider, television_service_provider, media_service]
+  K: [financial_service]
+  L: [real_estate_service, rental_service, storage_facility, self_storage_facility, recreational_equipment_rental, party_equipment_rental, audiovisual_equipment_rental, coworking_space, car_sharing]
+  M: [legal_service, attorney_or_law_firm, accountant, tax_service, bookkeeper, design_service, interior_design, engineering_service, civil_engineer, mechanical_engineer, structural_engineer, inspection_service, home_inspector, land_surveying, advertising_agency, marketing_agency, internet_marketing_service, public_relations, social_media_agency, business_consulting, b2b_office_and_professional_service, b2b_science_and_technology_service, automation_service, computer_wholesaler, information_technology_company, technical_service, it_service_and_computer_repair, software_development, laboratory, veterinarian, veterinary_care, photography_service, environmental_or_ecological_service, b2b_environmental_service, translation_service, writing_service, medical_research_institute, research_institute, biotechnology_company]
+  N: [cleaning_service, home_cleaning, carpet_cleaning, pool_cleaning, window_washing, pressure_washing, pest_control_service, gardener, tree_service, lawn_service, employment_agency, b2b_human_resource_service, security_service, home_security, travel_service, travel_agent, tour_operator, event_or_party_service, packing_service, travel_company, talent_agency]
+  O: [government_office, public_safety_service, police_station, fire_station, military_site, jail_or_prison, passport_and_visa_service]
+  P: [education, tutoring_service, preschool, swimming_instructor]
+  Q: [health_care, family_service, child_care_and_day_care, senior_living_facility, b2b_clinical_lab, b2b_medical_support_service, disability_services_and_support_organization, social_and_human_service, senior_citizen_service, homeless_shelter, food_bank]
+  R: [sports_and_recreation, arts_and_entertainment, art_gallery]
+  S: [lifestyle_services, vehicle_service, parking, funeral_service, laundry_service, place_of_worship, religious_organization, social_or_community_service, civic_organization, key_and_locksmith, appliance_repair_service, sewing_and_alterations, furniture_reupholstery, mobile_phone_repair, bike_repair_maintenance, private_association, social_club, wedding_chapel]
+  none: [geographic_entities, park, national_park, playground, dog_park, recreational_trail_or_path, historic_site, memorial_site, monument, sculpture_statue, public_facility, atm, package_locker, ev_charging_station, apartment, condominium, university_housing, housing_authority, holiday_rental_home, luggage_storage, road_structures_and_service]
+  # b2b_mining and b2b_oil_and_gas hold mostly suppliers and head offices, not mines or wells.
+  unknown: [b2b_mining, b2b_oil_and_gas, professional_service, corporate_or_business_office, b2b_service, b2b_industrial_and_machine_service, b2b_media_service, pharmaceutical_company, clothing_company]
+words:   # whole words of a category name
+  - [C, [manufacturer, fabricator, factory]]
+  - [F, [wholesaler, supplier, distributor]]
   - [S, [repair]]
-  - [L, [rental, rentals]]
-  - [G, [store, shop, market, dealer, retail]]
+  - [L, [rental]]
+  - [G, [store, shop, dealer]]
 top:
   services_and_business: unknown
   shopping: G
-  retail: G
   food_and_drink: H
   health_care: Q
   lifestyle_services: S
   travel_and_transportation: I
-  travel: N
   education: P
   sports_and_recreation: R
   cultural_and_historic: R
-  attractions_and_activities: R
   arts_and_entertainment: R
   lodging: H
   community_and_government: O
-  public_service_and_government: O
-  automotive: S
-  pets: S
   geographic_entities: none
+# Applies when the place's own category is on this list. The business name is better evidence than these labels.
+vague: [industrial_equipment_manufacturer, metal_supplier, warehouse_club_store, wholesaler, supplier_or_distributor, commercial_industrial, industrial_company, engineering_service, building_supply_store, computer_wholesaler, historic_site, home_service, agricultural_service, contractor, b2b_energy_and_utility_service, social_or_community_service, shopping, vehicle_service, landscaping, building_or_construction_service]
+# Patterns in the business name, first match wins.
+names:
+  - [none, 'atmx|parcel locker|(?:creek|lake|river|hill|hills|mountain|trail|track|lookout|crossing|waterhole|island|bore|well|dam|bridge|homestead|lighthouse|residences|apartments|reserve|national park|state forest|conservation (?:area|park))$']
+  - [C, 'manufactur\w*|fabricat\w*|foundry|galvani[sz]\w*|joinery|cabinet\w*|sheet ?metal|powder ?coat\w*|precast|sawmills?|smallgoods|abattoirs?|fibreglass|toolmak\w*|machining|precision engineering|engineering works|general engineering|steel ?works|weld(?:ing|ers?)|trusses|boat ?builders?|signs|signage|print(?:ing|ers)|brew(?:ery|ing)|winery|vineyards?|readymix|ready mix|premix|asphalt']
+  - [Q, 'dental|dentists?|medical|physio\w*|clinic|psycholog\w*|child ?care|early learning|aged care|hospital|podiatr\w*|chiropract\w*|disability']
+  - [P, 'primary school|high school|public school|college|kindergarten|pre ?school|university|driving school|tutoring']
+  - [M, 'veterinary|vet|lawyers?|solicitors?|conveyanc\w*|barristers?|account(?:ants?|ing)|architects?|survey(?:ors?|ing)|consult\w*|software|marketing|photography']
+  - [S, 'smash repairs|panel ?beat\w*|mechanical repairs|auto(?:motive)? repairs?|car wash|church|parish|hair\w*|barbers?|beauty|funerals?|laundromat']
+  - [N, 'recruitment|cleaning|cleaners|pest control|lawn|mowing|gardening|security']
+  - [I, 'transport|freight|logistics|haulage|couriers?|removals|removalists?|trucking|warehousing|cartage']
+  - [E, 'plumb(?:ing|ers?)|electrical|electricians?|roofing|constructions?|builders?|building|homes|concret(?:ing|ers?)|carpentry|painting|painters|tiling|plaster\w*|excavat\w*|earth ?moving|landscap\w*|scaffold\w*|glazing|air ?conditioning|refrigeration|civil|demolition|solar|fencing|renovations|paving|bricklaying|insulation']
+  - [L, 'real estate|realty|hire|rentals?|self storage']
+  - [K, 'insurance|finance|financial|mortgages?|credit union']
+  - [H, 'cafe|restaurant|hotel|motel|pizza|caravan park|tavern']
+  - [F, 'wholesal\w*|distribut\w*|importers?|trade supplies|industrial supplies|bearings']
+  - [A, 'farms?|orchards?|pastoral|stud|angus|merino|dairy']
+  - [O, 'council|police|rural fire|fire station']
+# Overture lists far more shops, cafes and offices than exist, because closed ones linger. Places
+# scoring at least this, or taken from a chain's own store list, are well supported.
+well_supported: 0.9
+official_lists: [AllThePlaces, Uberall]
+# Divisions held to the ABS count of businesses with premises. The rest (government, schools,
+# clubs, mines, utilities) are not fully counted by ABS, so only well-supported places are added.
+held_to_abs: [A, C, E, F, G, H, I, J, K, L, M, N, Q, S]
+# Kinds of business often run from home. Away from other businesses they are counted, not listed.
+home_check: {divisions: [E, I, K, L, M, N], categories: [lifestyle_services]}

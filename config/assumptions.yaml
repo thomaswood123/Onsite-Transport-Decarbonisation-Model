@@ -186,8 +186,8 @@
   value: {min_confidence: 0.5, same_name_km: 0.3, similar_km: 0.1, home_km: 0.1}
   unit: score from 0 to 1; km; km; km
   source: >
-    Judgement, set before the file arrived. Set min_confidence again from the share of places in
-    each confidence band that OpenStreetMap also has. home_km is how close a shop or factory must
+    Judgement. Under 0.5, OpenStreetMap confirms 2% of places against 24% above 0.9. Places from
+    0.5 to 0.9 are used only to fill the ABS count. home_km is how close a shop or factory must
     be before a small trade or consultant is listed at its address.
   confidence: low
   owner: Claude

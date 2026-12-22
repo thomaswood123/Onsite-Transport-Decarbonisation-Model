@@ -39,6 +39,7 @@
 | OD-33 | 22 Dec 2026 | Whether coal mine fleets should follow Recon's coal output, which reaches 2.2 times its 2026 level by 2051 | Open |
 | OD-34 | 22 Dec 2026 | OpenStreetMap stays the base list; Overture Maps adds places it lacks and an industry where it has none | Proposed |
 | OD-35 | 22 Dec 2026 | Small trades and consultants away from other businesses are counted by area, never listed at an address | Proposed |
+| OD-36 | 22 Dec 2026 | Overture Maps cannot set how many businesses there are. Each industry is held to the ABS count, best-supported places first | Proposed |
 
 ## Session log
 
@@ -85,3 +86,9 @@
 - Road vehicles moved to the 2026 census, with Recon growth to 2051.
 - Dashboard updated with the new types, a test table and the growth outlook.
 - Next: Tom reviews the underground and mixed mine lists; restate road diesel with census counts; vehicles for each other business premises.
+
+### Session 8, 22 Dec 2026
+- Overture Maps loaded. Mapped premises rise from 270,348 to 699,333, and manufacturers from 3,488 to 27,821.
+- Overture lists over three times as many retail places as ABS counts, so 526,914 places were left out.
+- Fixed a distance error that overstated north to south gaps by up to 75%. Store delivery kilometres fall 0.2%, and one repeated Woolworths store was merged.
+- Next: vehicles and fuel for each premises, starting with manufacturing, wholesale and transport.

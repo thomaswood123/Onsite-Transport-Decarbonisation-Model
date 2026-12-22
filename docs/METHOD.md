@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 0.7, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 0.8, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -162,7 +162,7 @@ The aim is that every litre of transport and mobile plant fuel in Australia sits
 |---|---|---|
 | 1. Named sites | Safeguard and NPI facilities | Built: 4,432 sites, 1,025 with a diesel estimate |
 | 2. Named networks | Supermarkets, parcels, waste, fuel, concrete, buses | Built for 2,174 Woolworths, Coles and BIG W stores |
-| 3. All other business premises | Each shop, depot, factory, farm and building site | 270,348 places mapped, 611,756 placed statistically; vehicles and fuel not yet assigned |
+| 3. All other business premises | Each shop, depot, factory, farm and building site | 699,333 places mapped, 251,567 placed statistically; vehicles and fuel not yet assigned |
 | 4. Households | Cars and light commercials | Vehicle census, grown with Recon |
 
 ### Road vehicles: census for the count, Recon for growth
@@ -188,7 +188,7 @@ Results are calculated and reported for each site. Areas such as SA2s have two j
 
 | Step | What happens |
 |---|---|
-| 1. List premises | Load every business location with its coordinates, category and brand. Overture Maps holds roughly 1.3 million Australian places, including low-confidence ones, against 2.8 million trading businesses. OpenStreetMap fills gaps and adds building outlines |
+| 1. List premises | Load every business location with its coordinates, category and brand. Overture Maps holds 1.56 million Australian places, many of them closed or repeated, against 2.8 million trading businesses. OpenStreetMap fills gaps and adds building outlines |
 | 2. Remove duplicates | Match against named sites, then between sources, by distance and name |
 | 3. Classify | Turn each category into an industry and an activity type, such as supermarket, concrete plant or cafe |
 | 4. Size | Use floor area from building outlines, then scale so jobs match official totals for that industry and area |
@@ -246,7 +246,7 @@ Of the 4,204 NPI-only sites, 870 have a diesel estimate. The other 3,334 report 
 **Coles.** No published truck or trip count was found, so Coles is given Woolworths' deliveries per store. Coles reports 0.73 Mt CO2-e for all upstream transport in 2025-26.
 
 **How each store gets its trips**
-1. Stores come from OpenStreetMap: 1,132 Woolworths, 865 Coles and 177 BIG W, after merging double entries. Published counts are 1,137 and 861 to 874 for the first two.
+1. Stores come from OpenStreetMap: 1,131 Woolworths, 865 Coles and 177 BIG W, after merging double entries. Published counts are 1,137 and 861 to 874 for the first two.
 2. 32 distribution centres are listed in 01_evidence/distribution_centres.csv with role, area served, source and how precisely each is located. Five are placed only to suburb level.
 3. Each store is linked to the quickest eligible centre for ambient goods and for fresh goods, by driving time on roads of tertiary class and above, both ways.
 4. The published 28,000 trips a week are shared across Woolworths and BIG W stores. Small formats count half.
@@ -297,18 +297,33 @@ Home-based businesses stay statistical, such as "a sole-trader builder in Blackt
 |---|---|---|
 | Home-based or no premises | 2,019,767 | Totals by SA2, industry and size only |
 | With premises | 793,244 | See the next two rows |
-| Places found on the map | 261,633 | Name, coordinates, industry tag. Another 8,700 are mapped with no clear industry or area |
-| Placed statistically | 611,756 | By mesh block of the right type. 106,633 sit in areas with no suitable mesh block and stay at SA2 |
+| Places found on the map | 682,828 | Name, coordinates, industry tag. Another 16,505 are mapped with no clear industry or area |
+| Placed statistically | 251,567 | By mesh block of the right type. 43,888 sit in areas with no suitable mesh block and stay at SA2 |
 
 The last two rows add to more than 793,244 because ABS counts a chain once but the map holds each branch. Non-farm businesses with no employees count as home-based, as do those with one to four employees in construction, transport, professional and administrative services.
 
-Coverage on the map is strong for shops and food (74,894 and 61,052 places) and weak for industry: 3,488 manufacturers against 47,205 with premises. That gap is what Overture Maps should help close.
+OpenStreetMap alone covers shops and food well but held only 3,488 manufacturers, against 47,205 with premises. Overture Maps raises that to 27,821, or 59%.
 
-**Overture Maps (loader built, data not yet received).** Each Overture place goes through these steps:
-1. Drop closed, unnamed and low-confidence places. The cut-off is 0.5 for now. It will be set from how often OpenStreetMap confirms places at each confidence level.
-2. Turn its category into an industry, using config/overture.yaml.
-3. Match it to OpenStreetMap by name and distance, so no business is counted twice. In a trial with made-up data, all 150,000 planted duplicates were found.
-4. Trades, drivers and consultants with no shop or factory within 100 m are probably at someone's home. They are counted by area and not listed.
+**Adding Overture Maps.** The December 2026 file lists 1,557,999 Australian places. Each goes through these steps:
+1. Drop closed, unnamed and doubtful places (score under 0.5).
+2. Turn its category into an industry, using config/overture.yaml. Where the category is vague, a word in the business name decides, such as "joinery" or "haulage". Where the category is clear, the name rule agrees with it 83% of the time.
+3. Merge near-duplicates, then match to OpenStreetMap by name and distance. 153,292 OpenStreetMap places were also in Overture.
+4. Trades, consultants, home salons and similar with no shop or factory within 100 m are probably at someone's home. 76,021 are counted by area and not listed.
+5. Hold each industry to the ABS count. Overture lists far more places than exist: about 259,000 retail places against 76,708 retail businesses with premises. OpenStreetMap confirms 41% of the top-scored shops but 11% or fewer of most scored below 0.9, so the score separates live from stale listings. Places are kept in order of score until each SA3 reaches its ABS count. Well-supported ones (0.9 or more) can then fill any room left in the state. Branches of a brand are extra, because ABS counts a chain once.
+6. Government, schools, clubs, mines and utilities are only partly counted by ABS, so only well-supported places are added.
+
+This added 429,131 premises and left out 526,914.
+
+| Industry | ABS, with premises | Mapped before | Mapped now |
+|---|---|---|---|
+| Manufacturing | 47,205 | 3,488 | 27,821 |
+| Wholesale | 38,456 | 1,440 | 19,020 |
+| Construction | 37,817 | 6,083 | 34,172 |
+| Transport and warehousing | 8,922 | 14,241 | 18,333 |
+| Retail | 76,708 | 74,894 | 127,101 |
+| Accommodation and food | 77,560 | 61,052 | 94,882 |
+
+**Limits.** 15,377 of the 27,821 manufacturers rest on weaker listings, so some will have closed or moved. "Manufacturing" includes 2,574 wineries and about 4,200 printers. ABS places a business at its main address, which may not be where it operates.
 
 Phone numbers, emails and web links are never read.
 
@@ -327,7 +342,7 @@ Phone numbers, emails and web links are never read.
 |---|---|---|
 | Done | Locate named sites: 4,407 of 4,432 placed in an SA2. Most of the rest are offshore or national fleets | ABS boundaries |
 | Done | Store deliveries for three chains; premises from OpenStreetMap and ABS | OpenStreetMap, ABS |
-| Next | Give premises vehicles and fuel; add Overture Maps; place remote generators | Vehicle census, Overture Maps, NPI point emissions |
+| Next | Give premises vehicles and fuel; place remote generators | Vehicle census, NPI point emissions |
 | Then | More networks: Aldi, Metcash, Bunnings, parcels, fuel | Company sources, OpenStreetMap |
 | Then | Ports, airports, quarries, concrete, waste, buses, farms | Operator reports, state registers |
 

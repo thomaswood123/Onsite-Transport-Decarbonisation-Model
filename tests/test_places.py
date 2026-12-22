@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from onsite.economy import networks, premises
-from onsite.economy.roads import Roads
+from onsite.economy.roads import Roads, xy
 
 SPEED = [60] * 10
 
@@ -53,7 +53,8 @@ def test_deliveries_add_up_to_the_published_total():
 
 
 def test_mapped_and_placed_businesses_equal_the_statistics():
-    found = pd.DataFrame({"sa2_code": ["1"] * 3, "division": ["C", "C", "E"]})
+    found = pd.DataFrame({"sa2_code": ["1"] * 3, "division": ["C", "C", "E"],
+                          "brand": None})
     row = {"industry": "", "sa2_name": "", "none": 5, "1-4": 4, "5-19": 1, "20-199": 1, "200+": 0}
     counts = pd.DataFrame([{"division": d, "sa2_code": "1", **row, "total": 11} for d in "ACE"])
     c = premises.coverage(found, counts, ["E"]).set_index("division")
@@ -83,3 +84,10 @@ def test_named_site_needs_the_same_industry_and_a_distinctive_word():
                       "latitude": [-28.8] * 3, "longitude": [153.5] * 3})
     got = premises.link_named(p, named, 1.5, 40)
     assert got.iloc[0] == "N1" and pd.isna(got.iloc[1])
+
+
+def test_distances_are_the_same_in_every_direction():
+    km = 0.001 * np.pi / 180 * 6371
+    a, north, east = xy([-33, -33.001, -33], [151, 151, 151.001])
+    assert np.linalg.norm(a - north) == pytest.approx(km, rel=1e-3)
+    assert np.linalg.norm(a - east) == pytest.approx(km * np.cos(np.radians(33)), rel=1e-3)

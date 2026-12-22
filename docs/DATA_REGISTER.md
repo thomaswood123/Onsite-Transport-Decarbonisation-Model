@@ -34,6 +34,8 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-26 | Vehicles worked out from diesel | 02_processed/site_vehicles_other_2024-25.csv, site_classes_2024-25.csv | Model output, with low, central and high. site_vehicles_model_only_2024-25.csv leaves published counts out, for testing |
 | D-27 | Road vehicles by SA2 to 2051 | 02_processed/road_vehicles_sa2_to_2051.csv | Vehicle census 2026, grown with Recon |
 | D-28 | Recon vehicles by SA2 and output by state and industry, run 20261202 | 00_raw/recon/recon_20261202_road_vehicles.csv, recon_20261202_output_by_state.csv | Growth only. Industry growth is in 02_processed/industry_growth_by_state.csv |
+| D-29 | Overture Maps places, downloaded 22 Dec 2026 | 00_raw/overture/australia_places.parquet | 1,557,999 places. Credit the Overture Maps Foundation; take advice on licences before releasing site tables |
+| D-30 | Overture checks | 02_processed/overture_confidence_check.csv, overture_home_counts_2026.csv, overture_left_out_2026.csv | Confirmation rate by score, and counts by area of places not listed |
 
 ## Evidence used
 
@@ -61,7 +63,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 |---|---|---|---|---|
 | R-01 | NPI facilities, reports, emissions | Coordinates, more sites, second diesel estimate | https://data.gov.au/data/dataset/npi | Done |
 | R-17 | Vehicle census by postcode | Business vehicles | SERVO D-01 | Held; SERVO folder connected |
-| R-18 | Overture Maps places | Industrial and trade premises the map lacks | docs/DOWNLOADS.md | Loader ready; file not yet in 00_raw/overture |
+| R-18 | Overture Maps places | Industrial and trade premises the map lacks | docs/DOWNLOADS.md | Done, see D-29 |
 | R-19 | NSW development applications | Building sites | https://data.gov.au/data/dataset/nsw-online-da-data-api | To arrange |
 | R-02 | CER facility tables for earlier years | Diesel trend by site | cer.gov.au | Gas split availability by year to check |
 | R-03 | National Greenhouse Accounts Factors workbook | Confirm OT-001 | dcceew.gov.au | To download |

@@ -75,24 +75,42 @@ def usable(p: pd.DataFrame, min_confidence: float) -> pd.DataFrame:
 
 
 def classify(p: pd.DataFrame, rules: dict) -> pd.DataFrame:
-    """Adds the ANZSIC division and what decided it: category, words, top, or nothing."""
+    """Adds the ANZSIC division and what decided it: category, words, top, name or nothing."""
     known = {c: d for d, cs in rules["categories"].items() for c in cs}
     words = [(d, set(ws)) for d, ws in rules["words"]]
+    vague = set(rules["vague"])
 
     def one(path: str) -> tuple[str, str]:
-        steps = [s for s in path.split(">") if s]
-        for s in reversed(steps):
+        steps = [s for s in path.split(">") if s][::-1]
+        for s in steps:
             if s in known:
                 return known[s], "category"
-            hit = next((d for d, ws in words if ws & set(s.split("_"))), None)
-            if hit:
-                return hit, "words"
-        if steps and steps[0] in rules["top"]:
-            return rules["top"][steps[0]], "top"
+        for s in steps:
+            for d, ws in words:
+                if ws & set(s.split("_")):
+                    return d, "words"
+        if steps and steps[-1] in rules["top"]:
+            return rules["top"][steps[-1]], "top"
         return "unknown", "nothing"
 
     table = {k: one(k) for k in p.path.unique()}
-    return p.assign(division=[table[k][0] for k in p.path], rule=[table[k][1] for k in p.path])
+    out = p.assign(division=[table[k][0] for k in p.path], rule=[table[k][1] for k in p.path])
+    ask = out.division.eq("unknown") | p.path.str.split(">").str[-1].isin(vague)
+    named = by_name(out.name[ask], rules["names"]).dropna()
+    out.loc[named.index, "division"] = named
+    out.loc[named.index, "rule"] = "name"
+    return out
+
+
+def by_name(name: pd.Series, patterns: list) -> pd.Series:
+    """Division suggested by a word in the business name, or missing."""
+    name = name.fillna("").str.lower()
+    out = pd.Series(None, index=name.index, dtype="object")
+    for d, pattern in patterns:
+        left = out.isna()
+        hit = name[left].str.contains(rf"\b(?:{pattern})(?!\w)", regex=True)
+        out.loc[hit[hit].index] = d
+    return out
 
 
 def _key(name: pd.Series) -> np.ndarray:
@@ -128,25 +146,38 @@ def match(p: pd.DataFrame, osm: pd.DataFrame, same_name_km: float, similar_km: f
 
 
 def repeats(p: pd.DataFrame, km: float) -> pd.DataFrame:
-    """Keeps the most certain of several Overture entries with one name in one spot."""
+    """Keeps the most certain of several Overture entries for one business: the same name within
+    km, or one industry with most words shared within half that distance."""
     p = p.sort_values("confidence", ascending=False, kind="stable").reset_index(drop=True)
-    pairs = cKDTree(xy(p.latitude, p.longitude)).query_pairs(km, output_type="ndarray")
-    k = _key(p.name)
-    same = pairs[(k[pairs[:, 0]] == k[pairs[:, 1]]) & (k[pairs[:, 0]] != "")]
-    return p.drop(index=np.unique(same.max(axis=1))).reset_index(drop=True)
+    at = xy(p.latitude, p.longitude)
+    pairs = cKDTree(at).query_pairs(km, output_type="ndarray")
+    pairs.sort(axis=1)
+    a, b = pairs[:, 0], pairs[:, 1]
+    k = pd.factorize(pd.Series(_key(p.name)))[0]
+    blank = _key(p.name) == ""
+    same = (k[a] == k[b]) & ~blank[a]
+    d = pd.factorize(p.division)[0]
+    close = ~same & (d[a] == d[b]) & (np.linalg.norm(at[a] - at[b], axis=1) <= km / 2)
+    words = p.name.map(tokens).to_numpy()
+    alike = [j for i, j in zip(a[close], b[close])
+             if len(words[i] & words[j]) >= max(1, 0.6 * min(len(words[i]), len(words[j])))]
+    return p.drop(index=np.union1d(b[same], alike).astype(int)).reset_index(drop=True)
 
 
-def likely_home(p: pd.DataFrame, others: pd.DataFrame, home_based: list[str],
-                km: float) -> pd.Series:
-    """Trades, drivers, consultants and similar with no shop, cafe, factory or the like close by.
-    The address is probably someone's home, so the business is counted by area and not listed."""
-    anchors = pd.concat([x.loc[~x.division.isin([*home_based, "unknown"]),
-                               ["latitude", "longitude"]] for x in (p, others)])
-    small = p.division.isin(home_based) & p.brand.isna()
-    if anchors.empty:
+def likely_home(p: pd.DataFrame, osm: pd.DataFrame, rules: dict, km: float) -> pd.Series:
+    """Trades, drivers, consultants, home salons and similar with no shop, cafe, factory or the
+    like close by. The address is probably someone's home, so the business is counted by area
+    and not listed. Only mapped or well-supported neighbours count."""
+    check = rules["home_check"]
+    small = p.brand.isna() & (p.division.isin(check["divisions"])
+                              | p.path.str.split(">").str[0].isin(check["categories"]))
+    firm = p[~small & (p.confidence.astype(float) >= rules["well_supported"])]
+    near = pd.concat([x.loc[~x.division.isin([*check["divisions"], "unknown"]),
+                            ["latitude", "longitude"]] for x in (firm, osm)])
+    if near.empty:
         return small
-    near = cKDTree(xy(anchors.latitude, anchors.longitude)).query(xy(p.latitude, p.longitude))[0]
-    return small & (near > km)
+    gap = cKDTree(xy(near.latitude, near.longitude)).query(xy(p.latitude, p.longitude))[0]
+    return small & (gap > km)
 
 
 def combine(osm: pd.DataFrame, p: pd.DataFrame) -> pd.DataFrame:
@@ -154,15 +185,45 @@ def combine(osm: pd.DataFrame, p: pd.DataFrame) -> pd.DataFrame:
     has no clear industry, Overture's is used."""
     got = p[p.osm_match.notna() & p.division.ne("unknown")].drop_duplicates("osm_match") \
         .set_index("osm_match")
-    o = osm.assign(source="OpenStreetMap", in_both=osm.site_id.isin(p.osm_match.dropna()))
+    o = osm.assign(source="OpenStreetMap", dataset=None, in_both=osm.site_id.isin(p.osm_match.dropna()))
     fill = o.division.eq("unknown") & o.site_id.isin(got.index)
     o.loc[fill, "tag"] = "overture=" + o.site_id[fill].map(got.category).astype(str)
     o.loc[fill, "division"] = o.site_id[fill].map(got.division)
     new = p[p.osm_match.isna()]
-    new = new.assign(site_id="OVT-" + new.overture_id.astype(str), source="Overture Maps",
+    new = new.assign(site_id="OVT-" + new.overture_id.astype(str), dataset=new.source,
+                     source="Overture Maps",
                      in_both=False, tag="overture=" + new.category.astype(str))
-    return pd.concat([o, new], ignore_index=True)[[*osm.columns, "source", "in_both",
-                                                   "confidence"]]
+    return pd.concat([o, new], ignore_index=True)[[*osm.columns, "source", "dataset",
+                                                   "in_both", "confidence"]]
+
+
+def balance(p: pd.DataFrame, limit: pd.DataFrame, rules: dict) -> pd.Series:
+    """Which premises to keep. Overture lists many closed businesses, so it cannot set the count.
+
+    - Anything on OpenStreetMap stays.
+    - Branches of a brand, and divisions ABS does not count fully, stay if well supported.
+    - Other businesses fill the ABS count of businesses with premises, most certain first: within
+      each SA3, then, for well-supported places only, from what is left in the state.
+    limit holds sa2_code, division and the number of businesses with premises.
+    """
+    sure = p.confidence.astype(float).fillna(0)
+    sure = sure.mask(p.dataset.isin(rules["official_lists"]), 1.0)
+    strong = sure >= rules["well_supported"]
+    osm = p.source.eq("OpenStreetMap")
+    free = p.brand.notna() | ~p.division.isin(rules["held_to_abs"])
+    keep = osm | (free & strong)
+    lone = p.brand.isna() & p.division.isin(rules["held_to_abs"])
+    for digits, pool in ((3, lone & ~osm), (1, lone & ~osm & strong)):
+        n = 5 if digits == 3 else 1
+        room = limit.with_premises.groupby([limit.sa2_code.str[:n], limit.division]).sum()
+        area = [p.sa2_code.str[:n], p.division]
+        used = (keep & lone).groupby(area).transform("sum")
+        most = pd.Series(room.reindex(pd.MultiIndex.from_arrays(area)).fillna(0).to_numpy(),
+                         index=p.index)
+        ask = pool & ~keep
+        place = sure[ask].groupby([a[ask] for a in area]).rank(method="first", ascending=False)
+        keep |= (place <= (most - used)[ask]).reindex(p.index, fill_value=False)
+    return keep
 
 
 def by_confidence(p: pd.DataFrame) -> pd.DataFrame:
@@ -172,8 +233,8 @@ def by_confidence(p: pd.DataFrame) -> pd.DataFrame:
 
 
 def unmatched(p: pd.DataFrame, n: int = 40) -> pd.Series:
-    """Most common categories that only the last resort, or nothing, could place."""
-    return p[p.rule.isin(["top", "nothing"])].path.value_counts().head(n)
+    """Most common categories left with no clear industry."""
+    return p[p.division.eq("unknown")].path.value_counts().head(n)
 
 
 def release(path: Path) -> str | None:

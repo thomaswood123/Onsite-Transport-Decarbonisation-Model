@@ -592,6 +592,7 @@ const td = (text, cls = '') => el('td', {class: cls, text: text ?? DASH});
 table('state-rows', 'types_state', (r) => el('tr', {'data-key': r.type}, td(r.type_name), ...['WA', 'QLD', 'NSW', 'VIC', 'SA', 'NT', 'TAS'].map((s) => td(num(r[s]), 'n'))));
 table('trial-rows', 'trials', (r) => el('tr', {'data-key': `${enc(r.facility)},${enc(r.type)}`}, td(r.facility), td(r.name), td(F.int(r.published), 'n'), td(F.int(r.central), 'n'), td(F.int(r.low), 'n'), td(F.int(r.high), 'n'), td(F.pct(r.ratio), 'n'), td(r.test)));
 table('road-rows', 'road_wide', (r) => el('tr', {'data-key': r.type}, td(r.name), ...[2026, 2031, 2036, 2041, 2046, 2051].map((y) => td(num(r[`y${y}`]), 'n'))));
+table('premises-rows', 'premises', (r) => el('tr', {'data-key': r.division}, td(r.name), td(F.int(r.with_premises), 'n'), td(F.int(r.mapped), 'n'), td(F.int(r.branches), 'n'), td(F.int(r.firm), 'n'), td(F.int(r.placed), 'n')));
 table('company-rows', 'company', (r) => el('tr', {'data-key': `${enc(r.company)},${enc(r.vehicles)}`}, td(r.company), td(r.vehicles), td(F.int(r.count), 'n')));
 table('machine-rows', 'machines_ranked', (r) => el('tr', {'data-key': r.machine}, td(r.machine), td(r.sector), td(F.int(r.count), 'n')));
 table('check-rows', 'checks', (r) => el('tr', {'data-key': `${enc(r.group)},${enc(r.item)}`}, td(r.group), td(r.item), td(F.int(r.model), 'n'), td(F.int(r.comparison), 'n'), td(r.unit), td(F.pct(r.ratio), 'n'), td(r.test), td(r.source)));

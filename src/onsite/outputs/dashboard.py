@@ -190,6 +190,8 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
     links = pd.read_csv(proc / "network_deliveries_2026.csv")
     sa2 = pd.read_csv(proc / "sa2_activity_2025.csv", dtype=text)
     cover = pd.read_parquet(proc / "premises_coverage_2026.parquet")
+    prem = by_industry(cover, pd.read_parquet(proc / "premises_mapped_2026.parquet"),
+                       proc / "overture_left_out_2026.csv")
     other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
     model_only = pd.read_csv(proc / "site_vehicles_model_only_2024-25.csv")
     classes = pd.read_csv(proc / "site_classes_2024-25.csv")
@@ -499,6 +501,12 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
         "businesses_m": float(cover.total.sum() / 1e6),
         "makers_mapped": float(cover[cover.division.eq("C")].found.sum()),
         "makers_with_premises": float(cover[cover.division.eq("C")].with_premises.sum()),
+        "makers_share": float(cover[cover.division.eq("C")].found.sum()
+                              / cover[cover.division.eq("C")].with_premises.sum()),
+        "premises_mapped": float(prem.mapped.sum()),
+        "shops_listed": float(prem.set_index("division").listed["G"]),
+        "shops_with_premises": float(prem.set_index("division").with_premises["G"]),
+        "overture_left_out": float(prem.left_out.sum()),
         "vehicles_new": float(other.central.sum()), "sites_new": int(other.site_id.nunique()),
         "engine_sites": int(classes.site_class.eq("none").sum()),
         "engine_ml": float(m[m.site_id.isin(classes[classes.site_class.eq("none")].site_id)]
@@ -557,9 +565,35 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
         "facts": [{"key": k, "value": v} for k, v in facts.items()],
         "company": [{"company": c, "vehicles": v, "count": n} for c, v, n in company],
         "machines": clean(machines[["sector", "machine", "count"]]), "basemap": bm["states"],
-        "road": clean(road_total),
+        "road": clean(road_total), "premises": clean(prem),
         "trials": clean(trial[["facility", "type", "name", "published", "low", "central", "high",
                                "ratio", "within", "test"]])}
+
+
+INDUSTRIES = {
+    "A": "Farming, forestry and fishing", "B": "Mining", "C": "Manufacturing",
+    "D": "Electricity, gas, water and waste", "E": "Construction", "F": "Wholesale",
+    "G": "Retail", "H": "Accommodation and food", "I": "Transport, postal and warehousing",
+    "J": "Media and telecommunications", "K": "Finance and insurance", "L": "Rental and property",
+    "M": "Professional and technical", "N": "Administrative and support",
+    "O": "Public administration", "P": "Education", "Q": "Health and social care",
+    "R": "Arts and recreation", "S": "Other services, including repairs"}
+
+
+def by_industry(cover: pd.DataFrame, mapped: pd.DataFrame, left_out: Path) -> pd.DataFrame:
+    """Mapped premises against the ABS count of businesses with premises."""
+    c = cover.rename(columns={"found": "mapped"})
+    c["placed"] = c[[x for x in c if x.startswith("to_place_")]].sum(axis=1)
+    out = c.groupby("division")[["with_premises", "mapped", "branches", "placed"]].sum()
+    mapped = mapped[mapped.sa2_code.notna()]
+    firm = mapped.confidence.ge(0.9) | mapped.source.eq("OpenStreetMap") | mapped.brand.notna()
+    out["firm"] = firm.groupby(mapped.division).sum()
+    out["left_out"] = (pd.read_csv(left_out).groupby("division").places.sum()
+                       if left_out.exists() else 0)
+    out = out.fillna(0).loc[list(INDUSTRIES)].reset_index()
+    out["listed"] = out.mapped + out.left_out
+    out.insert(1, "name", out.division.map(INDUSTRIES))
+    return out
 
 
 BIG = {"sites", "detail", "sources", "vehicles", "areas"}  # stored by column order to stay small

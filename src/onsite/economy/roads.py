@@ -9,13 +9,14 @@ from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 
 ONE_WAY, REVERSED = 20, 40  # offsets on the road class code
-KM_PER_DEGREE = 111.2
+EARTH_KM = 6371.0
 
 
 def xy(lat, lon) -> np.ndarray:
-    """Flat coordinates in km. Good enough to find the nearest road or neighbour."""
-    lat, lon = np.asarray(lat, float), np.asarray(lon, float)
-    return np.c_[lat, lon * np.cos(np.radians(lat))] * KM_PER_DEGREE
+    """Position in km on a sphere, in three dimensions. Straight-line distance between two
+    results is right to within a metre or so for places up to 20 km apart."""
+    lat, lon = np.radians(np.asarray(lat, float)), np.radians(np.asarray(lon, float))
+    return EARTH_KM * np.c_[np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)]
 
 
 class Roads:

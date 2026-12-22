@@ -89,17 +89,21 @@ def coverage(found: pd.DataFrame, counts: pd.DataFrame, home_based: list[str]) -
     """By SA2 and division: found on the map, still to place, and home-based.
 
     ABS counts businesses, not premises, so a chain is one business with many premises. Where
-    the map holds more than ABS, nothing is added.
+    the map holds more than ABS, nothing is added. Branches of a brand are left out of the
+    comparison. If some SA2s hold more than ABS and others less, the number added is cut so that
+    each state and division still meets its ABS total.
     """
-    f = found[found.division.ne("unknown")].groupby(["sa2_code", "division"]).size()
+    f = found[found.division.ne("unknown")]
+    f = f.groupby(["sa2_code", "division"]).agg(
+        found=("division", "size"), branches=("brand", "count"))
     c = counts.set_index(["sa2_code", "division"]).drop(columns=["industry", "sa2_name"])
-    c = c.join(f.rename("found"), how="outer").fillna(0).reset_index()
+    c = c.join(f, how="outer").fillna(0).reset_index()
     small = c.division.isin(home_based)
     farm = c.division.eq("A")
     c["home_based"] = c["none"].where(~farm, 0) + c["1-4"].where(small, 0)
     c["with_premises"] = c.total - c.home_based
     # Largest first: a mapped place is more likely to be one of the bigger businesses.
-    left = c.found.astype(float)
+    left = (c.found - c.branches).astype(float)
     for s in SIZES[::-1]:
         n = c[s].astype(float)
         if s == "none":
@@ -108,6 +112,11 @@ def coverage(found: pd.DataFrame, counts: pd.DataFrame, home_based: list[str]) -
             n = n.where(~small, 0)
         c[f"to_place_{s}"] = (n - left).clip(lower=0)
         left = (left - n).clip(lower=0)
+    cols = [f"to_place_{s}" for s in SIZES]
+    area = [c.sa2_code.str[0], c.division]
+    short = c[cols].sum(axis=1).groupby(area).transform("sum")
+    room = (c.with_premises - c.found + c.branches).groupby(area).transform("sum").clip(lower=0)
+    c[cols] = c[cols].mul((room / short.where(short > 0)).clip(upper=1).fillna(0), axis=0)
     return c
 
 
@@ -119,9 +128,13 @@ def place(cov: pd.DataFrame, blocks: pd.DataFrame, rules: dict, seed: int = 1) -
     pools = {k: (g.mb_code.to_numpy(), g.area_sqkm.to_numpy(float))
              for k, g in blocks[blocks.area_sqkm > 0].groupby(["sa2_code", "mb_category"])}
     rows = []
-    for r in cov.to_dict("records"):
+    cov = cov.sort_values(["division", "sa2_code"])
+    # Rounded so that each division keeps its total.
+    whole = {s: cov.groupby("division")[f"to_place_{s}"].cumsum().round().groupby(cov.division)
+             .diff().fillna(cov[f"to_place_{s}"].round()).astype(int).to_dict() for s in SIZES}
+    for i, r in zip(cov.index, cov.to_dict("records")):
         sa2, division = r["sa2_code"], r["division"]
-        need = {s: round(r[f"to_place_{s}"]) for s in SIZES}
+        need = {s: whole[s][i] for s in SIZES}
         prefer = rules["placement"].get(division, rules["placement"]["default"])
         cat = next((c for c in prefer if (sa2, c) in pools), None)
         for s, n in need.items():
@@ -132,7 +145,7 @@ def place(cov: pd.DataFrame, blocks: pd.DataFrame, rules: dict, seed: int = 1) -
                 continue
             code, area = pools[sa2, cat]
             hit = rng.multinomial(n, area / area.sum())
-            rows += [(sa2, division, s, cat, code[i], hit[i])
-                     for i in np.flatnonzero(hit)]
+            rows += [(sa2, division, s, cat, code[j], hit[j])
+                     for j in np.flatnonzero(hit)]
     return pd.DataFrame(rows, columns=["sa2_code", "division", "employees", "mb_category",
                                        "mb_code", "businesses"])

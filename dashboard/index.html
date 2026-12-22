@@ -180,6 +180,14 @@
           <thead><tr><th data-field="group">Check</th><th data-field="item">Item</th><th class="n" data-field="model">Model</th><th class="n" data-field="comparison">Comparison</th><th data-field="unit">Unit</th><th class="n" data-field="ratio">Model share</th><th data-field="test">Test</th><th data-field="source">Compared with</th></tr></thead>
           <tbody data-draw="check-rows"></tbody></table></div>
       </div>
+      <div class="ot-card" id="premises-card" data-embeddable>
+        <h2>Business premises on the map against ABS counts</h2>
+        <p>The map combines OpenStreetMap and Overture Maps. ABS counts a chain once, so branches can take the map above the ABS figure. Clubs, schools and government are only partly counted by ABS. What the map lacks is placed by area and has no name or address.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="premises" data-row-key="division">
+          <thead><tr><th data-field="name">Industry</th><th class="n" data-field="with_premises">Businesses with premises, ABS</th><th class="n" data-field="mapped">On the map</th><th class="n" data-field="branches">Branches of a brand</th><th class="n" data-field="firm">Well supported</th><th class="n" data-field="placed">Placed by area</th></tr></thead>
+          <tbody data-draw="premises-rows"></tbody></table></div>
+        <p class="ot-muted ot-small">Well supported means on OpenStreetMap, part of a brand, or scored 0.9 or more by Overture. Contains data from OpenStreetMap contributors and the Overture Maps Foundation.</p>
+      </div>
       <div class="ot-card" id="ceiling-card" data-embeddable>
         <h2>Do Onsite and KILN together fit under site emissions?</h2>
         <p>Vehicle diesel plus KILN heat was compared with reported emissions at <b data-draw="fact" data-key="ceiling_tested" data-fmt="int">—</b> Safeguard sites. <b data-draw="fact" data-key="ceiling_over" data-fmt="int">—</b> go over by more than 2%. KILN heat was turned into emissions with one main fuel and 80% efficiency, so this is a first screen, not a finding about KILN.</p>
@@ -271,7 +279,11 @@
       </article>
       <article class="ot-card" id="i-small" data-embeddable>
         <h2>Most businesses have no premises to map</h2>
-        <p><span data-draw="fact" data-key="home_based_m" data-fmt="d1">—</span> of <span data-draw="fact" data-key="businesses_m" data-fmt="d1">—</span> million are home-based or have no premises. For industry the map is the weak point: it shows <span data-draw="fact" data-key="makers_mapped" data-fmt="int">—</span> manufacturers against <span data-draw="fact" data-key="makers_with_premises" data-fmt="int">—</span> with premises.</p>
+        <p><span data-draw="fact" data-key="home_based_m" data-fmt="d1">—</span> of <span data-draw="fact" data-key="businesses_m" data-fmt="d1">—</span> million are home-based or have no premises. Of those with premises, manufacturers are still hard to find: the map holds <span data-draw="fact" data-key="makers_mapped" data-fmt="int">—</span>, or <span data-draw="fact" data-key="makers_share" data-fmt="pct">—</span> of the <span data-draw="fact" data-key="makers_with_premises" data-fmt="int">—</span> ABS counts.</p>
+      </article>
+      <article class="ot-card" id="i-closed" data-embeddable>
+        <h2>Online business maps list far more shops than exist</h2>
+        <p>OpenStreetMap and Overture Maps together list <span data-draw="fact" data-key="shops_listed" data-fmt="int">—</span> retail places, even after closed ones and clear repeats are removed. ABS counts <span data-draw="fact" data-key="shops_with_premises" data-fmt="int">—</span> retail businesses with premises. Chains explain part of the gap. Hidden closures and repeats probably explain much of the rest, because OpenStreetMap rarely confirms the low-scoring ones. The model leaves out <span data-draw="fact" data-key="overture_left_out" data-fmt="int">—</span> such places across all industries. Counting vehicles straight from a business map would overstate them badly.</p>
       </article>
     </div>
   </section>

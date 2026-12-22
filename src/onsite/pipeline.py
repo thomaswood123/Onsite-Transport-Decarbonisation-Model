@@ -124,25 +124,29 @@ def places(root: Path) -> dict[str, pd.DataFrame]:
     p = p.rename(columns={"lat": "latitude", "lon": "longitude"})
     p["site_id"] = "OSM-" + p.osm_id.astype(str)
     p = locate.add_sa2(p, bounds)
-    p, check = add_overture(p, root, a, r)
+    counts = premises.business_counts(root / raw["business_counts"])
+    p, check = add_overture(p, root, a, r, counts)
     p["named_site_id"] = premises.link_named(
         p, pd.read_csv(dest / "site_master_2024-25.csv", dtype={"anzsic": str}),
         **a["same_named_site"])
     p["network"] = p.site_id.map(s.set_index("site_id").network)
-    cov = premises.coverage(p, premises.business_counts(root / raw["business_counts"]),
-                            r["home_based_small"])
+    cov = premises.coverage(p, counts, r["home_based_small"])
     blocks = pd.read_parquet(root / raw["mesh_blocks"])
     blocks["sa2_code"] = blocks.sa2_code.astype(str)
     keep = ["site_id", "name", "brand", "operator", "division", "tag", "area_sqm", "latitude",
-            "longitude", "sa2_code", "sa2_name", "named_site_id", "network", "source", "in_both",
-            "confidence"]
+            "longitude", "sa2_code", "named_site_id", "network", "source", "dataset",
+            "in_both", "confidence"]
+    p = p[keep].sort_values(["source", "sa2_code", "division"])  # sorted and trimmed to stay small
+    p = p.astype({"confidence": "float32", "area_sqm": "float32"})
+    p[["latitude", "longitude"]] = p[["latitude", "longitude"]].round(5)
     tables = {"network_stores_2026": s, "network_deliveries_2026": d,
               "network_centres_2026": networks.by_centre(dcs, d),
-              "premises_mapped_2026": p[keep], "premises_coverage_2026": cov,
+              "premises_mapped_2026": p, "premises_coverage_2026": cov,
               "premises_statistical_2026": premises.place(cov, blocks, r), **check}
     for name, t in tables.items():
         if len(t) > 50_000:
-            t.to_parquet(dest / f"{name}.parquet", index=False)
+            t.to_parquet(dest / f"{name}.parquet", index=False, compression="zstd",
+                         compression_level=19)
         else:
             t.round(3).to_csv(dest / f"{name}.csv", index=False)
     print(f"{len(s)} stores; {len(p)} mapped premises, {p.named_site_id.notna().sum()} at named "
@@ -150,15 +154,17 @@ def places(root: Path) -> dict[str, pd.DataFrame]:
     return tables
 
 
-def add_overture(p: pd.DataFrame, root: Path, a: dict, r: dict) -> tuple[pd.DataFrame, dict]:
+def add_overture(p: pd.DataFrame, root: Path, a: dict, r: dict,
+                 counts: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     """Adds Overture Maps places to the OpenStreetMap ones. Without the file, nothing changes."""
     paths, s = config("paths"), a["overture"]
     folder = root / paths["raw"]["overture"]
     if not folder.exists() or not list(folder.glob("*.parquet")):
         print("No Overture Maps file, so premises come from OpenStreetMap alone")
-        return p.assign(source="OpenStreetMap", in_both=False, confidence=np.nan), {}
+        return p.assign(source="OpenStreetMap", dataset=None, in_both=False, confidence=np.nan), {}
     path = overture.find(folder)
-    every = overture.classify(overture.read(path), config("overture"))
+    rules = config("overture")
+    every = overture.classify(overture.read(path), rules)
     every["osm_match"] = overture.match(every.assign(name=every.name.fillna("")), p,
                                         s["same_name_km"], s["similar_km"])
     bands = overture.by_confidence(every).reset_index().astype({"confidence": str})
@@ -167,14 +173,21 @@ def add_overture(p: pd.DataFrame, root: Path, a: dict, r: dict) -> tuple[pd.Data
     o["site_id"] = "OVT-" + o.overture_id.astype(str)
     o = locate.add_sa2(o, root / paths["raw"]["sa2_boundaries"])
     o = o[o.sa2_code.notna()].reset_index(drop=True)
-    home = overture.likely_home(o, p, r["home_based_small"], s["home_km"]) & o.osm_match.isna()
+    home = overture.likely_home(o, p, rules, s["home_km"]) & o.osm_match.isna()
     hidden = o[home].groupby(["sa2_code", "division"]).size().rename("businesses").reset_index()
     print(f"Overture Maps {overture.release(path) or path.name}: {len(every)} places, {len(o)} "
           f"usable, {o.osm_match.notna().sum()} already on OpenStreetMap, {home.sum()} probably "
           f"at homes and kept as area counts")
     print("Categories without their own rule:", overture.unmatched(o).to_string(), sep="\n")
-    return overture.combine(p, o[~home]), {"overture_confidence_check": bands,
-                                           "overture_home_counts_2026": hidden}
+    both = overture.combine(p, o[~home])
+    limit = premises.coverage(both, counts, r["home_based_small"])
+    keep = overture.balance(both, limit, rules)
+    left = both[~keep].groupby(["sa2_code", "division"]).size().rename("places").reset_index()
+    print(f"{keep.sum() - len(p)} added; {(~keep).sum()} left out as beyond the official count "
+          f"or poorly supported")
+    return both[keep].reset_index(drop=True), {
+        "overture_left_out_2026": left, "overture_confidence_check": bands,
+        "overture_home_counts_2026": hidden}
 
 
 def vehicles(root: Path) -> dict[str, pd.DataFrame]:
