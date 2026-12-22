@@ -8,7 +8,7 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 |---|---|---|---|
 | D-01 | CER Safeguard baselines and emissions, 2024-25 | 00_raw/safeguard/cer_baselines_emissions_2024-25_extract.csv | 228 rows, 9 of the 23 published columns plus a site ID and a flag for smaller eligible sites. Copied from the CER website on 22 Dec 2026 and verified by checksum. Source: https://cer.gov.au/document/baselines-and-emissions-table-2024-25 |
 | D-02 | Site baseline | 02_processed/site_baseline_2024-25.csv | Model output: diesel, fuel mix, confidence |
-| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 47 counts at 21 mines. Boggabri trucks updated to December 2022, and a minimum added for Jimblebar. Each with date, level, basis and source link |
+| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 48 counts at 22 mines. Boggabri trucks updated to December 2022, and a minimum added for Jimblebar. Each with date, level, basis and source link |
 | D-04 | Company-level evidence | 01_evidence/portfolio_evidence.csv | 9 counts: Pilbara trucks, excavators and locomotives |
 | D-05 | Mining contractors | 01_evidence/site_contractors.csv | 7 sites so far |
 | D-06 | Site fleet estimate | 02_processed/site_fleet_2024-25.csv | Model output: low, central, high and evidence level by plant type |

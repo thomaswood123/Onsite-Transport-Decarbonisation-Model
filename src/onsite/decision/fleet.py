@@ -1,7 +1,7 @@
 """The decision step for many mines and many random draws at once.
 
 Same rules as engine.run, written on arrays of draws x mines x years, so that 2,000 draws of 92 mines
-take seconds. tests/test_fleet.py checks that both give the same answer."""
+take seconds. tests/test_mines.py checks that both give the same answer."""
 from __future__ import annotations
 
 import numpy as np
