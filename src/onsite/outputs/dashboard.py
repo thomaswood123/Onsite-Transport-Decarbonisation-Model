@@ -202,6 +202,8 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
     pilot["years"] = pilot["years"][["pilot", "run", "year", "battery_share", "diesel_trucks",
                                      "battery_trucks", "due", "diesel_ml", "power_gwh"]]
     at = pilot["summary"].set_index(["pilot", "run"])
+    fleetwide = {n: pd.read_csv(proc / f"mines_{n}.csv") for n in (
+        "years", "sites", "refine", "narrowed", "groups")}
     mine = moves.archetype.eq("site_haul") | moves.move.isin(["mine_support", "ug_crew"])
     light = moves.archetype.eq("light")
     other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
@@ -373,6 +375,13 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
                        "unit": unit, "ratio": model / other, "test": test, "source": source,
                        "note": note})
 
+    new = pd.read_csv(proc / "mines_checks.csv")
+    for c in new[~new.note.str.startswith("Already held")].itertuples():
+        scale = 100 if c.unit == "share" else 1
+        check("Mining companies and fleets", c.item, c.model * scale, c.published * scale,
+              "%" if c.unit == "share" else c.unit, c.test, f"{c.source}, {c.period}",
+              c.note.removeprefix("New. ").replace("New", ""))
+
     ctl = pd.DataFrame(controls["offroad_diesel_ml_fy2024"]).T
     close = pd.read_csv(proc / "offroad_closure_by_state.csv")
     off = float(m.diesel_ml.sum())
@@ -542,6 +551,7 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
            for r in ("current", "tax_cap", "carbon")},
         "jimblebar_gwh_now": float(d.set_index("facility").electricity_gwh["Jimblebar Mine"]),
         "jimblebar_gwh_2050": float(at.power_gwh_2050["jimblebar", "tax_cap"]),
+        **mine_facts(fleetwide, allsites), "abs_excess": abs_mining / float(new.published[0]) - 1,
         "coal_2051": float(coal[2051] / coal[2026]),
         "coal_drop_2026": float(1 - coal[2026] / coal[2025]),
         "nox_factor": factor, "ml_rule_low": 0.0, "ml_rule": 0.0, "ml_rule_high": 0.0,
@@ -593,8 +603,46 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "road": clean(road_total), "premises": clean(prem), **biz,
         "input_register": clean(register), "moves": clean(moves), "archetypes": clean(archetypes),
         **{f"pilot_{n}": clean(t) for n, t in pilot.items()},
+        "mines_years": clean(fleetwide["years"].drop(columns=["p50", "credits_m"])),
+        "mines_sites": clean(fleetwide["sites"].drop(columns=["group", "life_known"])),
+        "mines_refine": clean(fleetwide["refine"].drop(columns=["diesel"])),
         "trials": clean(trial[["facility", "type", "name", "published", "low", "central", "high",
                                "ratio", "within", "test"]])}
+
+
+def mine_facts(t: dict[str, pd.DataFrame], sites: pd.DataFrame) -> dict[str, float]:
+    """Single figures for the page from the run over every large mine."""
+    y, s = t["years"].set_index(["run", "year"]), t["sites"]
+    n, g, r = s.trucks.sum(), t["groups"], t["refine"].set_index("input")
+    bhp = s[s.owners.eq("BHP") & s.region.eq("pilbara")]
+    old = bhp[bhp.facility.ne("Jimblebar Mine")]
+    over = g[g.over_cap]
+    kiln = sites.set_index("site_id").electricity_gwh.reindex(s.site_id)
+    w = t["narrowed"]
+    out = {f"m_{run}_{yr}{tag}": float(y.loc[(run, yr), col])
+           for run in ("current", "tax_cap", "carbon", "fast", "fast_cap", "hold", "no_plan")
+           for yr in (2030, 2035, 2040, 2045, 2050) for tag, col in (("", "share"), ("_lo", "p10"), ("_hi", "p90"))}
+    return out | {
+        "m_mines": len(s), "m_trucks": float(n), "m_haul_ml": float(s.haul_ml.sum()),
+        "m_cheap_now": float(s.trucks[s.gap_current.lt(0)].sum() / n),
+        "m_cheap_cap": float(s.trucks[s.gap_tax_cap.lt(0)].sum() / n),
+        "m_over_trucks": float(s.trucks[s.over_cap].sum() / n),
+        "m_due_early": float(s.due_early.sum()), "m_due_early_share": float(s.due_early.sum() / n),
+        "m_groups_over": len(over), "m_groups_over_ml": float(over.ml.sum() / g.ml.sum()),
+        "m_cap_saving_bn": float((over.credits_m - 35).sum() / 1000),
+        "m_bhp_old_2040": float((old.share_current_2040 * old.trucks).sum() / old.trucks.sum()),
+        "m_jimblebar_2040": float(s.set_index("facility").share_current_2040["Jimblebar Mine"]),
+        "m_power_2050_twh": float(y.power_gwh["current", 2050] / 1000),
+        "m_power_2050_cap_twh": float(y.power_gwh["tax_cap", 2050] / 1000),
+        "m_power_now_twh": float(kiln.sum() / 1000),
+        "m_site_facts": float(r.site["Truck ages"] + r.site["Mine life"]),
+        "m_width": float(w.width.iloc[0]), "m_width_known": float(w.width.iloc[-1]),
+        "m_site_width": float(w.site_width.iloc[0]),
+        "m_site_width_known": float(w.site_width.iloc[-1]),
+        "m_diesel_current": float(y.diesel_ml["current"].sum()),
+        "m_diesel_cap_cut": float(y.diesel_ml["current"].sum() - y.diesel_ml["tax_cap"].sum()),
+        "m_diesel_fast_cap_cut": float(y.diesel_ml["current"].sum()
+                                       - y.diesel_ml["fast_cap"].sum())}
 
 
 INDUSTRIES = {
@@ -661,7 +709,8 @@ def by_industry(cover: pd.DataFrame, mapped: pd.DataFrame, left_out: Path) -> pd
     return out
 
 
-BIG = {"sites", "detail", "sources", "vehicles", "areas", "premises_fleet", "pilot_years", "pilot_ranges"}  # stored by column order to stay small
+BIG = {"sites", "detail", "sources", "vehicles", "areas", "premises_fleet", "pilot_years", "pilot_ranges",
+       "mines_years", "mines_sites"}  # stored by column order to stay small
 
 
 def plain(v):

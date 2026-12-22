@@ -3,7 +3,7 @@ const unpack = {description: 'Turns a table stored by column into rows.', fn: ({
   columns: answer.columns,
   data: answer.cells.map((c) => Object.fromEntries(answer.columns.map((k, i) => [k, c[i]]))),
 })};
-for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet', 'pilot_years', 'pilot_ranges']) dash.loader(id, unpack);
+for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet', 'pilot_years', 'pilot_ranges', 'mines_years', 'mines_sites']) dash.loader(id, unpack);
 
 dash.calc('ranking', {
   title: 'Sites ranked by evidence', description: 'Each site with its two best sources.',
@@ -749,6 +749,83 @@ dash.draw('pilot-rows', (n) => {
       td(r.pilot === 'tropicana' ? DASH : r.cheaper_year ?? 'Not by 2050', 'n'), td(r.run === 'current' ? DASH : F.int(r.cut_t / 1000), 'n'), td(r.run === 'current' ? DASH : F.int(r.credits_change_a_m), 'n')); }));
 });
 
+// ---------- all large mines ----------
+const CASES = {...RUNS, fast: 'Four-year ramp-up', fast_cap: 'Cap and four-year ramp-up', hold: 'Old trucks kept four more years', no_plan: 'Without the Fortescue plan'};
+const REGIONS = {bowen_basin: 'East coast grid', pilbara: 'Pilbara', goldfields: 'Off the grid', swis: 'South west WA grid'};
+const casePick = document.querySelector('#mine-run'), regionPick = document.querySelector('#mine-region');
+casePick?.addEventListener('change', () => dash.draw('mine-chart'));
+regionPick?.addEventListener('change', () => dash.draw('mine-rows'));
+dash.draw('mine-chart', (n) => {
+  if (!ok('mines_years')) return failed(n, 'mines_years');
+  const {svg, show, hide, w} = frame(n), h = 320, run = casePick.value, all = d3.group(dash.data('mines_years').data, (r) => r.run);
+  const keys = [...new Set(['current', 'tax_cap', 'fast_cap', run])], band = all.get(run);
+  const paint = {current: 'var(--cds-text-secondary)', tax_cap: dash.colors[0], fast_cap: dash.colors[1]}, ink = (k) => paint[k] ?? dash.colors[2];
+  const names = w >= 620, right = names ? widest(svg, keys.map((k) => CASES[k])) + 16 : 12;
+  const x = d3.scaleLinear([2026, 2050], [44, w - right]), y = d3.scaleLinear([0, 1], [h - 28, 10]), z = d3.format('.0%');
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Battery share of haulage at large open-cut mines from 2026 to 2050, by case');
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    svg.append('line').attr('class', 'grid').attr('x1', 44).attr('x2', w - right).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', 38).attr('y', y(t) + 4).attr('text-anchor', 'end').text(z(t));
+  }
+  for (const t of [2030, 2035, 2040, 2045, 2050]) svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 8).attr('text-anchor', 'middle').text(t);
+  svg.append('path').attr('d', d3.area((d) => x(d.year), (d) => y(d.p10), (d) => y(d.p90))(band)).style('fill', ink(run)).style('opacity', 0.16);
+  for (const k of keys) svg.append('path').attr('d', d3.line((d) => x(d.year), (d) => y(d.share))(all.get(k))).style('fill', 'none').style('stroke', ink(k)).style('stroke-width', k === run ? 3 : 2);
+  if (names) {
+    let prev = -99;
+    for (const k of [...keys].sort((a, b) => all.get(b).at(-1).share - all.get(a).at(-1).share)) {
+      prev = Math.max(prev + 16, y(all.get(k).at(-1).share) + 4);
+      svg.append('text').attr('x', w - right + 8).attr('y', prev).style('font-weight', k === run ? 'var(--cds-font-weight-medium)' : null).text(CASES[k]);
+    }
+  } else n.append(legend(keys.map((k) => [CASES[k], ink(k)])));
+  const rule = svg.append('line').attr('y1', 10).attr('y2', h - 28).style('stroke', 'var(--cds-text-secondary)').style('visibility', 'hidden');
+  svg.append('rect').attr('width', w - right + 6).attr('height', h).style('fill', 'transparent').on('pointermove', (e) => {
+    const yr = Math.max(2026, Math.min(2050, Math.round(x.invert(d3.pointer(e)[0])))), b = band.find((r) => r.year === yr);
+    rule.attr('x1', x(yr)).attr('x2', x(yr)).style('visibility', 'visible');
+    show(e, String(yr), ...keys.map((k) => `${CASES[k]}: ${z(all.get(k).find((r) => r.year === yr).share)}`), `Likely range for the chosen case: ${z(b.p10)} to ${z(b.p90)}`);
+  }).on('pointerleave', () => { hide(); rule.style('visibility', 'hidden'); });
+});
+const legend = (items) => { const lg = el('div', {class: 'ot-legend'}); lg.append(...items.map(([t, c]) => { const s = el('span', {class: 'ot-key'}), d = el('i', {class: 'ot-dot'}); d.style.background = c; s.append(d, t); return s; })); return lg; };
+dash.draw('due-chart', (n) => {
+  if (!ok('mines_years')) return failed(n, 'mines_years');
+  const {svg, show, hide, w} = frame(n), h = 220, rows = dash.data('mines_years').data.filter((r) => r.run === 'no_plan' && r.year > 2026 && r.year < 2041);
+  const x = d3.scaleBand(rows.map((r) => r.year), [44, w - 8]).paddingInner(0.18), y = d3.scaleLinear([0, d3.max(rows, (r) => r.due)], [h - 26, 12]).nice(4);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Haul trucks reaching the end of their life each year, 2027 to 2040');
+  for (const t of y.ticks(4)) {
+    svg.append('line').attr('class', 'grid').attr('x1', 44).attr('x2', w - 8).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', 38).attr('y', y(t) + 4).attr('text-anchor', 'end').text(F.int(t));
+  }
+  svg.selectAll('rect.b').data(rows).join('rect').attr('x', (d) => x(d.year)).attr('width', x.bandwidth()).attr('y', (d) => y(d.due)).attr('height', (d) => y(0) - y(d.due)).attr('rx', 2)
+    .style('fill', (d) => (d.year < 2031 ? 'var(--cds-chart-muted)' : dash.colors[0]))
+    .on('pointermove', (e, d) => show(e, String(d.year), `${F.int(d.due)} trucks due`, d.year < 2031 ? 'Before battery trucks are on general sale' : 'Battery trucks on sale')).on('pointerleave', hide);
+  for (const r of rows.filter((q, i) => w > 560 || i % 3 === 0)) svg.append('text').attr('class', 'm').attr('x', x(r.year) + x.bandwidth() / 2).attr('y', h - 8).attr('text-anchor', 'middle').text(r.year);
+  n.append(legend([['Due before battery trucks are on general sale', 'var(--cds-chart-muted)'], ['Due after', dash.colors[0]]]));
+});
+dash.draw('refine-chart', (n) => {
+  if (!ok('mines_refine')) return failed(n, 'mines_refine');
+  const {svg, show, hide, w} = frame(n), row = 40, rows = [...dash.data('mines_refine').data].sort((a, b) => Math.max(b.site, b.share) - Math.max(a.site, a.share)).slice(0, 11);
+  const left = Math.min(w * 0.46, widest(svg, rows.map((r) => r.input)) + 14), h = rows.length * row + 24, x = d3.scaleLinear([0, d3.max(rows, (r) => Math.max(r.site, r.share))], [left, w - 48]), z = d3.format('.0%');
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Share of the uncertainty in the 2040 result that each input causes, for one mine and for the nation');
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * row})`);
+  g.append('text').attr('x', left - 10).attr('y', 22).attr('text-anchor', 'end').text((d) => d.input)
+    .each(function (d) { let s = d.input; while (this.getComputedTextLength() > left - 12 && s.length > 4) { s = s.slice(0, -2); this.textContent = `${s}\u2026`; } });
+  [['site', 0], ['share', 1]].forEach(([k, i]) => {
+    g.append('rect').attr('x', left).attr('y', 5 + i * 14).attr('height', 12).attr('rx', 2).attr('width', (d) => Math.max(1, x(d[k]) - left)).style('fill', dash.colors[i]);
+    g.append('text').attr('class', 'm').attr('x', (d) => Math.max(left + 1, x(d[k])) + 5).attr('y', 15 + i * 14).text((d) => (d[k] < 0.005 ? '<1%' : z(d[k])));
+  });
+  g.append('rect').attr('width', w).attr('height', row).style('fill', 'transparent').on('pointermove', (e, d) => show(e, d.input, `One mine: ${F.pct(d.site)} of the uncertainty`, `All mines: ${F.pct(d.share)}`, d.kind === 'now' ? 'Can be found out now' : 'Only time will tell')).on('pointerleave', hide);
+  n.append(legend([['A single mine, on average', dash.colors[0]], ['All large mines together', dash.colors[1]]]));
+});
+dash.draw('refine-rows', (n) => {
+  const rows = ok('mines_refine') ? [...dash.data('mines_refine').data].filter((r) => r.kind === 'now').sort((a, b) => b.site + b.share - a.site - a.share) : [];
+  n.replaceChildren(...rows.map((r) => el('tr', {'data-key': enc(r.input)}, td(r.get), td(r.where), td(F.pct(r.site), 'n'), td(F.pct(r.share), 'n'))));
+});
+dash.draw('mine-rows', (n) => {
+  const z = (v) => (v === null ? DASH : d3.format('.0%')(v)), gap = d3.format('+.0%');
+  const rows = ok('mines_sites') ? dash.data('mines_sites').data.filter((r) => !regionPick.value || r.region === regionPick.value) : [];
+  n.replaceChildren(...rows.map((r) => el('tr', {'data-key': r.site_id}, td(r.facility), td(r.owners), td(REGIONS[r.region]), td(F.int(r.trucks), 'n'), td(F.int(r.due_early), 'n'), td(gap(r.gap_current), 'n'), td(gap(r.gap_tax_cap), 'n'),
+    td(z(r.share_current_2040), 'n'), td(z(r.share_tax_cap_2040), 'n'), td(z(r.share_current_2050), 'n'), td(z(r.share_tax_cap_2050), 'n'), td(r.learn_first))));
+});
+
 dash.draw('road-chart', (n) => {
   if (!ok('road')) return failed(n, 'road');
   const rows = dash.data('road').data, {svg, show, hide, w} = frame(n), h = 260;
@@ -795,7 +872,7 @@ dash.draw('ratios', (n) => {
   const names = rows.map((r) => r.item), left = Math.min(w * 0.46, widest(svg, names) + 14), row = 22, gap = 28;
   let y = 24; const at = [], heads = []; let last = null;
   for (const r of rows) { if (r.group !== last) { heads.push([r.group, y]); y += gap; last = r.group; } at.push(y); y += row; if (r !== rows.at(-1) && rows[rows.indexOf(r) + 1].group !== r.group) y += 8; }
-  const h = y + 8, x = d3.scaleLinear([0.5, 1.2], [left + 6, w - 16]);
+  const h = y + 8, x = d3.scaleLinear([0.5, 1.3], [left + 6, w - 16]).clamp(true);
   svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Model as a share of each comparison figure');
   for (const t of (w < 520 ? [0.6, 1] : [0.6, 0.8, 1, 1.2])) {
     svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', 12).attr('text-anchor', t === 1.2 ? 'end' : 'middle').text(d3.format('.0%')(t));

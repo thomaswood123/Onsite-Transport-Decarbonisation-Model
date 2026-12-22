@@ -12,6 +12,7 @@ from onsite.energy.fingerprint import OFFROAD
 from onsite.technology.costs import Truck
 
 ENDS = {"low": "high", "high": "low"}
+TOGETHER = ("electricity_price", "hurdle_rate")
 # Inputs with a range: label, assumption, key inside its value (or None), and key of helps_battery.
 RANGED = {
     "Diesel truck price": ("haul_truck_price_diesel", None),
@@ -26,6 +27,8 @@ RANGED = {
     "Diesel price": ("diesel_price", None),
     "Year battery trucks are on sale": ("battery_truck_available", None),
     "Growth in carbon price": ("carbon_price", "growth"),
+    "Return buyers need": ("hurdle_rate", "*"),
+    "Years to full rollout": ("choice", "rollout_years"),
     "Extra price of an electric road truck": ("road_truck_price", "premium"),
     "Fall in that extra price": ("road_truck_price", "premium_fall"),
     "Electricity per km": ("road_truck_running", "kwh_per_km"),
@@ -171,7 +174,7 @@ def breakdown(p: dict, v: dict, run: dict, policy: dict, group_ml: dict, a: dict
 
 def draw(register: dict, rng: np.random.Generator) -> dict:
     """One random set of inputs. Each ranged input is drawn on its own from a triangle between its
-    low, central and high values. Electricity prices move together across places."""
+    low, central and high values. Electricity prices and hurdle rates move together across places."""
     out = {}
     for name, item in register.items():
         value = item["value"]
@@ -183,7 +186,7 @@ def draw(register: dict, rng: np.random.Generator) -> dict:
             u, new = rng.random(), dict(value)
             for k, v in value.items():
                 if isinstance(v, dict) and "central" in v:
-                    new[k] = triangle(v, u if name == "electricity_price" else rng.random())
+                    new[k] = triangle(v, u if name in TOGETHER else rng.random())
             out[name] = new
     out["battery_truck_available"] = round(out["battery_truck_available"])
     return out

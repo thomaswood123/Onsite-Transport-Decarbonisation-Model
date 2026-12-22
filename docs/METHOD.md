@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 1.1, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 1.2, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -77,34 +77,49 @@ The step below, "Turning diesel into vehicles at every site", is a first version
 
 **Activity cross-check.** Material moved (ore plus waste), haul distance and strip ratio should imply a similar truck count.
 
-**Open-cut Safeguard mines: the tested rule.** Evidence is used where it exists. Elsewhere, a rule of one haul truck per 1.72 ML of off-road site diesel applies, range 1.30 to 2.07.
+**Open-cut Safeguard mines: the tested rule.** Evidence is used where it exists. Elsewhere, a rule of one haul truck per 1.69 ML of off-road site diesel applies, range 1.30 to 2.07.
 
-The rule is calibrated on eight mines with whole-fleet counts (seven stated, one from a planning document): Roy Hill, Hunter Valley Operations, Boggabri, Wilpinjong, Mt Arthur, Blackwater, Daunia and Boddington. Predicting each mine from the other seven gives errors between -27% and +22%. Boggabri moved from 49 trucks (December 2021) to 61 (December 2022), which is nearer the diesel year.
+The rule is calibrated on nine mines with whole-fleet counts (seven stated, two from planning documents): Roy Hill, Hunter Valley Operations, Boggabri, Wilpinjong, Mt Arthur, Bengalla, Blackwater, Daunia and Boddington. Predicting each mine from the other eight gives errors between -25% and +25%. Bengalla was a blind test: the model gave 41 trucks (34 to 54) before its plan for 53 was found. Boggabri moved from 49 trucks (December 2021) to 61 (December 2022), which is nearer the diesel year.
 
 Support plant uses ratios from Hunter Valley Operations, Boggabri and Mt Arthur: about 0.36 dozers, 0.17 excavators, 0.11 graders and 0.10 water carts per haul truck.
 
 | Open-cut Safeguard mines (92) | Low | Central | High |
 |---|---|---|---|
-| Haul trucks | 3,219 | 3,816 | 4,957 |
-| Dozers | 831 | 1,381 | 2,307 |
-| Excavators and shovels | 404 | 662 | 1,097 |
-| Graders | 244 | 401 | 669 |
-| Water carts | 236 | 384 | 649 |
-| Drills | 207 | 340 | 564 |
-| Service trucks | 171 | 288 | 485 |
-| Wheel loaders | 135 | 233 | 385 |
+| Haul trucks | 3,228 | 3,897 | 4,967 |
+| Dozers | 833 | 1,416 | 2,311 |
+| Excavators and shovels | 406 | 678 | 1,099 |
+| Graders | 244 | 410 | 670 |
+| Water carts | 237 | 389 | 650 |
+| Drills | 208 | 354 | 565 |
+| Service trucks | 171 | 297 | 486 |
+| Wheel loaders | 136 | 237 | 386 |
 
 Lows and highs are summed across sites, so the true national range is narrower.
 
-**Evidence coverage.** Twenty of the 92 entries have direct truck evidence: 11 counts and nine stated minimums. The other 72 are modelled. Telfer changed owner, so it is two entries and its count is split by diesel use.
+**Evidence coverage.** Of the 92 entries, 22 have direct truck evidence: 12 counts or plans and 10 stated minimums. The other 70 are modelled. Telfer changed owner, so it is two entries and its count is split by diesel use.
 
 **Independent checks, not used in the calibration**
 
 | Group | Modelled trucks | Published |
 |---|---|---|
-| Rio Tinto Pilbara, 10 facilities | 387 (317 to 510) | 430 across all 17 mines, 2023 |
-| BHP Pilbara, 4 facilities | 272 (226 to 362) | About 300, 2022 |
-| Fortescue, 5 facilities | 326 (278 to 431) | More than 300 battery replacements planned by 2030 |
+| Rio Tinto Pilbara, 10 facilities | 394 (317 to 510) | 430 across all 17 mines, 2023 |
+| BHP Pilbara, 4 facilities | 278 (227 to 362) | About 300, 2022 |
+| Fortescue, 5 facilities | 332 (278 to 431) | More than 300 battery replacements planned by 2030 |
+
+**Checks against new public data (December 2026).** The full list is in 01_evidence/mining_checks.csv and on the Reconciliation tab.
+
+| Item | Model | Published | Source |
+|---|---|---|---|
+| Mine diesel | 8,143 ML | About 9,100 ML | Fuel tax credits claimed, 2024-25 |
+| Mine diesel | 8,143 ML | 8,052 ML | Grattan, 2025 |
+| BHP diesel | 1,282 ML | 1,229 ML | Fuel tax credits claimed |
+| Fortescue and Yancoal diesel | 1,066 ML | 1,079 ML | Fuel tax credits claimed |
+| Rio Tinto diesel | 1,076 ML | 836 ML | Fuel tax credits claimed. The model counts joint ventures in full |
+| Trucks at surface mines, water trucks included | 5,673 | 5,994 | GlobalData, 2024 |
+| Dozers | 1,897 | 1,956 | GlobalData |
+| Excavators and shovels | 881 | 1,111 | GlobalData |
+| Graders | 565 | 868 | GlobalData. The model looks low |
+| Wheel loaders | 491 | 747 | GlobalData. The model looks low |
 
 BHP also states about 500 ML of diesel a year at its Pilbara mines and 190 ML in rail. The gas method gives 511 ML and 203 ML for 2024-25.
 
@@ -117,11 +132,11 @@ BHP also states about 500 ML of diesel a year at its Pilbara mines and 190 ML in
 
 ### Turning diesel into vehicles at every site
 
-Every other named site with a diesel estimate now has modelled vehicles: 20,553 at 853 sites. With open cuts and stores, the model holds 30,715 vehicles at 975 sites. About 14% come from published counts or planning documents. About 57% are **indicative**: worked out from diesel with rules that have had little testing.
+Every other named site with a diesel estimate now has modelled vehicles: 20,560 at 853 sites. With open cuts and stores, the model holds 30,895 vehicles at 975 sites. About 14% come from published counts or planning documents. About 57% are **indicative**: worked out from diesel with rules that have had little testing.
 
 | Site type | Sites | Vehicles | How diesel becomes vehicles |
 |---|---|---|---|
-| Other open-cut mines | 146 | 2,702 | Diesel per haul truck rises with mine size, from 0.23 ML at Gunlake Quarry to 1.46 ML at Tarrawonga, then stops at the tested 1.72 ML. Support plant uses ratios from Rix's Creek, Cowal and Tarrawonga |
+| Other open-cut mines | 146 | 2,709 | Diesel per haul truck rises with mine size, from 0.23 ML at Gunlake Quarry to 1.46 ML at Tarrawonga, then stops at the tested 1.69 ML. Support plant uses ratios from Rix's Creek, Cowal and Tarrawonga |
 | Quarries | 209 | 2,967 | Same truck curve. Support ratios from Gunlake and Pacific Blue Metal |
 | Underground metal mines | 37 | 3,455 | In proportion to Tanami: 22 trucks, 10 loaders, 8 drills and 150 support vehicles |
 | Underground coal mines | 21 | 1,956 | 89 vehicles at one Queensland mine, scaled by diesel, kept between 20 and 130 |
@@ -387,8 +402,8 @@ Every vehicle is placed in one of 20 transport moves, and the moves in eight arc
 
 | Archetype | Where it takes on energy | Vehicles | Fuel, ML a year | Share of fuel |
 |---|---|---|---|---|
-| 1. Heavy haul on one site | On site, during the shift | 6,252 | 4,234 | 15% |
-| 2. Machines that work in place | On site, during the shift | 342,223 | 7,027 | 25% |
+| 1. Heavy haul on one site | On site, during the shift | 6,337 | 3,749 | 13% |
+| 2. Machines that work in place | On site, during the shift | 342,318 | 7,512 | 27% |
 | 3. Yard and crew vehicles | At base | 150,798 | 382 | 1% |
 | 4. Trains | Along the way | 1,678 | 1,106 | 4% |
 | 5. Long-haul road | Along the way | 95,082 | 3,878 | 14% |
@@ -398,12 +413,12 @@ Every vehicle is placed in one of 20 transport moves, and the moves in eight arc
 
 - Machines at mines are 0.4% of business vehicles and burn about 30% of the fuel.
 - The chart places each move by distance on a working day and loaded weight. Weights, working days and off-road distances are judgement. They do not change any count.
-- Half of surface mine diesel is given to haul trucks. IEEFA puts it at 30 to 40%, and truck burn rates imply well over half.
+- Haul trucks are given 44% of surface mine diesel, down from 50%. Grattan has 44% for all mines and Duralie mine reported 43%. IEEFA puts it at 30 to 40%, and truck burn rates imply over half.
 - Fuel is diesel, petrol and gas counted as litres. Private cars, ships and aircraft are left out.
 - "Articulated freight" averages about 260 km a day, but mixes local shuttles with interstate trucks. Splitting it needs trip data, which SERVO may hold.
 
 ### Known weaknesses in layer 3
-- **Mining diesel differs between official sources.** ABS gives 449 PJ used by the mining industry in 2023-24, while the energy statistics give about 300 PJ used in mining activity. Rail, on-site power and contractors could explain part of the 149 PJ gap (about 3,900 ML), but not clearly all of it. This model sits near the lower figure. It needs resolving before publication.
+- **Mining diesel differs between official sources.** ABS gives 449 PJ used by the mining industry in 2023-24, while the energy statistics give about 300 PJ used in mining activity. Rail, on-site power and contractors could explain part of the 149 PJ gap (about 3,900 ML), but not clearly all of it. This model sits near the lower figure. Fuel tax credits claimed by mining in 2024-25 point to about 9,100 ML and Grattan has 8,052 ML, so the ABS figure (11,632 ML) now looks like the outlier.
 - Off-road diesel follows jobs, and construction jobs are often recorded at head offices. Central Sydney is therefore overstated and building sites understated. The site-level design above fixes this once the data is loaded.
 - Utilities diesel (1,054 ML) is mostly remote power stations and should be placed at them.
 - The machine inventory uses 2005 counts. Its construction machines imply about 2,100 ML, against 686 ML in the statistics. Part of the gap is mining machines listed under construction. The fuel check above leaves roughly 40 PJ (1,000 ML) or less of construction fuel for machines, which supports the lower figure. The count is cut to 61,000 to suit.
@@ -471,7 +486,7 @@ Infrastructure is shared across the site and lumpy, so step 3 compares whole-sit
 | Government or regulated operator | Procurement rules and policy mandates |
 | Small business | Upfront cost dominates, buys second-hand |
 
-**Step 5. How much switches?** Option shares follow a logit on cost, so near-equal options split and clear winners dominate. A learning limit then caps the pace, such as trial, first fleet, full roll-out. Company commitments enter as a separate scenario, never as a base-case fact.
+**Step 5. How much switches?** Option shares follow a logit on cost, so near-equal options split and clear winners dominate. A learning limit then caps the pace, such as trial, first fleet, full roll-out. Company commitments enter as a separate scenario. The one exception so far is Fortescue's announced trucks (OD-50), and results are shown with and without them.
 
 **Step 6. Update the site.** Roll stock, fuel, electricity and emissions forward a year, then repeat.
 
@@ -481,18 +496,18 @@ The decision step now runs on four pilot cases, with diesel and battery trucks a
 
 | Pilot | Trucks | Battery truck cost against diesel, 2031 | Battery share 2040, current settings | With fuel tax credit cap | With $88 carbon price |
 |---|---|---|---|---|---|
-| Jimblebar | 74 | 4% more | 44% (10 to 58%) | 66% (43 to 70%) | 48% (13 to 61%) |
-| Goonyella Riverside | 105 | 1% less | 41% (15 to 48%) | 52% (37 to 61%) | 43% (19 to 51%) |
-| Tropicana | 31 | 18% more | 0% | 0% | 0% |
+| Jimblebar | 75 | 8% more | 35% (7 to 47%) | 56% (29 to 60%) | 39% (10 to 50%) |
+| Goonyella Riverside | 107 | 3% more | 26% (10 to 31%) | 32% (17 to 40%) | 28% (11 to 33%) |
+| Tropicana | 32 | 22% more | 0% | 0% | 0% |
 | City store runs | 1,036 | 14% less | 84% | Not affected | Not affected |
 
-Brackets hold 80% of 600 runs with inputs drawn at random. For one mine, read a share as the odds of switching.
+Brackets hold 80% of 600 runs with inputs drawn at random. For one mine, read a share as the odds of switching. Shares fell from the first run after two changes: haul trucks' share of mine diesel (50% to 44%) and years for supply to ramp up (4 to 10).
 
 **What it shows**
 - **The cap is the stronger lever.** At BHP's and BMA's fuel use, credits are already far above a $35 million cap, so every litre loses 53.7 cents. That matches a $198 carbon price, against $39 today.
-- **Truck replacement dates set the timing.** BHP bought 62 new diesel trucks for Jimblebar, due from 2037 to 2041. Battery trucks do about 3% of the work there in 2035 under any policy.
+- **Truck replacement dates set the timing.** BHP bought 62 new diesel trucks for Jimblebar, due from 2037 to 2041. Battery trucks do about 1% of the work there in 2035 under any policy.
 - **Mine life can rule out a switch.** Tropicana's published plan ends open pit mining in 2027. No policy tested changes that.
-- **Electricity is a hidden condition.** With the cap, Jimblebar's trucks need about 220 GWh a year by 2050. KILN puts the site at about 22 GWh now (low confidence).
+- **Electricity is a hidden condition.** With the cap, Jimblebar's trucks need about 179 GWh a year by 2050. KILN puts the site at about 22 GWh now (low confidence).
 - **Costs are close, so inputs matter.** Electricity price, both truck prices and diesel price can each flip the Jimblebar result.
 
 **How it differs from the design above**
@@ -501,9 +516,33 @@ Brackets hold 80% of 600 runs with inputs drawn at random. For one mine, read a 
 - Hydrogen, renewable diesel, hybrids and trolley lines are left out. On present carbon prices, renewable diesel would need to cost no more than about 11 cents a litre above diesel, or 24 cents at the $88 ceiling.
 - Time to build power lines and depots is not included, so city trucks are likely to switch more slowly than shown.
 
-**Outside check.** The Grattan Institute (November 2026) has battery trucks at about 18% of the mining fleet by 2050 on current settings and 64% with the same cap. Jimblebar and Goonyella reach 64 to 77%, and 91 to 95% with the cap. The direction agrees, but the levels here are probably optimistic. The model was not adjusted to match.
+**Outside check.** The Grattan Institute (November 2026) has battery trucks at about 18% of the mining fleet by 2050 on current settings and 64% with the same cap. Jimblebar and Goonyella reach 55 to 64%, and 78 to 85% with the cap. The direction agrees, but the levels here are probably optimistic. The model was not adjusted to match.
 
 SERVO has no truck results yet, so the city store case could not be checked against it.
+
+### All large open-cut mines
+
+`python -m onsite mines` runs the same decision at all 92 large open-cut mines, which hold 3,897 haul trucks. Settings are in config/mines.yaml: owners, power supply, mine life, known replacement dates and Fortescue's announced trucks. Every input is drawn at random 2,000 times.
+
+| Case | Battery share 2035 | 2040 (likely range) | 2050 (likely range) |
+|---|---|---|---|
+| Current settings | 12% | 29% (14 to 36%) | 70% (33 to 85%) |
+| Fuel tax credit cap | 12% | 35% (21 to 42%) | 86% (65 to 95%) |
+| $88 carbon price | 12% | 30% (16 to 37%) | 72% (37 to 86%) |
+| Supply ramps up in four years | 16% | 34% | 71% |
+| Cap and four-year ramp-up | 21% | 48% | 89% |
+| Without Fortescue's plan | 4% | 22% (6 to 29%) | 67% (26 to 83%) |
+
+**What it shows**
+- **The cap changes cost at once and trucks slowly.** In 2031 it makes battery trucks cheaper for 90% of these trucks, against 2% on current settings. The battery share in 2040 rises only six points, because of supply and replacement dates.
+- **About 1,090 trucks fall due before battery trucks are on general sale.** Replaced with diesel, they run into the 2040s. Keeping them four more years helps little by 2040 and leaves the 2045 share lower.
+- **A new diesel fleet can switch before an old one.** Jimblebar reaches 35% in 2040. BHP's other Pilbara mines reach 7%, because their trucks fall due too early.
+- **The cap falls on few companies.** 27 groups claim more than $35 million a year on this model's figures, and burn 82% of mine diesel. Grattan counts 30 groups.
+- **Power is a hidden condition.** Haulage would need 6.7 TWh in 2050, or 8.3 TWh with the cap. KILN has these mines at 7.7 TWh now for all uses (low confidence).
+
+**What would narrow the answer.** Each input was tested for how much of the spread in the 2040 battery share it causes alone. At one mine, truck ages cause 29% and mine life 12%. Nationally, the year of sale causes 13%, the two truck prices 12% each and the diesel price 10%. If every fact that exists today were known, the likely range at one mine would shrink from 29 to 16 points, and the national range from 21 to 16. The weight on truck ages rests on a judgement that half of each fleet was bought at about the same time.
+
+**Outside check.** Grattan also finds the cap makes battery trucks cheaper for most purchases, 86% from 2030. Its 2050 shares are much lower, at 18% on current settings and 65% with the cap. Costs cross earlier here, and slow uptake is counted from the year of sale, not from the year battery trucks become cheaper. Treat the later years as an upper view.
 
 ### Carbon and fuel tax: the starting economics
 
@@ -614,24 +653,24 @@ Where the three compete for the same grid headroom, a stated allocation rule is 
 
 Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut coal mine (Goonyella Riverside or Peak Downs), one off-grid gold mine using gas and diesel (Tropicana), one private rail system (Pilbara Rail Operations) and one port or alumina refinery.
 
-**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles`, `business`, `archetypes` and `pilots` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN.
+**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles`, `business`, `archetypes`, `pilots` and `mines` first. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN. Live page: https://claude.ai/artifact/KNMeAJzUB81tA2FtHK7DTY
 
 ## 9. Are the inputs confirmed?
 
-01_evidence/input_register.csv lists 96 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
+01_evidence/input_register.csv lists 107 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
 
 | Result | Inputs | High effect |
 |---|---|---|
-| Confirmed by two independent sources | 15 | 8 |
+| Confirmed by two independent sources | 17 | 10 |
 | Set by rule, so others can only repeat it | 5 | 2 |
 | Second source rests on the same data or people | 9 | 3 |
-| Sources differ | 24 | 10 |
-| One source | 25 | 4 |
-| Judgement | 18 | 5 |
+| Sources differ | 25 | 12 |
+| One source | 33 | 9 |
+| Judgement | 18 | 4 |
 
 Single published counts at 28 other sites are one line in the register.
 
-The differences that matter most are mining diesel (7,763 against 11,632 ML), diesel engine efficiency, fuel use and distance for articulated trucks, diesel at 29 sites, diesel per haul truck, and nitrogen oxides per ML.
+The differences that matter most are mining diesel (7,763 to about 9,600 ML, with the ABS at 11,632), diesel engine efficiency, fuel use and distance for articulated trucks, diesel at 29 sites, diesel per haul truck, and nitrogen oxides per ML.
 
 ## 10. Main risks
 

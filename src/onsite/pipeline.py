@@ -14,6 +14,7 @@ from onsite.ingest.safeguard import load
 from onsite.outputs import archetypes as moves
 from onsite.outputs import dashboard as board
 from onsite.policy import levers
+from onsite.policy import mines as fleetwide
 from onsite.sites import crosswalk, diesel, locate
 from onsite.sites.baseline import build
 
@@ -334,6 +335,35 @@ def pilots(root: Path) -> dict[str, pd.DataFrame]:
         t.round(5).to_csv(proc / f"{name}.csv", index=False)
     print(out["pilot_summary"][["pilot", "run", "share_2035", "share_2040", "share_2050",
                                 "half_year", "gap_2031"]].round(2).to_string(index=False))
+    return out
+
+
+def mines(root: Path) -> dict[str, pd.DataFrame]:
+    """The decision step on every large open-cut mine, tests against published figures, and how much
+    each missing fact matters. Needs baseline() and places()."""
+    paths, cfg, policy = config("paths"), config("mines"), config("policy")
+    proc, register = root / paths["processed_dir"], {i["name"]: i for i in config("assumptions")}
+    a, share = assumptions(), config("archetypes")["truck_share_surface"]
+    cap = policy["runs"]["tax_cap"]["mining_credit_cap_m"]
+    m, groups = fleetwide.load(proc, cfg, policy["credit"]["off_road"], cap)
+    runs = {k: v for k, v in policy["runs"].items() if k != "voucher"} | cfg["extra_runs"]
+    choice = register["choice"]["value"]
+    central = fleetwide.settle(m, None, register, share, cfg, a)
+    draws = fleetwide.sample(m, register, share, cfg, cfg["draws"], np.random.default_rng(1))
+    years, runs_out = fleetwide.by_year(m, central, fleetwide.settle(m, draws, register, share, cfg, a),
+                                        runs, policy, choice, cfg)
+    refine, facts = fleetwide.value_of_facts(m, register, share, policy, choice, cfg, a)
+    refine = refine.assign(**{k: refine.input.map(lambda n, k=k: cfg["refine"][n][k])
+                              for k in ("kind", "get", "where")})
+    out = {"mines_years": years, "mines_groups": groups, "mines_refine": refine,
+           "mines_sites": fleetwide.by_mine(m, central, runs_out, facts, cfg),
+           "mines_narrowed": fleetwide.narrowed(m, register, share, policy, choice, cfg, a),
+           "mines_checks": fleetwide.checks(
+               m, groups, proc, pd.read_csv(root / paths["evidence"]["mining"]), cap)}
+    for name, t in out.items():
+        t.round(5).to_csv(proc / f"{name}.csv", index=False)
+    print(years[years.year.isin([2030, 2035, 2040, 2050])].pivot(
+        index="run", columns="year", values="share").round(2).to_string())
     return out
 
 

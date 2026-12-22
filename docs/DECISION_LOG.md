@@ -29,7 +29,7 @@
 | OD-23 | 22 Dec 2026 | Home-based businesses are shown only as area totals | Proposed |
 | OD-24 | 22 Dec 2026 | Store supply over 1,500 km round trip is reported apart from other trips, because mode and load are unknown | Proposed |
 | OD-25 | 22 Dec 2026 | Businesses not on the map are placed at random in mesh blocks of the right type. Their positions are statistical and must be labelled so | Proposed |
-| OD-26 | 22 Dec 2026 | Mining diesel closes to the energy statistics, not the higher ABS Energy Account figure, until the 149 PJ gap is explained | Open |
+| OD-26 | 22 Dec 2026 | Mining diesel closes to the energy statistics, not the higher ABS Energy Account figure. Fuel tax credits (about 9,100 ML) and Grattan (8,052 ML) now support the lower group, and the ABS figure is the outlier | Proposed, was open |
 | OD-27 | 22 Dec 2026 | Sources are ranked in one fixed order at every site; the best one sets the figure and the rest are checks | Proposed |
 | OD-28 | 22 Dec 2026 | KILN heat is tested against reported emissions as a screen only. KILN cannot export fuel or emissions by site (Tom) | Agreed by default |
 | OD-29 | 22 Dec 2026 | The vehicle census sets road vehicle counts. Recon sets growth in economic activity, and so in vehicles | Agreed, Tom |
@@ -50,6 +50,11 @@
 | OD-44 | 22 Dec 2026 | Buyers compare the yearly cost of the same work at their own required return. Near-equal costs split the choice | Proposed |
 | OD-45 | 22 Dec 2026 | Fuel tax credit cap tested at $35 million a corporate group, as the Grattan Institute proposes | Proposed |
 | OD-46 | 22 Dec 2026 | Results are shown with a likely range from random draws, never as one number alone | Proposed |
+| OD-47 | 22 Dec 2026 | Haul trucks burn 44% of surface mine diesel, not 50%. Grattan (44%) and Duralie mine (43%) agree. Range 35 to 60% | Proposed |
+| OD-48 | 22 Dec 2026 | Battery supply ramps up over 10 years along an S-curve, range 4 to 16. It was four years by judgement; Grattan uses about 16 | Proposed |
+| OD-49 | 22 Dec 2026 | Bengalla uses the 53 trucks in its 2023 noise plan. The truck rule moves from 1.72 to 1.69 ML | Proposed |
+| OD-50 | 22 Dec 2026 | Fortescue's plan for 300 battery trucks by 2030 is counted as delivered, with a case that leaves it out | Proposed |
+| OD-51 | 22 Dec 2026 | Mines with no known end date draw their life from national reserve and resource lives by mineral. Mines that end are not replaced | Proposed |
 
 ## Session log
 
@@ -121,3 +126,11 @@
 - Found that BHP bought 62 new diesel trucks for Jimblebar, and that Tropicana's open pit is planned to end in 2027.
 - Levels come out above the Grattan Institute's national figures, so they are probably optimistic.
 - Next: get truck prices, truck ages and power costs reviewed by someone in mining; add trolley and whole-site packages; then extend to all large mines.
+
+### Session 12, 22 Dec 2026
+- New public data found and used as tests: fuel tax credit claims, Grattan's mining figures, GlobalData machine counts, mine lives from Geoscience Australia, NSW consent dates, GenCost and Bengalla's fleet plan.
+- Mine diesel, company diesel and truck totals hold up. Graders and wheel loaders look about a third too low.
+- Decision step extended from four pilots to all 92 large open-cut mines, with 2,000 random runs and nine cases.
+- Pilot results fell after OD-47 and OD-48. Jimblebar's 2040 battery share goes from 44% to 35%, and Goonyella's from 41% to 26%.
+- Inputs ranked by how much of the uncertainty each causes. Truck ages come first for one mine; truck prices and the year of sale come first nationally.
+- Next: truck ages and mine end dates for the largest mines, a haul truck price quote, and a check of mine owners.

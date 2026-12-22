@@ -29,6 +29,11 @@ def test_choice_is_even_at_equal_cost():
     assert engine.share(2.4, 2.0, 0.08) < 0.1
 
 
+def test_rollout_follows_an_s_curve():
+    assert engine.limit(-1, 10) == 0 and engine.limit(5, 10) == pytest.approx(0.5)
+    assert engine.limit(0, 10) < 0.02 and engine.limit(10, 10) > 0.98
+
+
 def test_named_purchases_keep_their_dates():
     d = engine.due_dates([{"trucks": 62, "from": 2037, "to": 2041},
                           {"trucks": "rest", "from": 2027, "to": 2036}], 74)
@@ -79,7 +84,7 @@ def test_range_limits_battery_share():
     t = Truck(1e5, 2e5, .2, .05, .3, 0, .1, 0, 7, .1, 2.7e-3, 100)
     d = engine.run({"due": [{"trucks": "rest", "from": 2027, "to": 2033}], "trucks": 10,
                     "last_year": 2100, "available": 2026, "suitable": 0.6}, t, lambda y: .1,
-                   lambda y: 5.0, lambda y: 0.0, REG["choice"]["value"], 2026, 2050)
+                   lambda y: 5.0, lambda y: 0.0, {**REG["choice"]["value"], "rollout_years": 10}, 2026, 2050)
     assert d.battery_share.max() == pytest.approx(0.6)
 
 

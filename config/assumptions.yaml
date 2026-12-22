@@ -279,12 +279,16 @@
     pilbara: {low: 95, central: 180, high: 286}
     bowen_basin: {low: 100, central: 140, high: 190}
     goldfields: {low: 180, central: 250, high: 350}
+    swis: {low: 150, central: 220, high: 250}
     depot: {low: 150, central: 220, high: 300}
   helps_battery: low
   unit: A$ per MWh delivered to the charger, including generation and lines
   source: >
     Pilbara, ITK A$91 to 95 (2026) and A$286 for a full green grid. Depot, Grattan 40 cents a km
-    for a B-double, about A$220 per MWh. Bowen Basin and Goldfields are judgement.
+    for a B-double, about A$220 per MWh. Bowen Basin (also used for other mines on the east coast
+    grid) is judgement, checked against GenCost 2026: A$129 today and A$91 to 151 later, before
+    local lines. South west WA (swis), large users pay A$210 to 250 delivered. Goldfields (also used
+    for other mines off the grid) is judgement.
   confidence: low
   owner: Claude
   date: 2026-12-22
@@ -331,9 +335,14 @@
   date: 2026-12-22
 - id: OT-032
   name: hurdle_rate
-  value: {major: 0.10, contractor: 0.14, transport: 0.12}
+  value:
+    major: {low: 0.08, central: 0.10, high: 0.13}
+    contractor: {low: 0.11, central: 0.14, high: 0.17}
+    transport: {low: 0.09, central: 0.12, high: 0.15}
+  helps_battery: low
   unit: real, before tax, a year
-  source: Judgement. Major miners accept lower returns than contractors
+  source: >
+    Judgement. Major miners accept lower returns than contractors. ITK uses 8% for Pilbara trucks.
   confidence: low
   owner: Claude
   date: 2026-12-22
@@ -350,11 +359,18 @@
   date: 2026-12-22
 - id: OT-034
   name: choice
-  value: {spread: 0.08, rollout: [0.10, 0.25, 0.50, 1.0], min_years_left: 7, early_share: 0.10}
+  value:
+    spread: 0.08
+    rollout_years: {low: 4, central: 10, high: 16}
+    min_years_left: 7
+    early_share: 0.10
+  helps_battery: low
   unit: >
-    share of diesel cost that splits buyers; largest battery share of purchases in each year after
-    the first chance to buy; years of mine life needed; share of fleet that can be replaced early
-  source: Judgement
+    share of diesel cost that splits buyers; years on sale before battery trucks can take every
+    purchase, along an S-curve; years of mine life needed; share of fleet that can be replaced early
+  source: >
+    Grattan (2026) uses an S-curve of about 16 years for mines. Four years was this model's first
+    judgement. The middle is used. The other three values are judgement.
   confidence: low
   owner: Claude
   date: 2026-12-22

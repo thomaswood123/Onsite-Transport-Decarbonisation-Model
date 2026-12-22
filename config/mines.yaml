@@ -1,0 +1,120 @@
+# Settings for running the decision step on every large open-cut mine.
+draws: 2000
+start: 2026
+end: 2050
+compare_year: 2031
+# Who owns whom. Owner names in the regulator's table are matched on these words. Ownership is from
+# general knowledge and has not been checked against company filings. Where a joint venture is split,
+# the shares are given. Anything not listed is treated as its own group.
+groups:
+  BHP: [BHP, HUNTER VALLEY ENERGY, OZ MINERALS]
+  Rio Tinto: [HAMERSLEY, ROBE RIVER, PILBARA IRON, MOUNT BRUCE, RTA , DAMPIER SALT, ARGYLE]
+  Fortescue: [FMG, CHICHESTER, PILBARA INFRASTRUCTURE, IB OPERATIONS]
+  Glencore: [BULGA COAL, RAVENSWORTH OPER, MT OWEN, MANGOOLA, HAIL CREEK, ROLLESTON, CLERMONT COAL, NC COAL, MCARTHUR RIVER, MOUNT ISA MINES, OAKY CREEK, ULAN, UNITED COLL]
+  Yancoal: [WARKWORTH, MOOLARBEN, YARRABEE, PREMIER COAL, ASHTON, STRATFORD, SYNTECH]
+  Whitehaven: [WHITEHAVEN, MAULES CREEK, TARRAWONGA, VICKERY]
+  Anglo American: [ANGLO COAL]
+  Peabody: [PEABODY, WILPINJONG]
+  Stanmore: [STANMORE]
+  QCoal: [BYERWEN, DRAKE MINE, JAX COAL, SONOMA]
+  Hancock: [ROY HILL, ATLAS IRON]
+  Northern Star: [NORTHERN STAR, KALGOORLIE CONSOLIDATED]
+  Newmont: [NEWMONT, NEWCREST, CADIA]
+  AngloGold Ashanti: [ANGLOGOLD]
+  Mineral Resources: [MINERAL RESOURCES, WONMUNNA, MT MARION, MARBL, ONSLOW]
+  Gold Fields: [GRUYERE, AGNEW GOLD, ST IVES]
+  New Hope: [BENGALLA, NEW ACLAND]
+  Evolution: [EVOLUTION]
+  South32: [SOUTH32, GROOTE EYLANDT]
+  Vault: [SILVER LAKE, GREENSTONE]
+split:
+  BM ALLIANCE: {BHP: 0.5, Mitsubishi: 0.5}
+  HV OPERATIONS: {Yancoal: 0.51, Glencore: 0.49}
+  MIDDLEMOUNT: {Yancoal: 0.5, Peabody: 0.5}
+# Mines dug mainly by a contractor who owns the trucks.
+contractor_run: [Tropicana Gold Mine, Gruyere Mine Site, Olive Downs Complex, Lake Vermont Mine]
+# Power. Western Australian mines north of this latitude use the Pilbara price unless listed.
+pilbara_south_edge: -24.5
+power:
+  swis: [Fimiston Operations, Newmont Boddington Gold Operation, Greenbushes Lithium Operation, Premier Coal Mine (Open Cut)]
+  goldfields: [Telfer Gold Mine, Rio Tinto Weipa, GEM01, McArthur River Mine Operations]
+# Last year of mining, where published. Consents can be extended, so these are the present end dates.
+last_year:
+  Tropicana Gold Mine: 2027                             # joint venture plan
+  Mangoola: 2029                                        # NSW Government, May 2024
+  HVY01 Hunter Valley Energy Coal - CCL Facility: 2030  # NSW Government, May 2024
+  Bengalla Operations: 2039                             # NSW consent
+  Bulga Coal Complex: 2039                              # Global Energy Monitor; consent was 2035
+  Ravensworth Operations: 2039                          # Bioregional assessment
+  Hunter Valley Operations mine: 2045                   # 19-year extension reported in 2026
+  Mount Pleasant Operations: 2048                       # approval, still before the courts
+  Caval Ridge Mine: 2056                                # approved extension
+  Saraji Mine: 2055                                     # proposed
+  Peak Downs Mine: 2116                                 # proposed
+  Goonyella Broadmeadow Mine: 2053                      # as in the pilot
+  Jimblebar Mine: 2060                                  # as in the pilot
+  Olive Downs Complex: 2100                             # 80-year life
+# Everywhere else, years left are drawn from a triangle. The middle is the life of reserves plus
+# measured and indicated resources, and the high end adds inferred resources, by mineral, at 2024
+# output (Geoscience Australia, 2026). The low end is half the life of reserves alone, because single
+# mines vary more than the national average (judgement). A mine that ends is not replaced by a new one.
+years_left:
+  coal: [12, 82, 129]
+  iron: [6, 32, 86]
+  gold: [5, 25, 35]
+  lithium: [20, 56, 72]
+  bauxite: [9, 18, 20]
+  other: [9, 25, 34]
+mineral:     # words in the site name; coal and iron are read from the industry and region first
+  gold: [Gold, Sunrise, Telfer, Gruyere, Thunderbox, King of the Hills, Duketon, Fimiston, Ravenswood, Karlawinda]
+  lithium: [Lithium, Pilgangoora, Wodgina]
+  bauxite: [Weipa]
+  other: [Nickel, NMK01, GEM01, McArthur]
+# Trucks falling due. Fleets are bought in batches, so in the random runs half of each fleet falls due
+# around one year and the rest is spread. The central case spreads all of it.
+due: {from: 2027, to: 2040, batch: 0.5}
+known_due:
+  # 62 new trucks (ABC, May 2026).
+  Jimblebar Mine: [{trucks: 62, from: 2037, to: 2041}, {trucks: rest, from: 2027, to: 2036}]
+  # Four in five BHP Pilbara trucks were due by 2027. BHP then extended them by a few years (ABC, May
+  # 2026). The new dates are a judgement.
+  ARC01 Mining Area C - MNG Facility: &bhp [{share: 0.8, from: 2027, to: 2031}, {share: 0.2, from: 2032, to: 2040}]
+  Newman Operations: *bhp
+  YAN01 Yandi/Marillana Creek Mine - MNG Facility: *bhp
+# Battery trucks already ordered or announced, spread over the owner's mines.
+announced:
+  Fortescue: {trucks: 300, years: [2028, 2029, 2030]}   # company plan, more than 300 by 2030
+# Extra cases on top of config/policy.yaml.
+extra_runs:
+  hold:     {name: Keep old trucks four more years, hold: 4}
+  hold_cap: {name: Tax credit cap and keep old trucks four more years, hold: 4, mining_credit_cap_m: 35, from: 2028}
+  fast:     {name: Trucks and chargers ramp up in four years, rollout_years: 4}
+  fast_cap: {name: Tax credit cap and a four-year ramp-up, rollout_years: 4, mining_credit_cap_m: 35, from: 2028}
+  no_plan:  {name: Current settings without the Fortescue plan, no_plan: true}
+# Facts that exist today, in the order they are added in the test of what better data would buy.
+facts:
+  Truck ages and orders: [Truck ages]
+  Mine plans: [Mine life]
+  Truck price quotes: [Diesel truck price, Battery truck price]
+  Power and charging prices: [Electricity price, Charging equipment]
+  Fuel and fleet logs: ["Haul trucks' share of mine diesel", Trucks at each mine, Electricity per litre replaced]
+# What each input would take to pin down. kind: now = can be found out today; later = only time tells.
+refine:
+  Truck ages: {kind: now, get: "Truck ages or purchase years by mine", where: "Miners' fleet lists, Parker Bay equipment database (paid), contractor and dealer announcements, auction listings"}
+  Mine life: {kind: now, get: "End date of each mine plan and consent", where: "NSW and Queensland approval documents, WA closure plans, company reserve statements"}
+  Diesel truck price: {kind: now, get: "Price of a 220 to 240 tonne diesel truck", where: "Dealer quote or Costmine cost handbook (paid)"}
+  Battery truck price: {kind: now, get: "Price of a battery truck with its first battery", where: "Quotes from Caterpillar, Komatsu, Liebherr or XCMG; Fortescue contract notices"}
+  Electricity price: {kind: now, get: "Delivered power price at the mine, new supply included", where: "Miners' power agreements, network connection quotes, Horizon Power and APA"}
+  Charging equipment: {kind: now, get: "Cost of chargers and lines per truck", where: "BHP and Rio Tinto trial results, Fortescue charger supplier"}
+  Haul trucks' share of mine diesel: {kind: now, get: "Diesel by machine type at a handful of mines", where: "NSW annual reviews and greenhouse plans, miners' fuel systems"}
+  Trucks at each mine: {kind: now, get: "Truck counts at the 80 mines still estimated", where: "Noise and air management plans, as found for Bengalla"}
+  Electricity per litre replaced: {kind: now, get: "Metered energy per tonne hauled", where: "Battery truck trials at Jimblebar, Fortescue and in China"}
+  Extra trucks for charging time: {kind: now, get: "Hours lost to charging", where: "Battery truck trials at Jimblebar, Fortescue and in China"}
+  Maintenance saving: {kind: now, get: "Maintenance cost per hour", where: "Battery truck trials at Jimblebar, Fortescue and in China"}
+  Battery wear: {kind: now, get: "Battery life under mine duty", where: "Battery maker warranties"}
+  Return buyers need: {kind: now, get: "Investment hurdle used for fleet decisions", where: "Company capital allocation statements, or asking miners"}
+  Diesel price: {kind: later, get: "Long run diesel price", where: "Treat as scenarios"}
+  Fall in battery truck price: {kind: later, get: "Yearly fall in truck price", where: "Update each year from orders"}
+  Year battery trucks are on sale: {kind: later, get: "First year of normal orders", where: "Trial results and maker announcements, checked twice a year"}
+  Years to full rollout: {kind: later, get: "How fast supply and sites can ramp up", where: "Fortescue's rollout from 2028 is the first real test"}
+  Growth in carbon price: {kind: later, get: "Safeguard unit price path", where: "2026-27 Safeguard review"}

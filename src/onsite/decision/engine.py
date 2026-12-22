@@ -4,7 +4,7 @@
    in full than just running the old one.
 2. Battery trucks must be on sale, suit the haul, and have enough mine life left to pay back.
 3. Buyers compare yearly costs. Near-equal costs split the choice; a clear winner takes most of it.
-4. A rollout limit holds back the first few years of buying.
+4. A rollout limit follows an S-curve from the year battery trucks go on sale.
 Work is held at today's level, and counted in diesel trucks replaced."""
 from __future__ import annotations
 
@@ -31,12 +31,18 @@ def share(battery: float, diesel: float, spread: float) -> float:
     return 1 / (1 + math.exp(max(-60.0, min(60.0, z))))
 
 
+def limit(years: float, full: float) -> float:
+    """Largest battery share of purchases this many years after going on sale. Half way at half time,
+    98% at full time."""
+    return 0.0 if years < 0 else 1 / (1 + math.exp(-8 * (years / full - 0.5)))
+
+
 def run(p: dict, truck, price, fuel, carbon, choice: dict, start: int, end: int) -> pd.DataFrame:
     """p: trucks, due, last_year, available, suitable (share of work a battery truck can do)."""
     due = due_dates(p["due"], p["trucks"])
     diesel_due = dict(due)
     battery_due: dict[int, float] = {}
-    diesel, battery, chances = p["trucks"], 0.0, 0
+    diesel, battery = p["trucks"], 0.0
     limit_to = p["trucks"] * p["suitable"]
     rows = []
     for y in range(start, end + 1):
@@ -52,13 +58,11 @@ def run(p: dict, truck, price, fuel, carbon, choice: dict, start: int, end: int)
             battery_due[y + truck.life] = battery_due.get(y + truck.life, 0.0) + renew
         can = open_ and y >= p["available"] and p["last_year"] - y + 1 >= choice["min_years_left"]
         wish = share(cost_b, cost_d, choice["spread"]) if can else 0.0
-        cap = 0.0
-        if can and falling > 0:
-            cap = choice["rollout"][min(chances, len(choice["rollout"]) - 1)]
-            chances += 1
+        since = y - p["available"]
+        cap = limit(since, choice["rollout_years"]) if can and falling > 0 else 0.0
         new = min(falling * min(wish, cap), max(0.0, limit_to - battery))
         early = 0.0
-        if can and cost_b < running and chances >= len(choice["rollout"]):
+        if can and cost_b < running and since >= choice["rollout_years"]:
             early = min(choice["early_share"] * p["trucks"], sum(diesel_due.values()),
                         max(0.0, limit_to - battery - new))
             left = early
