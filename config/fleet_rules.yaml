@@ -1,0 +1,113 @@
+# Turning site diesel into vehicles where no tested rule applies. See METHOD section 3.
+# Everything here is indicative. Counts in fleet_evidence_other.csv always take priority.
+
+# Site diesel per haul truck rises with mine size, because small sites run small trucks. A curve
+# is drawn through two sites with a full fleet list and known diesel, then held flat at the
+# tested rule for large mines.
+truck_curve:
+  small: {site: Gunlake Quarry, ml: 0.455, trucks: 2}   # planning document, full production
+  large: {site: Tarrawonga Coal Mine, trucks: 16}       # diesel is this model's estimate
+
+# Support machines for each haul truck.
+surface_support:   # Rix's Creek, Cowal open pit and Tarrawonga, pooled over the sites that list each type
+  dozers: 0.41
+  excavators: 0.17
+  graders: 0.13
+  wheel_loaders: 0.22
+  water_carts: 0.19
+  drills: 0.17
+  service_trucks: 0.13
+quarry_support:    # Gunlake and Pacific Blue Metal quarries, pooled
+  dozers: 0.2
+  excavators: 0.6
+  graders: 0.2
+  wheel_loaders: 1.2
+  water_carts: 0.4
+  drills: 0.6
+  service_trucks: 1.0
+support_spread: 0.3
+
+# Underground metal mines. Tanami: 22 trucks, 10 loaders, 8 drills and 150 support vehicles.
+underground:
+  reference_site: Newmont Tanami Operation
+  spread: 1.5           # each way, on fuel per truck
+# Underground coal. One Queensland mine had 89 diesel vehicles on site during a longwall move.
+# That is set against the median diesel of the underground coal sites here.
+underground_coal: {vehicles: 89, low: 20, high: 130}
+
+# Fuel share and kL a year for one machine. "spread" divides and multiplies the fuel per machine.
+mixes:
+  factory:
+    spread: 1.5
+    machines:
+      forklifts: {share: 0.45, kl: 18}       # 2005 inventory: 1,700 hours a year
+      wheel_loaders: {share: 0.40, kl: 45}   # 20 L an hour (Cairns EIS), about 2,250 hours
+      yard_trucks: {share: 0.15, kl: 23}     # 2005 inventory: terminal tractors
+  waste:
+    spread: 1.5
+    machines:
+      dozers: {share: 0.45, kl: 75}          # includes compactors; 30 L an hour, 2,500 hours
+      wheel_loaders: {share: 0.25, kl: 45}
+      haul_trucks: {share: 0.15, kl: 70}     # articulated; 30 L an hour (Cairns EIS)
+      excavators: {share: 0.10, kl: 45}
+      water_carts: {share: 0.05, kl: 40}
+  bulk_port:
+    spread: 2
+    machines:
+      dozers: {share: 0.45, kl: 300}         # judgement: large stockpile machines, near full time
+      wheel_loaders: {share: 0.45, kl: 150}
+      service_trucks: {share: 0.10, kl: 25}
+  container_port:                            # all site diesel, at sites with a published count
+    spread: 1.9
+    machines:
+      straddle_carriers: {share: 1.0, kl: 54}
+  feedlot:
+    spread: 1.5
+    machines:
+      wheel_loaders: {share: 0.40, kl: 45}
+      yard_trucks: {share: 0.35, kl: 30}     # feed trucks
+      tractors: {share: 0.25, kl: 15}
+  airport:
+    spread: 1.5
+    machines:
+      airport_equipment: {share: 1.0, kl: 14.8}  # 2005 inventory
+
+# ANZSIC codes (longest match wins) to a site class. "none" means the diesel most likely runs
+# engines that are not vehicles, such as generators, drilling rigs or ships.
+classes:
+  "06": surface
+  "08": surface
+  "09": quarry
+  "07": none
+  "1": factory
+  "2": factory
+  "26": none
+  "27": none
+  "28": none
+  "29": waste
+  "46": none
+  "47": none
+  "48": none
+  "49": airport
+  "52": bulk_port
+  "5220": airport
+  "5299": factory
+  "01": feedlot
+  "81": none
+  "84": none
+  default: factory
+
+# Exceptions, by name.
+sites:
+  surface: [WOR01, Pinjarra Alumina Refinery, Gove Operations, Wagerup Alumina Refinery]  # their diesel is at their bauxite mines
+  factory: [South West Synthetic Rutile Operations]
+  bulk_port: [Yancoal - Boonal]
+  none: [Cape Lambert Port, Dampier Port, Onslow Camp Dunes]  # too much diesel for port machines; source not clear
+container_ports: "Container|Patrick Terminal|DP World|West Swanson|Fremantle Terminal"
+
+# Mines known to be mostly underground, or both, from Claude's general knowledge on 22 Dec 2026.
+# The inventory rarely says. Other mines are assumed to be open cut. NEEDS REVIEW by Tom.
+underground_mines: [Cadia Valley Operations, Prominent Hill Operations, Agnew Gold Mine, Carrapateena, Bellevue Gold Mine, Mt Ida, Ernest Henry Mine, Rothsay Gold Mine, Golden Grove Operations, Penny Gold Mine, CSA Mine, Lady Loretta Mine, Northparkes Mines, Plutonic Gold Mine, Leonora Operations, MMG Dugald River, Beta Hunt Mine, Fosterville Gold Mine, Abra Base Metals Project, Kanowna Belle Operations, Rosebery Operations, Central Norseman Gold Project, Kathleen Valley Lithium-Tantalum Project]
+# Ore leaves these by conveyor or shaft, so no underground trucks are given.
+block_caves: [Cadia Valley Operations, Northparkes Mines]
+mixed_mines: [Cowal Gold Operations, St Ives Lake Lefroy Operations, Mungari Gold Project, Higginsville Gold Operations, Southern Cross Operations, Mt Magnet Gold Project]

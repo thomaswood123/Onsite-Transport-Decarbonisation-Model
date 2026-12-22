@@ -20,9 +20,40 @@ PLANT = {"haul_trucks": "Haul trucks", "dozers": "Dozers",
          "excavators": "Excavators and shovels", "graders": "Graders",
          "wheel_loaders": "Wheel loaders", "water_carts": "Water carts", "drills": "Drills",
          "service_trucks": "Service trucks", "locomotives": "Locomotives",
-         "delivery_trucks": "Store delivery trucks"}
+         "delivery_trucks": "Store delivery trucks", "road_trains": "Road train prime movers",
+         "passenger_trains": "Passenger trains", "ug_trucks": "Underground trucks",
+         "ug_loaders": "Underground loaders", "ug_drills": "Underground drills",
+         "ug_support": "Underground support vehicles", "ug_coal": "Underground coal vehicles",
+         "straddle_carriers": "Straddle carriers", "forklifts": "Forklifts",
+         "yard_trucks": "Yard and feed trucks", "tractors": "Tractors",
+         "airport_equipment": "Airport support equipment"}
+SPREAD = ["Aurizon National Transport Facility", "V/Line",
+          "Pacific National National Transport Facility"]
+ROAD = {"cars": "Cars", "light_commercials": "Light commercials", "rigid_trucks": "Rigid trucks",
+        "articulated_trucks": "Articulated trucks", "buses": "Buses"}
+GROUPS = {"Surface mining and earthmoving": [
+              "haul_trucks", "dozers", "wheel_loaders", "excavators", "service_trucks", "drills",
+              "water_carts", "graders"],
+          "Underground mining": ["ug_support", "ug_coal", "ug_trucks", "ug_loaders", "ug_drills"],
+          "Rail and road haulage": ["delivery_trucks", "locomotives", "road_trains",
+                                    "passenger_trains"],
+          "Factories, ports and farms": ["forklifts", "yard_trucks", "straddle_carriers",
+                                         "tractors", "airport_equipment"]}
 # Evidence rank for a site's vehicles, best first.
-RANKS = {1: "Counted", 2: "Partly counted", 3: "Modelled", 4: "Diesel only", 5: "Listed only"}
+RANKS = {1: "Counted", 2: "Partly counted", 3: "Modelled", 4: "Indicative", 5: "Diesel only",
+         6: "Listed only"}
+CLASS_SOURCE = {
+    "surface": "Gunlake Quarry and Tarrawonga for trucks; Rix's Creek, Cowal and Tarrawonga for "
+               "support plant",
+    "quarry": "Gunlake Quarry and Tarrawonga for trucks; Gunlake and Pacific Blue Metal for "
+              "other plant",
+    "underground": "Newmont Tanami", "mixed": "Surface and underground lists, half the diesel each",
+    "underground_coal": "One Queensland mine during a longwall move",
+    "container_port": "Patrick's four terminals and Flinders Adelaide",
+    "factory": "Judgement on machine mix; hours from a 2005 inventory",
+    "waste": "Judgement on machine mix; fuel an hour from an impact statement",
+    "bulk_port": "Judgement only", "feedlot": "Judgement only",
+    "airport": "2005 machine inventory"}
 CER_URL = "https://cer.gov.au/document/baselines-and-emissions-table-2024-25"
 NPI_URL = "https://data.gov.au/data/dataset/npi"
 WOW_URL = "https://www.parliament.act.gov.au/__data/assets/pdf_file/0009/2072682/62.-Woolworths-Group.pdf"
@@ -91,6 +122,7 @@ def sources(site: dict, ev: pd.DataFrame, checks: pd.DataFrame) -> list[dict]:
     for (basis, date, url), g in e.groupby(["basis", "date", "source"], sort=False):
         order, name, verb = {
             "whole_fleet": (1, "Published fleet count", "Sets "),
+            "company_fleet": (2, "Published company fleet", "Sets "),
             "at_least": (3, "Published partial count", "Sets a minimum for ")}.get(
             basis, (2, "Planning or derived count", "Sets "))
         notes = " ".join(dict.fromkeys(n.rstrip(".") + "." for n in g.note if n))
@@ -116,6 +148,9 @@ def sources(site: dict, ev: pd.DataFrame, checks: pd.DataFrame) -> list[dict]:
     if site.get("modelled_types"):
         add(7, "Model rules from other mines", "Sets " + site["modelled_types"], "",
             "Trucks per ML from eight mines; support plant from three NSW coal mines")
+    if site.get("site_class") in CLASS_SOURCE and site.get("indicative_types"):
+        add(7, "Fleet lists at similar sites", "Sets " + site["indicative_types"], "",
+            CLASS_SOURCE[site["site_class"]])
     if site.get("electricity_gwh") is not None:
         add(8, "KILN", "Check only", f"{site['electricity_gwh']:,.0f} GWh electricity",
             f"{site['heat_tj']:,.0f} TJ of heat. Electricity confidence: "
@@ -155,6 +190,12 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
     links = pd.read_csv(proc / "network_deliveries_2026.csv")
     sa2 = pd.read_csv(proc / "sa2_activity_2025.csv", dtype=text)
     cover = pd.read_parquet(proc / "premises_coverage_2026.parquet")
+    other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
+    model_only = pd.read_csv(proc / "site_vehicles_model_only_2024-25.csv")
+    classes = pd.read_csv(proc / "site_classes_2024-25.csv")
+    ev_other = pd.read_csv(root / paths["evidence"]["fleet_other"])
+    road_fc = pd.read_csv(proc / "road_vehicles_sa2_to_2051.csv", dtype={"sa2_code": str})
+    growth = pd.read_csv(proc / "industry_growth_by_state.csv", dtype={"industry": str})
     kiln = kiln_in.by_site(m, kiln_in.load(root / raw["kiln"]), a["kiln_fuel"])
     ef = sum(a["emission_factors"][OFFROAD].values()) * a["diesel_gj_per_kl"]
     ceil = ceiling.check_sites(base, m, kiln, ef, a["kiln_fuel"]["margin"])
@@ -189,9 +230,14 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
     trucks = pd.DataFrame({"site_id": "DC-" + dc.dc_id, "type": "delivery_trucks",
                            "low": np.nan, "central": dc.trucks_busy.round(), "high": np.nan,
                            "level": "D modelled"})
-    veh = pd.concat([part, loco, trucks], ignore_index=True)
+    more = other[["site_id", "type", "low", "central", "high", "level"]]
+    veh = pd.concat([part, loco, trucks, more], ignore_index=True)
+    if veh.duplicated(["site_id", "type"]).any():
+        raise ValueError("a site has the same vehicle type twice")
     veh["type_name"] = veh.type.map(PLANT)
     veh["counted"] = veh.level.str.startswith(("A", "B"))
+    veh["basis"] = np.select([veh.counted, veh.level.str.startswith("D")],
+                             ["counted", "modelled"], "indicative")
     wide = veh.pivot(index="site_id", columns="type", values="central")
     total = veh.groupby("site_id").agg(vehicles=("central", "sum"), low=("low", "sum"),
                                        high=("high", "sum"))
@@ -221,16 +267,21 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
         total.reset_index(), on="site_id", how="left").merge(
         wide.reset_index(), on="site_id", how="left")
 
+    levels = veh.groupby("site_id")["level"].apply(set).to_dict()
+    lead = veh[veh.type.isin(["haul_trucks", "locomotives", "ug_trucks", "straddle_carriers",
+                              "road_trains"]) & veh.level.eq("A stated")]
+    whole = set(lead.site_id)
+
     def rank(r) -> int:
         if r.vehicles > 0:
-            if r.counted_vehicles > 0:
-                haul = veh[veh.site_id.eq(r.site_id) & veh.type.isin(["haul_trucks",
-                                                                      "locomotives"])]
-                return 1 if haul.level.eq("A stated").any() else 2
-            return 2 if r.site_id in minimum else 3
+            if r.site_id in whole:
+                return 1
+            if r.counted_vehicles > 0 or r.site_id in minimum:
+                return 2
+            return 4 if any(x.startswith("E") for x in levels[r.site_id]) else 3
         if r.kind == "Store":
             return 3
-        return 4 if r.diesel_total > 0 else 5
+        return 5 if r.diesel_total > 0 else 6
 
     allsites["rank"] = [rank(r) for r in allsites.itertuples()]
     twice = m.facility[m.facility.duplicated()]
@@ -242,8 +293,14 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
     gwh = a["diesel_gj_per_kl"] / 3.6 * k["engine_efficiency"] / k["battery_chain_efficiency"]
     allsites["electrify_gwh"] = allsites.offroad_ml * gwh
 
-    modelled = veh[veh.level.str.startswith("D")].groupby("site_id").type_name.apply(
-        lambda s: ", ".join(s).lower())
+    names = {k: veh[veh.level.str.startswith(k)].groupby("site_id").type_name.apply(
+        lambda s: ", ".join(s).lower()) for k in "DE"}
+    allsites = allsites.merge(classes, on="site_id", how="left")
+    # Recon's real output for the site's industry and state, 2036 against 2026.
+    g36 = growth[growth.year.eq(2036)].set_index(["region", "industry"])["index"].to_dict()
+    allsites["output_2036"] = [
+        g36.get((s, "0801")) if str(c) == "0801" else g36.get((s, str(c)[:2]))
+        for s, c in zip(allsites.state, allsites.anzsic)]
     src = []
     full = {r["site_id"]: r for r in clean(allsites)}
     for r in full.values():
@@ -266,10 +323,12 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
                         + ("" if u.startswith("http") else u),
                         "url": u if u.startswith("http") else None})
             continue
-        if r["rank"] == 5 and not r["electricity_gwh"] and r["covered_t"] is None:
+        if r["rank"] == 6 and not r["electricity_gwh"] and r["covered_t"] is None:
             continue
-        r["modelled_types"] = modelled.get(r["site_id"])
-        e = ev[ev.facility.eq(r["facility"])]
+        r["modelled_types"] = names["D"].get(r["site_id"])
+        r["indicative_types"] = names["E"].get(r["site_id"])
+        e = pd.concat([ev[ev.facility.eq(r["facility"]) & ~ev.type.str.startswith("underground")],
+                       ev_other[ev_other.facility.eq(r["facility"])]])
         loc = folio[folio.group.eq(r["facility"]) & folio.type.eq("locomotives")]
         chk = lit[[r["facility"] in f.split(";") for f in lit.facilities]]
         src += sources(r, pd.concat([e, loc]), chk)
@@ -277,11 +336,20 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
     src["rank"] = src.groupby("site_id").cumcount() + 1
 
     allsites = project(allsites)
+    # National rail operators have many places, so one point on the map would mislead.
+    spread = allsites.facility.isin(SPREAD)
+    allsites.loc[spread, ["x", "y"]] = np.nan
     areas = gpd.read_file(root / raw["sa2_boundaries"])[["SA2_CODE21", "geometry"]]
     bm = basemap(areas)
     road = ["cars", "light_commercials", "rigid_trucks", "articulated_trucks", "buses"]
-    ar = sa2[["sa2_code", "sa2_name", "state", *road]].merge(bm["centres"], on="sa2_code")
-    ar[road] = ar[road].round()
+    now = road_fc[road_fc.year.eq(road_fc.year.min())].pivot(
+        index="sa2_code", columns="type", values="vehicles")[road].round().reset_index()
+    ar = now.merge(sa2[["sa2_code", "sa2_name", "state"]], on="sa2_code") \
+        .merge(bm["centres"], on="sa2_code")
+    road_total = road_fc.groupby(["type", "year"]).vehicles.sum().reset_index()
+    first = road_total[road_total.year.eq(road_total.year.min())].set_index("type").vehicles
+    road_total["index"] = road_total.vehicles / road_total.type.map(first)
+    road_total["name"] = road_total.type.map(ROAD)
 
     # Checks
     checks = []
@@ -345,8 +413,9 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
            "Articulated trucks": ("articulated_trucks", ["articulated"]),
            "Buses": ("buses", ["light_bus", "heavy_bus"])}
     for name, (col, cls) in reg.items():
-        check("Road vehicles", name, float(sa2[col].sum()), float(cen[cls].sum()), "vehicles",
-              "Independent", "Vehicle census by postcode (SERVO)", "Model figure is Recon, 2025")
+        check("Recon against the vehicle census", name, float(sa2[col].sum()), float(cen[cls].sum()), "vehicles",
+              "Independent", "Vehicle census, 2026", "The census is now used for counts. Recon "
+              "(2025) is used for growth")
 
     balance = [{"part": p, "ml": v, "basis": b} for p, v, b in [
         ("Road vehicles", road_ml, "Recon, 2025"), ("Named sites, off-road", off,
@@ -358,10 +427,33 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
     types = veh.groupby(["type", "type_name"]).agg(
         low=("low", "sum"), central=("central", "sum"), high=("high", "sum"),
         sites=("site_id", "nunique")).reset_index()
-    types["counted"] = types.type.map(veh[veh.counted].groupby("type").central.sum()).fillna(0)
+    split = veh.pivot_table(index="type", columns="basis", values="central", aggfunc="sum",
+                            fill_value=0)
+    for b in ("counted", "modelled", "indicative"):
+        types[b] = types.type.map(split[b])
     types["counted_share"] = types.counted / types.central
     types.loc[types.type.eq("delivery_trucks"), ["low", "high"]] = np.nan
-    types = types.sort_values("central", ascending=False)
+    group = {k: g for g, ks in GROUPS.items() for k in ks}
+    types["group"] = types.type.map(group)
+    order_g = {g: i for i, g in enumerate(GROUPS)}
+    types = types.assign(o=types.group.map(order_g)).sort_values(
+        ["o", "central"], ascending=[True, False]).drop(columns="o")
+
+    # Sites with a published count, against what diesel alone would have given.
+    anchors = {"Tarrawonga Coal Mine", "Newmont Tanami Operation"}
+    trial = ev_other.merge(model_only, on=["facility", "type"], suffixes=("", "_m"))
+    trial = trial[trial.type.isin(["haul_trucks", "ug_trucks", "ug_loaders", "dozers",
+                                   "excavators", "straddle_carriers"])]
+    trial = trial.assign(name=trial.type.map(PLANT), published=trial["count"], ratio=trial.central
+                         / trial["count"], within=trial["count"].between(trial.low, trial.high),
+                         used_to_build=trial.facility.isin(anchors))
+    trial["test"] = np.where(trial.used_to_build, "Used to build the rule", np.where(
+        trial.basis.eq("at_least"), "Published count is partial and old", "Independent"))
+    trial.loc[trial.type.eq("straddle_carriers"), "test"] = "Used to build the rule"
+    pooled = trial.type.isin(["dozers", "excavators"]) & trial.test.eq("Independent") \
+        & ~trial.facility.eq("Koolan Island Operations")
+    trial.loc[pooled, "test"] = "Partly used to build the rule"
+    trial = trial[~trial.facility.str.startswith("Patrick")]
     by_state = veh.merge(allsites[["site_id", "state"]], on="site_id").pivot_table(
         index=["type", "type_name"], columns="state", values="central", aggfunc="sum",
         fill_value=0).reset_index()
@@ -376,6 +468,8 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
     over = ceil[ceil.over & ceil.independent]
     ftc = a["fuel_tax_credit_per_litre"]
     ocml = float(oc.offroad_ml.sum())
+    out = pd.read_csv(root / raw["recon_output"])
+    coal = out[out.category.eq("0601 Coal mining")].groupby("year").value.sum()
     facts = {
         "sites": len(allsites), "named_sites": len(m), "vehicles": float(veh.central.sum()),
         "vehicle_sites": veh.site_id.nunique(), "diesel_sites": int(d.diesel_total.gt(0).sum()),
@@ -405,6 +499,18 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
         "businesses_m": float(cover.total.sum() / 1e6),
         "makers_mapped": float(cover[cover.division.eq("C")].found.sum()),
         "makers_with_premises": float(cover[cover.division.eq("C")].with_premises.sum()),
+        "vehicles_new": float(other.central.sum()), "sites_new": int(other.site_id.nunique()),
+        "engine_sites": int(classes.site_class.eq("none").sum()),
+        "engine_ml": float(m[m.site_id.isin(classes[classes.site_class.eq("none")].site_id)]
+                           .diesel_ml.sum()),
+        "indicative_share": float(veh[veh.basis.eq("indicative")].central.sum()
+                                  / veh.central.sum()),
+        "census_trucks_m": float(cen[["light_rigid", "heavy_rigid", "articulated"]].sum() / 1e6),
+        "trucks_2051_m": float(road_total[road_total.year.eq(2051) & road_total.type.isin(
+            ["rigid_trucks", "articulated_trucks"])].vehicles.sum() / 1e6),
+        "haul_all": float(veh[veh.type.eq("haul_trucks")].central.sum()),
+        "coal_2051": float(coal[2051] / coal[2026]),
+        "coal_drop_2026": float(1 - coal[2026] / coal[2025]),
         "nox_factor": factor, "ml_rule_low": 0.0, "ml_rule": 0.0, "ml_rule_high": 0.0,
     }
     cal = pd.read_csv(proc / "fleet_calibration.csv")
@@ -427,7 +533,7 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
         ("Australia Post", "All vehicles", 12500), ("Cleanaway", "Specialist vehicles", 6350),
         ("Woolworths Group", "Home delivery vehicles", 1200),
         ("BHP Pilbara", "Support plant, not split by type", 500),
-        ("Patrick Terminals", "Straddle carriers", 130), ("Fortescue", "Excavators", 70),
+        ("Fortescue", "Excavators", 70),
         ("BHP Pilbara", "Excavators", 45)]
     machines = pd.read_csv(proc / "offroad_machines.csv")
     keep = ["site_id", "facility", "responsible_emitter", "kind", "state", "sa2_name", "x", "y",
@@ -439,18 +545,21 @@ def build(root: Path, paths: dict, a: dict, controls: dict, year: str) -> dict[s
               "fugitive_pm25_t", "nox_ml", "npi_status", "capped", "kiln_sector", "main_fuel",
               "heat_tj", "kiln_t", "electricity_gwh", "generation_gwh",
               "electricity_confidence", "used", "onsite_t", "electrify_gwh", "stores", "dcs",
-              "long_haul", "split_year", "road_ml_low", "dc_role", "location_basis"]
-    has = allsites[allsites["rank"].le(4) | allsites.covered_t.notna()
+              "long_haul", "site_class", "output_2036", "split_year", "road_ml_low", "dc_role", "location_basis"]
+    has = allsites[allsites["rank"].le(5) | allsites.covered_t.notna()
                    | allsites.electricity_gwh.notna() | allsites.kind.eq("Distribution centre")]
     return {
         "sites": clean(allsites[keep]), "detail": clean(has[detail]),
         "vehicles": clean(veh[["site_id", "type", "type_name", "low", "central", "high",
-                               "level", "counted"]]),
+                               "level", "basis"]]),
         "sources": clean(src), "types": clean(types), "types_state": clean(by_state),
         "areas": clean(ar), "checks": checks, "balance": balance, "ceiling": clean(ceil_out),
         "facts": [{"key": k, "value": v} for k, v in facts.items()],
         "company": [{"company": c, "vehicles": v, "count": n} for c, v, n in company],
-        "machines": clean(machines[["sector", "machine", "count"]]), "basemap": bm["states"]}
+        "machines": clean(machines[["sector", "machine", "count"]]), "basemap": bm["states"],
+        "road": clean(road_total),
+        "trials": clean(trial[["facility", "type", "name", "published", "low", "central", "high",
+                               "ratio", "within", "test"]])}
 
 
 BIG = {"sites", "detail", "sources", "vehicles", "areas"}  # stored by column order to stay small

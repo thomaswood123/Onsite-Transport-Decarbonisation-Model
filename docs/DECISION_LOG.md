@@ -31,7 +31,12 @@
 | OD-25 | 22 Dec 2026 | Businesses not on the map are placed at random in mesh blocks of the right type. Their positions are statistical and must be labelled so | Proposed |
 | OD-26 | 22 Dec 2026 | Mining diesel closes to the energy statistics, not the higher ABS Energy Account figure, until the 149 PJ gap is explained | Open |
 | OD-27 | 22 Dec 2026 | Sources are ranked in one fixed order at every site; the best one sets the figure and the rest are checks | Proposed |
-| OD-28 | 22 Dec 2026 | KILN heat is tested against reported emissions as a screen only, until KILN supplies fuel or emissions by site | Proposed |
+| OD-28 | 22 Dec 2026 | KILN heat is tested against reported emissions as a screen only. KILN cannot export fuel or emissions by site (Tom) | Agreed by default |
+| OD-29 | 22 Dec 2026 | The vehicle census sets road vehicle counts. Recon sets growth in economic activity, and so in vehicles | Agreed, Tom |
+| OD-30 | 22 Dec 2026 | Turn site diesel into vehicle counts at every named site | Agreed, Tom |
+| OD-31 | 22 Dec 2026 | Use the rules in config/fleet_rules.yaml, and label the results indicative until tested | Proposed |
+| OD-32 | 22 Dec 2026 | Give no vehicles to sites whose diesel most likely runs generators, rigs or ships | Proposed |
+| OD-33 | 22 Dec 2026 | Whether coal mine fleets should follow Recon's coal output, which reaches 2.2 times its 2026 level by 2051 | Open |
 
 ## Session log
 
@@ -71,3 +76,10 @@
 - Dashboard built: map, vehicle types, reconciliation, evidence ranking, site explanations and insights.
 - Found that Recon holds 79% of the trucks in the vehicle census. SERVO and Onsite need one count.
 - Next: vehicles and fuel for each premises, KILN overruns with Tom, fleets at the 41 sites that burn half the diesel.
+
+### Session 7, 22 Dec 2026
+- Diesel turned into vehicles at 853 more sites. The model now holds 30,556 vehicles at 975 sites, up from 10,003 at 122.
+- 42 published counts added for quarries, small and underground mines, ports, rail and road haulage.
+- Road vehicles moved to the 2026 census, with Recon growth to 2051.
+- Dashboard updated with the new types, a test table and the growth outlook.
+- Next: Tom reviews the underground and mixed mine lists; restate road diesel with census counts; vehicles for each other business premises.

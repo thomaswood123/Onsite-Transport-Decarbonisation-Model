@@ -12,7 +12,11 @@ raw:
   mesh_blocks: "../SERVO Model/02_processed/mesh_blocks.parquet"
   kiln: "kiln_site_heat_electricity_2026-12-21.xlsx"
   vehicle_census: "../SERVO Model/02_processed/mvs_postcode_type.parquet"
+  postcode_weights: "../SERVO Model/02_processed/poa_sa2_correspondence.parquet"
+  recon_vehicles: "00_raw/recon/recon_20261202_road_vehicles.csv"
+  recon_output: "00_raw/recon/recon_20261202_output_by_state.csv"
 evidence:
+  fleet_other: "01_evidence/fleet_evidence_other.csv"
   centres: "01_evidence/distribution_centres.csv"
   literature: "01_evidence/literature_checks.csv"
   machines: "01_evidence/offroad_machine_inventory.csv"

@@ -14,7 +14,7 @@ dash.calc('ranking', {
       if (!used.has(s.site_id)) used.set(s.site_id, []);
       used.get(s.site_id).push(s.source);
     }
-    return sites.filter((s) => s.kind !== 'Store' && s.rank < 5).map((s) => {
+    return sites.filter((s) => s.kind !== 'Store' && s.rank < 6).map((s) => {
       const names = [...new Set(used.get(s.site_id) ?? [])];
       return {site_id: s.site_id, facility: s.facility, kind: s.kind, state: s.state, rank: s.rank,
         rank_name: s.rank_name, vehicles: s.vehicles, diesel_total: s.diesel_total,
@@ -28,9 +28,9 @@ dash.calc('source_use', {
   title: 'How often each source is used', description: 'Sites by source, in rank order.',
   inputs: ['sources'],
   fn: (sources) => {
-    const order = ['Published fleet count', 'Planning or derived count', 'Published partial count',
+    const order = ['Published fleet count', 'Published company fleet', 'Planning or derived count', 'Published partial count',
       'Published trip total', 'Safeguard gas data', 'Published diesel for the company',
-      'Pollutant inventory nitrogen oxides', 'Model rules from other mines', 'OpenStreetMap',
+      'Pollutant inventory nitrogen oxides', 'Model rules from other mines', 'Fleet lists at similar sites', 'OpenStreetMap',
       'KILN', 'Company or trade source', 'Pollutant inventory'];
     return order.map((name) => {
       const rows = sources.filter((s) => s.source === name);
@@ -47,6 +47,15 @@ dash.calc('machines_ranked', {
   fn: (machines) => [...machines].sort((a, b) => b.count - a.count).slice(0, 12)
     .map((m) => ({...m, sector: m.sector.replace(/_/g, ' and ').replace(/^./, (c) => c.toUpperCase())
       .replace('Light and commercial', 'Light commercial')})),
+});
+
+dash.calc('road_wide', {
+  title: 'Road vehicles by year', description: 'Census counts grown with Recon, one row a type.',
+  inputs: ['road'],
+  fn: (road) => ['cars', 'light_commercials', 'rigid_trucks', 'articulated_trucks', 'buses'].map((type) => {
+    const rows = road.filter((r) => r.type === type);
+    return Object.assign({type, name: rows[0]?.name ?? type}, ...rows.map((r) => ({[`y${r.year}`]: r.vehicles})));
+  }),
 });
 
 dash.calc('concentration', {
@@ -89,7 +98,8 @@ const failed = (node, ...ids) => {
   if (ids.some((id) => dash.data(id).status === 'error')) { node.replaceChildren(el('p', {class: 'ot-muted', text: 'This part could not load its data.'})); }
 };
 const P = () => ({show: 'vehicles', state: '', rank: '', kind: '', site: 'SG25-082', ...dash.params()});
-const colour = {1: ['--c', 1], 2: ['--c', 0.62], 3: ['--c', 0.32], 4: ['grey', 0.6]};
+const colour = {1: ['a', 1], 2: ['a', 0.62], 3: ['a', 0.32], 4: ['b', 0.45], 5: ['grey', 0.6]};
+const hue = (k) => (k === 'a' ? dash.colors[0] : k === 'b' ? dash.colors[1] : 'var(--cds-chart-muted)');
 const css = (node, value) => {
   const probe = el('i'); probe.style.color = value; node.append(probe);
   const c = getComputedStyle(probe).color; probe.remove(); return c;
@@ -147,10 +157,10 @@ document.querySelectorAll('#site-search').forEach((i) => { i.addEventListener('i
 const label = (s) => `${s.facility}${s.state ? `, ${s.state}` : ''}`;
 
 document.querySelectorAll('.ot-dot').forEach((d) => {
-  const r = ['1', '2', '3', '4'].find((k) => d.classList.contains(`ot-r${k}`));
+  const r = ['1', '2', '3', '4', '5'].find((k) => d.classList.contains(`ot-r${k}`));
   if (d.classList.contains('ot-open')) { d.style.border = `2px solid ${dash.colors[0]}`; return; }
-  d.style.background = r === '4' ? 'var(--cds-chart-muted)' : dash.colors[0];
-  d.style.opacity = r === '4' ? 1 : colour[r][1];
+  d.style.background = hue(colour[r][0]);
+  d.style.opacity = r === '5' ? 1 : colour[r][1];
 });
 
 // ---------- facts in sentences ----------
@@ -180,11 +190,12 @@ dash.draw('map-note', (n) => {
   if (!ok('sites', 'areas')) { n.textContent = DASH; return; }
   const {area, field, rows} = points();
   const total = d3.sum(rows, (r) => r[field]);
-  const what = area ? `${typeName(`area:${field}`).toLowerCase()} registered across ${plural(rows.length, 'area')}, from Recon 2025. These are not matched to businesses yet.`
+  const what = area ? `${typeName(`area:${field}`).toLowerCase()} registered across ${plural(rows.length, 'area')}, from the 2026 vehicle census. These are not matched to businesses yet.`
     : field === 'diesel_total' ? `ML of diesel a year at ${plural(rows.length, 'site')}.`
       : field === 'trips_per_week' ? `deliveries a week to ${plural(rows.length, 'store')}.`
         : `${field === 'vehicles' ? 'vehicles' : typeName(field).toLowerCase()} at ${plural(rows.length, 'site')}.`;
-  n.textContent = rows.length ? `${F.int(total)} ${what}` : 'No site matches these filters. Set one back to All.';
+  const lost = area ? 0 : dash.data('sites').data.filter((r) => r[field] > 0 && r.x === null).length;
+  n.textContent = rows.length ? `${F.int(total)} ${what}${lost ? ` Another ${plural(lost, 'operator')} without one location ${lost === 1 ? 'is' : 'are'} not shown.` : ''}` : 'No site matches these filters. Set one back to All.';
 });
 
 const view = {k: 1, x: 0, y: 0, state: null};
@@ -266,7 +277,7 @@ dash.draw('map', {
     const max = d3.max(rows, (r) => r[field]) || 1;
     const big = area ? 9 : field === 'trips_per_week' ? 5 : Math.min(26, w / 22);
     const size = (v) => Math.max(area ? 0.7 : 2, big * Math.sqrt(v / max));
-    const C = {fill: css(box, dash.colors[0]), muted: css(box, 'var(--cds-chart-muted)'), land: css(box, 'var(--color-bg)'),
+    const C = {a: css(box, dash.colors[0]), b: css(box, dash.colors[1]), grey: css(box, 'var(--cds-chart-muted)'), land: css(box, 'var(--color-bg)'),
       line: css(box, 'var(--cds-chart-axis)'), ring: css(box, 'var(--color-panel)'), ink: css(box, 'var(--color-fg)')};
     const land = dash.data('basemap').data.map((b) => new Path2D(b.path));
     const chosen = P().site;
@@ -282,11 +293,11 @@ dash.draw('map', {
         .filter((q) => q.sx > -30 && q.sy > -30 && q.sx < w + 30 && q.sy < h + 30);
       for (const q of m.shown) {
         g.beginPath(); g.arc(q.sx, q.sy, q.r, 0, 7);
-        const grey = !area && q.d.rank === 4;
+        const [key, op] = area || field === 'trips_per_week' ? ['a', area ? 0.55 : 0.6] : colour[q.d.rank];
         g.globalAlpha = 0.9; g.fillStyle = C.ring; if (q.r > 3) g.fill();
-        g.globalAlpha = area ? 0.55 : grey ? 0.75 : field === 'trips_per_week' ? 0.6 : colour[q.d.rank][1];
-        g.fillStyle = grey ? C.muted : C.fill; g.fill();
-        if (q.r > 3) { g.globalAlpha = 1; g.lineWidth = 1; g.strokeStyle = grey ? C.muted : C.fill; g.stroke(); }
+        g.globalAlpha = q.r > 3 ? op : Math.max(op, 0.6);
+        g.fillStyle = C[key]; g.fill();
+        if (q.r > 3) { g.globalAlpha = 1; g.lineWidth = 1; g.strokeStyle = C[key]; g.stroke(); }
       }
       g.globalAlpha = 1;
       const c = m.shown.find((q) => q.d.site_id === chosen);
@@ -308,7 +319,7 @@ dash.draw('site-head', (n) => {
   if (!s) { n.replaceChildren(el('h2', {text: 'Select a site on the map'})); return; }
   const chip = el('span', {class: 'ot-chip'});
   const dot = el('i', {class: 'ot-dot'}); const [c, o] = colour[s.rank] ?? ['grey', 0.4];
-  dot.style.background = c === 'grey' ? 'var(--cds-chart-muted)' : dash.colors[0]; dot.style.opacity = o;
+  dot.style.background = hue(c); dot.style.opacity = o;
   chip.append(dot, `Evidence: ${s.rank_name.toLowerCase()}`);
   const who = [s.kind, s.responsible_emitter, [s.sa2_name, s.state].filter(Boolean).join(', ')].filter(Boolean).join('. ');
   n.replaceChildren(el('h2', {text: s.facility}), el('p', {class: 'ot-muted ot-small', text: who}), chip);
@@ -317,16 +328,33 @@ dash.draw('site-none', (n) => {
   if (!ok('sites', 'vehicles')) { n.textContent = DASH; return; }
   const {s, v} = chosen();
   n.textContent = v.length ? '' : s?.kind === 'Store' ? 'Stores do not hold trucks. Select its distribution centre to see them.'
-    : s?.rank === 4 ? 'Diesel use is known but vehicles are not estimated yet for this type of site.' : 'No vehicle estimate for this site.';
+    : s?.rank === 5 ? 'The diesel here most likely runs generators, drilling rigs or ships, so it is not turned into vehicles.' : 'No vehicle estimate for this site.';
 });
 const BASIS = {'A stated': 'Published count', 'B planning document': 'Planning document', 'A derived': 'Worked out from published data',
-  'D modelled': 'Modelled', 'D modelled, stated minimum': 'Modelled, above a published minimum'};
+  'A stated minimum': 'Published minimum', 'A company fleet': 'Published for the whole company', 'E indicative': 'Indicative',
+  'E indicative, stated minimum': 'Indicative, above a published minimum', 'D modelled': 'Modelled', 'D modelled, stated minimum': 'Modelled, above a published minimum'};
 dash.draw('site-fleet', (n) => {
   const {v} = chosen();
   n.replaceChildren(...v.sort((a, b) => b.central - a.central).map((r) => el('tr', {'data-key': `${enc(r.site_id)},${enc(r.type)}`},
     el('td', {text: r.type_name}), el('td', {class: 'n', text: num(r.low)}), el('td', {class: 'n', text: num(r.central)}),
     el('td', {class: 'n', text: num(r.high)}), el('td', {text: BASIS[r.level] ?? r.level}))));
 });
+const CLASS = {
+  surface: ['Small mines run smaller trucks that each burn less. The fuel per truck is read off a curve between a quarry with 2 trucks and a coal mine with 16, then held at the tested rule for large mines.',
+    'Dozers, loaders and other support plant follow the numbers per truck at three mines with published lists.', 'The site is assumed to be an open-cut mine unless it is known to be underground.'],
+  quarry: ['Quarries run small dump trucks. The fuel per truck is read off a curve that starts at a quarry with 2 trucks burning 455,000 litres a year on site.',
+    'Loaders, excavators and other plant follow the numbers per truck at two quarries with published lists.'],
+  underground: ['The site is treated as an underground mine. Trucks, loaders, drills and support vehicles are set in proportion to diesel at Newmont\u2019s Tanami mine, which has published its fleet.',
+    'At block cave mines, where ore leaves by conveyor or shaft, no trucks are given.'],
+  mixed: ['The site has open-cut and underground mining. Half the diesel is given to each, for want of a published split.', 'Surface plant follows the curve for small mines. Underground plant follows Newmont\u2019s Tanami mine.'],
+  underground_coal: ['One Queensland underground coal mine had 89 diesel vehicles on site during a longwall move. This mine gets that number, scaled by its diesel and held between 20 and 130. Types are not known.'],
+  container_port: ['Diesel is divided by about 54,000 litres a year for each straddle carrier, the average across five terminals with published counts.'],
+  factory: ['Diesel is shared between forklifts (45%), wheel loaders (40%) and yard trucks (15%), then divided by typical yearly fuel for each. The shares are a judgement.'],
+  waste: ['Diesel is shared between dozers and compactors, loaders, dump trucks, excavators and water carts, then divided by typical yearly fuel for each. The shares are a judgement.'],
+  bulk_port: ['Diesel is shared between stockpile dozers, wheel loaders and service trucks, then divided by typical yearly fuel for each. Both steps are judgements.'],
+  feedlot: ['Diesel is shared between wheel loaders, feed trucks and tractors, then divided by typical yearly fuel for each. The shares are a judgement.'],
+  airport: ['Diesel is divided by the average yearly fuel of airport support equipment in a 2005 national inventory.'],
+};
 dash.draw('site-steps', (n) => {
   if (!ok('sites', 'detail', 'vehicles', 'facts')) { n.replaceChildren(); return; }
   const {id, s, d, v} = chosen(), out = [];
@@ -359,20 +387,28 @@ dash.draw('site-steps', (n) => {
       out.push(say('li', 'The site reported ', D('fugitive_nox_t'), ' t of nitrogen oxides that did not come from a stack. Its fine particles are in the range that diesel plant gives.'),
         say('li', 'Mines with known diesel release about ', fact('nox_factor', d3.format('.1f')), ' t per ML. That gives ', S('diesel_ml', F.d1), ' ML, with a range of ', S('diesel_ml_low', F.d1), ' to ', S('diesel_ml_high', F.d1), ` ML.${d.capped === true ? ' It was capped, because sites outside the Safeguard Mechanism emit under 100,000 t.' : ''}`));
     }
-    const haul = v.find((r) => r.type === 'haul_trucks'), loco = v.find((r) => r.type === 'locomotives');
+    const how = CLASS[d.site_class];
+    if (how && v.some((r) => r.basis === 'indicative')) {
+      out.push(...how.map((x) => say('li', x)));
+      if (v.some((r) => r.basis === 'counted')) out.push(say('li', 'Published counts were found for some types and replace the estimates.'));
+      out.push(say('li', 'These rules have had little testing. At one site, treat the count as right to within a factor of two at best.'));
+    } else if (v.length && v.every((r) => r.basis === 'counted') && !v.some((r) => ['haul_trucks', 'locomotives'].includes(r.type))) {
+      out.push(say('li', 'The vehicles come from the operator\u2019s published fleet. Diesel was not used to count them.'));
+    }
+    const haul = how ? null : v.find((r) => r.type === 'haul_trucks'), loco = v.find((r) => r.type === 'locomotives');
     if (haul) {
       const pub = haul.level.startsWith('A') || haul.level.startsWith('B');
       if (pub) out.push(say('li', 'A published figure sets the haul trucks at ', V(haul), '. The model rule is not used for them.'));
       else out.push(say('li', 'Eight mines with known fleets burn ', fact('ml_rule', F.d2), ' ML of site diesel per haul truck. Applied here, that gives ', V(haul), ' trucks. The spread between those mines gives ', V(haul, 'low'), ' to ', V(haul, 'high'), '.'),
         ...(haul.level.includes('minimum') ? [say('li', 'A published partial count was used as a floor.')] : []));
       if (d.split_year) out.push(say('li', 'This mine changed owner during the year, so it is listed twice. The published count is split between the two entries by diesel use.'));
-      const counted = v.filter((r) => r.type !== 'haul_trucks' && r.counted).length;
+      const counted = v.filter((r) => r.type !== 'haul_trucks' && r.basis === 'counted').length;
       out.push(say('li', counted ? 'Published counts also set some or all of the support plant. Anything left uses ratios per truck from three NSW coal mines.'
         : 'Dozers, excavators and other support plant use ratios per haul truck from three NSW coal mines, with a 30% margin either side.'));
       out.push(say('li', 'When the rule is tested on a mine it has not seen, errors run from ', fact('loo_low', F.pct), ' to +', fact('loo_high', F.pct), '.'));
     } else if (loco) out.push(say('li', 'The operator\u2019s published fleet sets the locomotives at ', V(loco), '. Diesel is a separate estimate and was not used to count them.'));
-    else if (s.rank === 4) out.push(say('li', 'Vehicles are not estimated. The truck rule was only tested on large open-cut mines, so it is not stretched to this site.'));
-    if (!out.length || (s.rank === 5 && !out.length)) out.push(say('li', 'The site is listed in the pollutant inventory but reports no diesel-like emissions, usually because it is under the reporting threshold. No figure was made up for it.'));
+    else if (s.rank === 5) out.push(say('li', 'The diesel is not turned into vehicles. At this kind of site it most likely runs generators, drilling rigs or ships, or its source is not clear.'));
+    if (!out.length || (s.rank === 6 && !out.length)) out.push(say('li', 'The site is listed in the pollutant inventory but reports no diesel-like emissions, usually because it is under the reporting threshold. No figure was made up for it.'));
   }
   n.replaceChildren(...out);
 });
@@ -394,6 +430,7 @@ dash.draw('site-checks', (n) => {
     ? say('li', 'Vehicles and KILN heat together fit the site\u2019s reported emissions. That is by design here, because diesel was worked out from them.')
     : say('li', 'Vehicles and KILN heat together come to ', D('used', F.pct), ' of the site\u2019s reported emissions.', d.used > 1.02 ? ' That is over the limit and needs review.' : ''));
   if (d.electrify_gwh > 0 && d.electricity_gwh > 0) out.push(say('li', 'Running this diesel plant on batteries would take about ', D('electrify_gwh'), ' GWh a year. KILN estimates the site uses ', D('electricity_gwh'), ' GWh now.'));
+  if (d.output_2036 != null && s.vehicles > 0) out.push(say('li', 'Recon has real output for this industry and state at ', D('output_2036', F.pct), ' of its 2026 level by 2036. Vehicles would follow if the site stays open.'));
   if (!out.length) out.push(el('li', {class: 'ot-muted', text: 'No second source to check against.'}));
   n.replaceChildren(...out);
 });
@@ -420,25 +457,53 @@ const widest = (svg, texts, cls = '') => {
 dash.draw('fleet-chart', (n) => {
   if (!ok('types')) return failed(n, 'types');
   const rows = dash.data('types').data, {svg, show, hide, w} = frame(n);
-  const row = 34, top = 8, left = Math.min(w * 0.4, widest(svg, rows.map((r) => r.type_name)) + 12), h = top + rows.length * row + 24;
-  const x = d3.scaleLinear([0, d3.max(rows, (r) => r.high ?? r.central)], [left, w - 52]).nice(4);
-  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Vehicles by type, with published and modelled parts and ranges');
+  const row = 30, left = Math.min(w * 0.52, widest(svg, rows.map((r) => r.type_name)) + 12);
+  let y = 0; const at = [], heads = []; let last = null;
+  for (const r of rows) { if (r.group !== last) { if (last) y += 10; heads.push([r.group, y]); y += 26; last = r.group; } at.push(y); y += row; }
+  const h = y + 26, x = d3.scaleLinear([0, d3.max(rows, (r) => r.high ?? r.central)], [left, w - 52]).nice(4);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Vehicles by type, split into published, modelled and indicative counts, with ranges');
   const ax = svg.append('g');
   for (const t of x.ticks(w < 500 ? 3 : 6)) {
-    ax.append('line').attr('class', 'grid').attr('x1', x(t)).attr('x2', x(t)).attr('y1', top).attr('y2', h - 22);
+    ax.append('line').attr('class', 'grid').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 22).attr('y2', h - 22);
     ax.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 6).attr('text-anchor', 'middle').text(F.int(t));
   }
-  const g = svg.selectAll('g.r').data(rows).join('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${top + i * row})`);
-  g.append('text').attr('x', left - 10).attr('y', 20).attr('text-anchor', 'end').text((d) => d.type_name);
-  const bar = (from, to) => { const a = x(from), b = x(to), r = Math.min(4, (b - a) / 2); return `M${a},7H${b - r}Q${b},7 ${b},${7 + r}V${25 - r}Q${b},25 ${b - r},25H${a}Z`; };
-  g.filter((d) => d.central > d.counted).append('path').attr('d', (d) => bar(d.counted, d.central)).style('fill', dash.colors[0]).style('opacity', 0.32);
-  g.filter((d) => d.counted > 0).append('path').attr('d', (d) => (d.counted < d.central ? `M${x(0)},7H${x(d.counted) - 2}V25H${x(0)}Z` : bar(0, d.counted))).style('fill', dash.colors[0]);
-  g.filter((d) => d.low !== null && d.low !== d.high).append('path').attr('d', (d) => `M${x(d.low)},16H${x(d.high)}M${x(d.low)},12V20M${x(d.high)},12V20`)
+  svg.selectAll('text.head').data(heads).join('text').attr('x', 0).attr('y', (d) => d[1] + 16).style('font-weight', 'var(--cds-font-weight-medium)').text((d) => d[0]);
+  const g = svg.selectAll('g.r').data(rows).join('g').attr('class', 'r').attr('transform', (d, i) => `translate(0,${at[i]})`);
+  g.append('text').attr('x', left - 10).attr('y', 18).attr('text-anchor', 'end').text((d) => d.type_name);
+  const part = (key, from, [k, o]) => g.filter((d) => d[key] > 0).append('rect').attr('x', (d) => x(from(d)) + (from(d) > 0 ? 1 : 0)).attr('y', 6).attr('height', 16).attr('rx', 2)
+    .attr('width', (d) => Math.max(1, x(from(d) + d[key]) - x(from(d)) - (from(d) > 0 ? 1 : 0))).style('fill', hue(k)).style('opacity', o);
+  part('counted', () => 0, colour[1]); part('modelled', (d) => d.counted, colour[3]); part('indicative', (d) => d.counted + d.modelled, colour[4]);
+  g.filter((d) => d.low !== null && d.low !== d.high).append('path').attr('d', (d) => `M${x(d.low)},14H${x(d.high)}M${x(d.low)},10V18M${x(d.high)},10V18`)
     .style('stroke', 'var(--color-fg)').style('stroke-width', 1.5).style('fill', 'none');
-  g.append('text').attr('x', (d) => x(Math.max(d.high ?? 0, d.central)) + 8).attr('y', 20).text((d) => F.int(d.central));
+  g.append('text').attr('x', (d) => x(Math.max(d.high ?? 0, d.central)) + 8).attr('y', 18).text((d) => F.int(d.central));
   g.append('rect').attr('width', w).attr('height', row).style('fill', 'transparent')
     .on('pointermove', (e, d) => show(e, `${F.int(d.central)} ${d.type_name.toLowerCase()}`, d.low !== null ? `Range ${F.int(d.low)} to ${F.int(d.high)}` : 'No range yet',
-      `${F.int(d.counted)} from published counts (${F.pct(d.counted_share)})`, `${plural(d.sites, 'site')}`)).on('pointerleave', hide);
+      `Published ${F.int(d.counted)}, modelled ${F.int(d.modelled)}, indicative ${F.int(d.indicative)}`, `${plural(d.sites, 'site')}`)).on('pointerleave', hide);
+});
+
+dash.draw('road-chart', (n) => {
+  if (!ok('road')) return failed(n, 'road');
+  const rows = dash.data('road').data, {svg, show, hide, w} = frame(n), h = 260;
+  const lines = d3.groups(rows, (r) => r.name).map(([name, v]) => ({name, v: [...v].sort((a, b) => a.year - b.year)})).sort((a, b) => b.v.at(-1).index - a.v.at(-1).index);
+  const right = widest(svg, lines.map((l) => `${l.name} +00%`)) + 14, years = [...new Set(rows.map((r) => r.year))].sort();
+  const x = d3.scaleLinear(d3.extent(years), [40, w - right]), y = d3.scaleLinear([1, 1.6], [h - 26, 12]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Growth in road vehicles since 2026 by type');
+  for (const t of [1, 1.2, 1.4, 1.6]) {
+    svg.append('line').attr('class', 'grid').attr('x1', 40).attr('x2', w - right).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', 34).attr('y', y(t) + 4).attr('text-anchor', 'end').text(t === 1 ? '0%' : `+${d3.format('.0%')(t - 1)}`);
+  }
+  for (const t of (w < 520 ? [2026, 2051] : years)) svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 6).attr('text-anchor', 'middle').text(t);
+  const truck = (s) => /truck/i.test(s);
+  const g = svg.selectAll('g.l').data(lines).join('g');
+  g.append('path').attr('d', (l) => d3.line((d) => x(d.year), (d) => y(d.index))(l.v)).style('fill', 'none').style('stroke-width', 2)
+    .style('stroke', (l) => (truck(l.name) ? dash.colors[0] : 'var(--cds-chart-muted)'));
+  let prev = -99;
+  g.each(function (l) { const p = Math.max(prev + 15, y(l.v.at(-1).index) + 4); prev = p;
+    d3.select(this).append('text').attr('x', w - right + 8).attr('y', p).text(`${l.name} +${d3.format('.0%')(l.v.at(-1).index - 1)}`); });
+  svg.append('rect').attr('width', w - right).attr('height', h).style('fill', 'transparent').on('pointermove', (e) => {
+    const yr = d3.least(years, (t) => Math.abs(x(t) - d3.pointer(e)[0]));
+    show(e, String(yr), ...lines.map((l) => { const r = l.v.find((d) => d.year === yr); return `${l.name}: ${F.int(r.vehicles)} (+${d3.format('.0%')(r.index - 1)})`; }));
+  }).on('pointerleave', hide);
 });
 
 dash.draw('balance', (n) => {
@@ -525,6 +590,8 @@ dash.draw('curve', (n) => {
 const table = (name, source, make) => dash.draw(name, (n) => n.replaceChildren(...(ok(source) ? dash.data(source).data.map(make) : [])));
 const td = (text, cls = '') => el('td', {class: cls, text: text ?? DASH});
 table('state-rows', 'types_state', (r) => el('tr', {'data-key': r.type}, td(r.type_name), ...['WA', 'QLD', 'NSW', 'VIC', 'SA', 'NT', 'TAS'].map((s) => td(num(r[s]), 'n'))));
+table('trial-rows', 'trials', (r) => el('tr', {'data-key': `${enc(r.facility)},${enc(r.type)}`}, td(r.facility), td(r.name), td(F.int(r.published), 'n'), td(F.int(r.central), 'n'), td(F.int(r.low), 'n'), td(F.int(r.high), 'n'), td(F.pct(r.ratio), 'n'), td(r.test)));
+table('road-rows', 'road_wide', (r) => el('tr', {'data-key': r.type}, td(r.name), ...[2026, 2031, 2036, 2041, 2046, 2051].map((y) => td(num(r[`y${y}`]), 'n'))));
 table('company-rows', 'company', (r) => el('tr', {'data-key': `${enc(r.company)},${enc(r.vehicles)}`}, td(r.company), td(r.vehicles), td(F.int(r.count), 'n')));
 table('machine-rows', 'machines_ranked', (r) => el('tr', {'data-key': r.machine}, td(r.machine), td(r.sector), td(F.int(r.count), 'n')));
 table('check-rows', 'checks', (r) => el('tr', {'data-key': `${enc(r.group)},${enc(r.item)}`}, td(r.group), td(r.item), td(F.int(r.model), 'n'), td(F.int(r.comparison), 'n'), td(r.unit), td(F.pct(r.ratio), 'n'), td(r.test), td(r.source)));

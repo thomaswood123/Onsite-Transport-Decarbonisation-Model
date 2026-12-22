@@ -4,11 +4,11 @@
 <div class="ot">
   <header id="top">
     <h1 id="title">Onsite transport model</h1>
-    <p>The model places about <b data-draw="fact" data-key="vehicles" data-fmt="int">—</b> vehicles at <b data-draw="fact" data-key="vehicle_sites" data-fmt="int">—</b> mines, railways and distribution centres. Only <b data-draw="fact" data-key="counted_share" data-fmt="pct">—</b> come from a published count or planning document. The rest are modelled.</p>
-    <p class="ot-muted ot-small">Draft for review. Site diesel is for 2024-25; stores and distribution centres are for 2026.</p>
+    <p>The model places about <b data-draw="fact" data-key="vehicles" data-fmt="int">—</b> vehicles at <b data-draw="fact" data-key="vehicle_sites" data-fmt="int">—</b> sites. Only <b data-draw="fact" data-key="counted_share" data-fmt="pct">—</b> come from published counts or planning documents. Another <b data-draw="fact" data-key="indicative_share" data-fmt="pct">—</b> are indicative: worked out from diesel with rules that have had little testing.</p>
+    <p class="ot-muted ot-small">Draft for review. Site diesel is for 2024-25. Road vehicles, stores and distribution centres are for 2026.</p>
   </header>
   <div class="ot-kpis" id="headline-numbers">
-    <div class="ot-card" id="kpi-haul"><div class="ot-small ot-muted">Haul trucks at open-cut mines</div><div class="ot-kpi" data-draw="fact" data-key="haul_trucks" data-fmt="int">—</div></div>
+    <div class="ot-card" id="kpi-haul"><div class="ot-small ot-muted">Haul trucks, all sites</div><div class="ot-kpi" data-draw="fact" data-key="haul_all" data-fmt="int">—</div></div>
     <div class="ot-card" id="kpi-diesel"><div class="ot-small ot-muted">Named sites with a diesel estimate</div><div class="ot-kpi" data-draw="fact" data-key="diesel_sites" data-fmt="int">—</div></div>
     <div class="ot-card" id="kpi-balance"><div class="ot-small ot-muted">National diesel the model covers</div><div class="ot-kpi" data-draw="fact" data-key="balance_share" data-fmt="pct">—</div></div>
     <div class="ot-card" id="kpi-ceiling"><div class="ot-small ot-muted">Sites over their reported emissions, with KILN added</div><div class="ot-kpi"><span data-draw="fact" data-key="ceiling_over" data-fmt="int">—</span> of <span data-draw="fact" data-key="ceiling_tested" data-fmt="int">—</span></div></div>
@@ -36,8 +36,20 @@
             <option value="drills">Drills</option>
             <option value="service_trucks">Service trucks</option>
             <option value="wheel_loaders">Wheel loaders</option>
+            <option value="ug_trucks">Underground trucks</option>
+            <option value="ug_loaders">Underground loaders</option>
+            <option value="ug_drills">Underground drills</option>
+            <option value="ug_support">Underground support vehicles</option>
+            <option value="ug_coal">Underground coal vehicles</option>
             <option value="locomotives">Locomotives</option>
+            <option value="passenger_trains">Passenger trains</option>
+            <option value="road_trains">Road train prime movers</option>
             <option value="delivery_trucks">Store delivery trucks</option>
+            <option value="straddle_carriers">Straddle carriers</option>
+            <option value="forklifts">Forklifts</option>
+            <option value="yard_trucks">Yard and feed trucks</option>
+            <option value="tractors">Tractors</option>
+            <option value="airport_equipment">Airport support equipment</option>
           </optgroup>
           <optgroup label="Activity at sites">
             <option value="diesel_total">Diesel use</option>
@@ -59,7 +71,7 @@
       </label>
       <label class="ot-field">Evidence
         <select class="dash-select" data-param="rank" aria-label="Evidence">
-          <option value="">All</option><option value="1">Counted</option><option value="2">Partly counted</option><option value="3">Modelled</option><option value="4">Diesel only</option>
+          <option value="">All</option><option value="1">Counted</option><option value="2">Partly counted</option><option value="3">Modelled</option><option value="4">Indicative</option><option value="5">Diesel only</option>
         </select>
       </label>
       <label class="ot-field">Find a site
@@ -76,9 +88,10 @@
           <span class="ot-key"><i class="ot-dot ot-r1"></i>Counted</span>
           <span class="ot-key"><i class="ot-dot ot-r2"></i>Partly counted</span>
           <span class="ot-key"><i class="ot-dot ot-r3"></i>Modelled</span>
-          <span class="ot-key"><i class="ot-dot ot-r4"></i>Diesel only, no vehicle estimate yet</span>
+          <span class="ot-key"><i class="ot-dot ot-r4"></i>Indicative</span>
+          <span class="ot-key"><i class="ot-dot ot-r5"></i>Diesel only, probably not vehicles</span>
         </div>
-        <p class="ot-muted ot-small">Counted means the haul trucks or locomotives come from a published count; support plant may still be modelled. Bigger circles mean larger values. Hold Ctrl or Cmd and scroll to zoom. Select a circle to see how its estimate was made. Contains OpenStreetMap data, under the Open Database Licence.</p>
+        <p class="ot-muted ot-small">Counted means the main vehicles come from a published count; support plant may still be estimated. Indicative means diesel was turned into vehicles with a rule that has had little testing. Bigger circles mean larger values. Hold Ctrl or Cmd and scroll to zoom. Select a circle to see how its estimate was made. Contains OpenStreetMap data, under the Open Database Licence.</p>
       </div>
       <div class="ot-card" id="site-panel">
         <div data-draw="site-head"></div>
@@ -103,9 +116,24 @@
     <div class="ot-stack">
       <div class="ot-card" id="fleet-card" data-embeddable>
         <h2>Vehicles by type at named sites</h2>
-        <p class="ot-muted ot-small">Dark bars are published counts or planning documents. Light bars are modelled. Lines show the low to high range, summed across sites, so the true national range is narrower. Store delivery trucks are the number kept busy and have no range yet.</p>
-        <div class="ot-chart" data-draw="fleet-chart" data-source="types" style="min-height:360px"></div>
-        <div class="ot-legend"><span class="ot-key"><i class="ot-dot ot-r1"></i>Published count</span><span class="ot-key"><i class="ot-dot ot-r3"></i>Modelled</span></div>
+        <p class="ot-muted ot-small">Lines show the low to high range, summed across sites, so the true national range is narrower. Store delivery trucks are the number kept busy and have no range yet. Locomotive counts include electric ones.</p>
+        <div class="ot-chart" data-draw="fleet-chart" data-source="types" style="min-height:800px"></div>
+        <div class="ot-legend"><span class="ot-key"><i class="ot-dot ot-r1"></i>Published count or planning document</span><span class="ot-key"><i class="ot-dot ot-r3"></i>Modelled with a tested rule</span><span class="ot-key"><i class="ot-dot ot-r4"></i>Indicative</span></div>
+      </div>
+      <div class="ot-card" id="trial-card" data-embeddable>
+        <h2>How well does diesel turn into vehicles?</h2>
+        <p>At a few sites the count is known, so the diesel rules can be checked. Trucks at Cowal come out close. Koolan Island comes out at twice the real number and Rix's Creek at about half. Treat an indicative count at one site as right to within a factor of two at best.</p>
+        <div class="ot-scroll"><table class="ot-table" data-source="trials" data-row-key="facility,type">
+          <thead><tr><th data-field="facility">Site</th><th data-field="name">Type</th><th class="n" data-field="published">Published</th><th class="n" data-field="central">From diesel</th><th class="n" data-field="low">Low</th><th class="n" data-field="high">High</th><th class="n" data-field="ratio">Estimate as share</th><th data-field="test">Test</th></tr></thead>
+          <tbody data-draw="trial-rows"></tbody></table></div>
+      </div>
+      <div class="ot-card" id="road-card" data-embeddable>
+        <h2>Road vehicles to 2051</h2>
+        <p>Counts are from the 2026 vehicle census. Growth is Recon's, applied in each SA2, so it follows population and economic activity.</p>
+        <div class="ot-chart" data-draw="road-chart" data-source="road" style="min-height:260px"></div>
+        <div class="ot-scroll"><table class="ot-table" data-source="road_wide" data-row-key="type">
+          <thead><tr><th data-field="name">Type</th><th class="n" data-field="y2026">2026</th><th class="n" data-field="y2031">2031</th><th class="n" data-field="y2036">2036</th><th class="n" data-field="y2041">2041</th><th class="n" data-field="y2046">2046</th><th class="n" data-field="y2051">2051</th></tr></thead>
+          <tbody data-draw="road-rows"></tbody></table></div>
       </div>
       <div class="ot-card" id="state-card">
         <h2>Vehicles by type and state</h2>
@@ -143,7 +171,7 @@
         <h2>Model against every outside figure</h2>
         <p class="ot-muted ot-small">Each dot is the model as a share of the comparison figure. A dot on the dashed line is an exact match.</p>
         <div class="ot-chart" data-draw="ratios" data-source="checks" style="min-height:700px"></div>
-        <div class="ot-legend"><span class="ot-key"><i class="ot-dot ot-r1"></i>Independent</span><span class="ot-key"><i class="ot-dot ot-open"></i>Partly met by design</span><span class="ot-key"><i class="ot-dot ot-r4"></i>Comparison measures something else</span></div>
+        <div class="ot-legend"><span class="ot-key"><i class="ot-dot ot-r1"></i>Independent</span><span class="ot-key"><i class="ot-dot ot-open"></i>Partly met by design</span><span class="ot-key"><i class="ot-dot ot-r5"></i>Comparison measures something else</span></div>
         <p class="ot-muted ot-small">Planning documents describe full production, so the model should sit below them.</p>
       </div>
       <div class="ot-card" id="check-table">
@@ -181,7 +209,7 @@
             <select class="dash-select" data-param="state" aria-label="State"><option value="">All</option><option>NSW</option><option>VIC</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option></select>
           </label>
           <label class="ot-field">Evidence
-            <select class="dash-select" data-param="rank" aria-label="Evidence"><option value="">All</option><option value="1">Counted</option><option value="2">Partly counted</option><option value="3">Modelled</option><option value="4">Diesel only</option></select>
+            <select class="dash-select" data-param="rank" aria-label="Evidence"><option value="">All</option><option value="1">Counted</option><option value="2">Partly counted</option><option value="3">Modelled</option><option value="4">Indicative</option><option value="5">Diesel only</option></select>
           </label>
         </div>
         <p class="ot-muted ot-small"><span data-draw="ranking-count" data-source="ranking">—</span> Select a row for its full explanation. The last column compares two separate diesel estimates; 100% means they agree.</p>
@@ -230,8 +258,16 @@
         <p>BIG W makes <span data-draw="fact" data-key="bigw_trip_share" data-fmt="pct">—</span> of the shorter-haul trips but <span data-draw="fact" data-key="bigw_km_share" data-fmt="pct">—</span> of the kilometres, because four centres are listed for the whole country. Grocery rounds from city centres look like the easier first step for electric trucks.</p>
       </article>
       <article class="ot-card" id="i-trucks" data-embeddable>
-        <h2>Recon holds only <span data-draw="fact" data-key="census_trucks_ratio" data-fmt="pct">—</span> of the trucks in the vehicle census</h2>
-        <p>Cars, light commercials and buses are all within 5%, so the shortfall is specific to trucks. Definitions and dates may differ. SERVO and this model should agree on one truck count before results are joined.</p>
+        <h2>Trucks could grow faster than cars</h2>
+        <p>The census has <span data-draw="fact" data-key="census_trucks_m" data-fmt="d2">—</span> million rigid and articulated trucks. With Recon's growth that reaches <span data-draw="fact" data-key="trucks_2051_m" data-fmt="d2">—</span> million by 2051. Recon's own starting count is only <span data-draw="fact" data-key="census_trucks_ratio" data-fmt="pct">—</span> of the census, so using it alone would have understated the fleet to convert.</p>
+      </article>
+      <article class="ot-card" id="i-coal" data-embeddable>
+        <h2>Recon has coal output at <span data-draw="fact" data-key="coal_2051" data-fmt="d1">—</span> times its 2026 level by 2051</h2>
+        <p>Growing coal mine fleets with Recon would more than double them. Part of this is a low 2026 starting point: Recon has output falling <span data-draw="fact" data-key="coal_drop_2026" data-fmt="pct">—</span> from 2025 to 2026. Mine closures and coal demand need their own assumption before mine fleets are projected.</p>
+      </article>
+      <article class="ot-card" id="i-engines" data-embeddable>
+        <h2><span data-draw="fact" data-key="engine_ml" data-fmt="int">—</span> ML of site diesel probably does not go into vehicles</h2>
+        <p>It sits at <span data-draw="fact" data-key="engine_sites" data-fmt="int">—</span> sites such as power stations, oilfields, ferries and hospitals, where generators, drilling rigs and ships are more likely. Cape Lambert and Dampier ports are also held back, because their figures look too large for port machines. Vehicle policies would miss this fuel.</p>
       </article>
       <article class="ot-card" id="i-small" data-embeddable>
         <h2>Most businesses have no premises to map</h2>

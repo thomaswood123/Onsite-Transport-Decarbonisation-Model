@@ -30,6 +30,10 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-22 | Premises | 02_processed/premises_mapped_2026, premises_statistical_2026, premises_coverage_2026 | Model output. Parquet files |
 | D-23 | KILN site register, 21 Dec 2026 | kiln_site_heat_electricity_2026-12-21.xlsx | 3,558 sites with heat and electricity. Supplied by Tom |
 | D-24 | Dashboard tables | 03_outputs/dashboard | JSON files behind the dashboard |
+| D-25 | Fleet evidence, other sites | 01_evidence/fleet_evidence_other.csv | 42 published counts at quarries, small and underground mines, ports, rail and road haulage, each with date, basis and link |
+| D-26 | Vehicles worked out from diesel | 02_processed/site_vehicles_other_2024-25.csv, site_classes_2024-25.csv | Model output, with low, central and high. site_vehicles_model_only_2024-25.csv leaves published counts out, for testing |
+| D-27 | Road vehicles by SA2 to 2051 | 02_processed/road_vehicles_sa2_to_2051.csv | Vehicle census 2026, grown with Recon |
+| D-28 | Recon vehicles by SA2 and output by state and industry, run 20261202 | 00_raw/recon/recon_20261202_road_vehicles.csv, recon_20261202_output_by_state.csv | Growth only. Industry growth is in 02_processed/industry_growth_by_state.csv |
 
 ## Evidence used
 
@@ -70,7 +74,9 @@ Updated 22 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-10 | Fuel tax credit claims by entity | Cross-check of company diesel | ATO data on data.gov.au | To check |
 | R-11 | Port and airport activity | Waves 2 and 4 | BITRE, Ports Australia | To find |
 | R-12 | SA2 2021 boundaries, mesh blocks | Control totals | SERVO folder | Held |
-| R-13 | KILN fuel or emissions by site | Proper emissions limit test | Tom | Heat and electricity received; fuel use or emissions would help next |
+| R-13 | KILN fuel or emissions by site | Proper emissions limit test | Tom | Closed: KILN cannot export it. Heat and electricity held |
+| R-20 | Mine type for each inventory mine: open cut, underground or both | Decides which vehicles a site gets | Tom to review the lists in config/fleet_rules.yaml | To review |
+| R-21 | Fleet counts at factories, waste sites and feedlots | None held, so those rules are untested | Company sources | To find |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.
 

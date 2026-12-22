@@ -4,10 +4,10 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from onsite.economy import machines, networks, offroad, premises
+from onsite.economy import machines, networks, offroad, premises, road_fleet
 from onsite.economy.roads import Roads
 from onsite.energy.fingerprint import OFFROAD
-from onsite.fleet import estimate
+from onsite.fleet import convert, estimate
 from onsite.ingest import npi
 from onsite.ingest.safeguard import load
 from onsite.outputs import dashboard as board
@@ -144,6 +144,52 @@ def places(root: Path) -> dict[str, pd.DataFrame]:
             t.round(3).to_csv(dest / f"{name}.csv", index=False)
     print(f"{len(s)} stores; {len(p)} mapped premises, {p.named_site_id.notna().sum()} at named "
           f"sites; {tables['premises_statistical_2026'].businesses.sum()} placed statistically")
+    return tables
+
+
+def vehicles(root: Path) -> dict[str, pd.DataFrame]:
+    """Vehicles at every site with diesel, and road vehicles to 2051."""
+    paths, a, rules = config("paths"), assumptions(), config("fleet_rules")
+    raw, ev_paths, dest = paths["raw"], paths["evidence"], root / paths["processed_dir"]
+    m = pd.read_csv(dest / "site_master_2024-25.csv", dtype={"anzsic": str,
+                                                             "npi_facility_ids": str})
+    done = pd.read_csv(dest / "site_fleet_2024-25.csv")
+    ev = pd.read_csv(root / ev_paths["fleet_other"])
+    check_names(ev.facility, m.facility, "fleet_evidence_other")
+    f = pd.read_csv(root / raw["npi_folder"] / "facilities.csv", encoding="utf-8-sig",
+                    low_memory=False).drop_duplicates("facility_id")
+    acts = f.set_index(f.facility_id.astype(str)).main_activities.fillna("")
+    m["main_activities"] = [" ".join(acts.get(i, "") for i in ids.split(";"))
+                            for ids in m.npi_facility_ids.fillna("")]
+    # Olympic Dam's gas data reads as rail or road diesel, but it has no railway.
+    extra = m.mine_type.eq("underground_or_mixed") & m.road_rail_ml.gt(0) & ~m.diesel_ml.gt(0)
+    for c in ("diesel_ml", "diesel_ml_low", "diesel_ml_high"):
+        m.loc[extra, c] = m.loc[extra, "road_rail_ml"]
+    rest = m[~m.site_id.isin(done.site_id) & m.diesel_ml.gt(0)]
+    ml = m.drop_duplicates("facility").set_index("facility").diesel_ml
+    cal = pd.read_csv(dest / "fleet_calibration.csv")
+    rule = {"low": cal.ml_per_truck.min(), "central": cal.ml.sum() / cal["count"].sum(),
+            "high": cal.ml_per_truck.max()}
+    ref = rules["underground"]["reference_site"]
+    tanami = ev[ev.facility.eq(ref)].set_index("type")["count"].to_dict()
+    est, cls = convert.estimate(rest, rules, rule, ml[rules["truck_curve"]["large"]["site"]],
+                                ml[ref], tanami)
+    ids = m.drop_duplicates("facility").set_index("facility").site_id.to_dict()
+    counted = convert.apply_counts(est, ev, ids, a["count_margin"])
+
+    census = pd.read_parquet(root / raw["vehicle_census"])
+    base = road_fleet.census_by_sa2(census, pd.read_parquet(root / raw["postcode_weights"]))
+    road = road_fleet.project(base, pd.read_csv(root / raw["recon_vehicles"]),
+                              a["growth_base_year"])
+    growth = road_fleet.output_index(pd.read_csv(root / raw["recon_output"], dtype={
+        "category": str}), a["growth_base_year"])
+    tables = {"site_vehicles_other_2024-25": counted, "site_vehicles_model_only_2024-25": est,
+              "site_classes_2024-25": cls, "road_vehicles_sa2_to_2051": road,
+              "industry_growth_by_state": growth}
+    for name, t in tables.items():
+        t.round(4).to_csv(dest / f"{name}.csv", index=False)
+    print(f"{counted.site_id.nunique()} sites, {counted.central.sum():,.0f} vehicles; "
+          f"{base.to_numpy().sum():,.0f} road vehicles in SA2s")
     return tables
 
 

@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 0.6, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 0.7, 22 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -73,11 +73,11 @@ Four levels of evidence, best first. Each vehicle count stores its level, source
 
     sum over types ( units x hours per year x litres per hour ) + generators + pumps = off-road diesel
 
-Next build: hours and burn rates carry ranges by equipment class. Known counts are fixed, and unknown counts are adjusted as little as possible from commodity-typical ratios until the balance closes. If it cannot close within the ranges, the site is flagged for review.
+The step below, "Turning diesel into vehicles at every site", is a first version of this. A later build should give hours and burn rates by equipment class, and flag any site where the balance cannot close.
 
 **Activity cross-check.** Material moved (ore plus waste), haul distance and strip ratio should imply a similar truck count.
 
-**What the code does today.** Evidence is used where it exists. Elsewhere, a rule of one haul truck per 1.76 ML of off-road site diesel applies, range 1.43 to 2.07.
+**Open-cut Safeguard mines: the tested rule.** Evidence is used where it exists. Elsewhere, a rule of one haul truck per 1.76 ML of off-road site diesel applies, range 1.43 to 2.07.
 
 The rule is calibrated on eight mines with whole-fleet counts (seven stated, one from a planning document): Roy Hill, Hunter Valley Operations, Boggabri, Wilpinjong, Mt Arthur, Blackwater, Daunia and Boddington. Predicting each mine from the other seven gives errors between -22% and +19%.
 
@@ -114,18 +114,45 @@ BHP also states about 500 ML of diesel a year at its Pilbara mines and 190 ML in
 - Support ratios come only from NSW coal mines.
 - Electric shovels and draglines are not in the counts for every site.
 - Light vehicles, buses, lighting towers, generators and pumps have no usable evidence yet and are not estimated.
-- Underground mines are not estimated.
 
-**Sites without a usable gas signal**
+### Turning diesel into vehicles at every site
 
-| Site type | Activity driver | Main assets |
-|---|---|---|
-| Container and bulk ports | Containers lifted, tonnes | Straddle carriers, reach stackers, terminal tractors, loaders |
-| Airports | Aircraft movements | Tugs, belt loaders, ground power units, buses |
-| Manufacturing, smelters, refineries | Output, floor area, jobs | Forklifts, loaders, slag and ladle carriers, yard trucks |
-| Warehouses and logistics | Floor area, throughput | Forklifts, yard tractors |
-| Quarries, landfill, waste | Tonnes | Loaders, articulated trucks, compactors |
-| Underground mines | Tonnes, depth | Loaders, 40 to 65 t trucks, personnel carriers |
+Every other named site with a diesel estimate now has modelled vehicles: 20,553 at 853 sites. With open cuts and stores, the model holds 30,556 vehicles at 975 sites. About 14% come from published counts or planning documents. About 57% are **indicative**: worked out from diesel with rules that have had little testing.
+
+| Site type | Sites | Vehicles | How diesel becomes vehicles |
+|---|---|---|---|
+| Other open-cut mines | 146 | 2,702 | Diesel per haul truck rises with mine size, from 0.23 ML at Gunlake Quarry to 1.46 ML at Tarrawonga, then stops at the tested 1.76 ML. Support plant uses ratios from Rix's Creek, Cowal and Tarrawonga |
+| Quarries | 209 | 2,967 | Same truck curve. Support ratios from Gunlake and Pacific Blue Metal |
+| Underground metal mines | 37 | 3,455 | In proportion to Tanami: 22 trucks, 10 loaders, 8 drills and 150 support vehicles |
+| Underground coal mines | 21 | 1,956 | 89 vehicles at one Queensland mine, scaled by diesel, kept between 20 and 130 |
+| Mines with both | 6 | 554 | Diesel split evenly between the two methods |
+| Factories, waste, bulk ports, feedlots, airports | 418 | 6,124 | Fuel shares by machine, divided by yearly fuel per machine. The shares are judgement |
+| Container terminals | 10 | 313 | Published straddle carrier counts, otherwise 54 kL per carrier |
+| Rail and road fleets | 6 | 2,482 | Published fleet counts |
+
+- Published counts replace the model. A published minimum can only raise it.
+- 87 sites burning 213 ML get no vehicles. They are power stations, oilfields, ferries, hospitals and similar, where generators, drilling rigs or ships are more likely. Cape Lambert and Dampier ports are also held back, because their diesel looks too large for port machines.
+- Refinery diesel at Worsley, Pinjarra, Wagerup and Gove is treated as bauxite mining.
+- All rules are in config/fleet_rules.yaml.
+
+**Tests against published fleets**
+
+| Site | Type | Published | From diesel | Fair test? |
+|---|---|---|---|---|
+| Cowal | Haul trucks | 14 | 13 | Yes |
+| Cowal | Underground trucks | 12 | 15 | Yes |
+| Rix's Creek | Haul trucks | 39 | 21 | Yes. Its diesel is capped at 37 ML |
+| Koolan Island | Haul trucks | 9 | 18 | Yes |
+| Jundee | Underground trucks | 7 | 28 | No, the count is old and partial |
+| Flinders Adelaide | Straddle carriers | 22 | 57 | No, used to build the rule |
+
+Treat an indicative count at one site as right to within a factor of two at best. Totals across many sites should be better, but nothing yet tests them.
+
+**Weakest points**
+- The list of underground and mixed mines comes from general knowledge and needs review. A wrong entry changes the whole fleet at that site.
+- Underground metal fleets rest on one mine and underground coal on another.
+- No factory, waste site or feedlot has a published count to test against.
+- Small-site diesel comes from nitrogen oxides and can itself be out by close to half.
 
 ## 4. From named sites to every level of activity
 
@@ -136,7 +163,24 @@ The aim is that every litre of transport and mobile plant fuel in Australia sits
 | 1. Named sites | Safeguard and NPI facilities | Built: 4,432 sites, 1,025 with a diesel estimate |
 | 2. Named networks | Supermarkets, parcels, waste, fuel, concrete, buses | Built for 2,174 Woolworths, Coles and BIG W stores |
 | 3. All other business premises | Each shop, depot, factory, farm and building site | 270,348 places mapped, 611,756 placed statistically; vehicles and fuel not yet assigned |
-| 4. Households | Cars and light commercials | Taken from Recon |
+| 4. Households | Cars and light commercials | Vehicle census, grown with Recon |
+
+### Road vehicles: census for the count, Recon for growth
+
+Agreed by Tom on 22 Dec 2026. The 2026 vehicle census by postcode sets the count. It is spread to SA2s with SERVO's weights: heavy vehicles by where they are garaged, light vehicles by mesh block. Each SA2 then grows at Recon's rate for that vehicle type.
+
+| Type | 2026 | 2036 | 2051 | Growth to 2051 |
+|---|---|---|---|---|
+| Cars | 16,365,000 | 18,516,000 | 21,561,000 | 32% |
+| Light commercials | 4,300,000 | 5,326,000 | 6,768,000 | 57% |
+| Rigid trucks | 704,000 | 824,000 | 1,042,000 | 48% |
+| Articulated trucks | 131,000 | 154,000 | 195,000 | 49% |
+| Buses | 106,000 | 122,000 | 146,000 | 38% |
+
+- Recon's own 2026 count of trucks is 79% of the census, so Recon supplies growth only.
+- Some 17,365 census vehicles sit in postcodes that could not be matched, and are left out.
+- Road diesel in the balance below still comes from Recon and needs restating with census counts.
+- **Site fleets are not projected yet.** Recon's output by state and industry is loaded for this. It has coal output at 2.2 times its 2026 level by 2051, partly because it falls 18% from 2025 to 2026. Coal needs a separate view on demand and mine closures before Recon growth is applied.
 
 ### The site is the unit of analysis
 
@@ -415,7 +459,7 @@ For each site and year, using scope 1 only:
 
 KILN's site register (21 Dec 2026, 3,558 sites) arrived and joins on the NPI facility number: 2,448 of its sites are in this model. The other 1,110 did not report to the inventory in 2024-25 or are KILN additions.
 
-At 155 Safeguard sites where the test is independent, vehicle diesel plus KILN heat goes over reported emissions by more than 2% at 17. Causes to check include heat at full output against a year of lower output (Darwin LNG, Qenos), shared cogeneration (Pinjarra) and coal used as a chemical input (steel, smelting). KILN heat was converted with one main fuel and 80% efficiency (OT-015), so this is a screen. A KILN fuel or emissions column would make it a proper test.
+At 155 Safeguard sites where the test is independent, vehicle diesel plus KILN heat goes over reported emissions by more than 2% at 17. Causes to check include heat at full output against a year of lower output (Darwin LNG, Qenos), shared cogeneration (Pinjarra) and coal used as a chemical input (steel, smelting). KILN heat was converted with one main fuel and 80% efficiency (OT-015), so this is a screen. KILN cannot export fuel or emissions by site (Tom, 22 Dec 2026), so it stays one.
 
 Metal mines are not a fair test, because their diesel was worked out from the same emissions.
 
@@ -443,7 +487,7 @@ Where the three compete for the same grid headroom, a stated allocation rule is 
 
 Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut coal mine (Goonyella Riverside or Peak Downs), one off-grid gold mine using gas and diesel (Tropicana), one private rail system (Pilbara Rail Operations) and one port or alumina refinery.
 
-**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, diesel only, or listed only. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN.
+**Dashboard.** `python -m onsite dashboard` writes the tables, and dashboard/ holds the page. Each site's vehicles are ranked as counted, partly counted, modelled, indicative, diesel only, or listed only. Run `python -m onsite vehicles` first to turn diesel into vehicles. Sources for a site rank in this order: published fleet count, planning or derived count, published partial count, Safeguard gas data, published company diesel, inventory nitrogen oxides, model rules, KILN.
 
 ## 9. Main risks
 
@@ -451,4 +495,4 @@ Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut
 - **Published factors versus site methods.** The gas method assumes default factors. Sites using other methods will be misread.
 - **Emission factors.** The rail and heavy road split was inferred from operator data, and all four rows need checking against the official workbook.
 - **Mine life.** Often decides the answer and is uncertain. It needs low, central and high cases.
-- **Mine type list.** The underground list was set from general knowledge and needs review.
+- **Mine type list.** The underground and mixed lists were set from general knowledge and need review. They now decide the fleet at 64 sites.
