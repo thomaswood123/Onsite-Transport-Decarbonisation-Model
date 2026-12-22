@@ -41,6 +41,12 @@
 .ot-chips button[aria-pressed="true"] { border-color: var(--color-fg); }
 .ot-table td.ot-wide { min-width: 200px; }
 .ot-table small { display: block; color: var(--color-fg-muted); font-size: inherit; }
+.ot-detail:not(:empty) { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); margin: var(--cds-gap-md) 0; }
+.ot-detail dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-sm) var(--cds-gap-lg); margin: 0; }
+.ot-detail dt { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ot-detail dd { margin: 0; }
+.ot-chart circle.pt { cursor: pointer; }
+.ot-chart circle.pt:focus-visible { outline: none; stroke: var(--color-fg) !important; stroke-width: 2.5px !important; }
 .ot-steps { margin: 0; padding-left: 1.3em; }
 .ot-steps li { margin-bottom: var(--cds-gap-sm); max-width: 68ch; }
 .ot-scroll { overflow-x: auto; }

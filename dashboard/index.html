@@ -129,10 +129,27 @@
       <div class="ot-card" id="moves-card" data-embeddable>
         <h2>Twenty transport moves fall into eight archetypes</h2>
         <p>Machines at mines are <span data-draw="fact" data-key="mine_vehicle_share" data-fmt="pct">—</span> of business vehicles and burn about <span data-draw="fact" data-key="mine_fuel_share" data-fmt="pct">—</span> of the fuel. Light fleets are <span data-draw="fact" data-key="light_vehicle_share" data-fmt="pct">—</span> of the vehicles and <span data-draw="fact" data-key="light_fuel_share" data-fmt="pct">—</span> of the fuel.</p>
+        <div class="ot-filters" id="moves-controls">
+          <label class="ot-field">Across
+            <select class="dash-select" id="moves-x" aria-label="What the chart shows across">
+              <option value="km_day">Distance on a working day</option><option value="km_year">Distance in a year</option><option value="days">Days worked in a year</option>
+            </select></label>
+          <label class="ot-field">Up
+            <select class="dash-select" id="moves-y" aria-label="What the chart shows up">
+              <option value="weight_t">Loaded weight</option><option value="litres_day">Fuel a day, each vehicle</option><option value="vehicles">Number of vehicles</option>
+            </select></label>
+          <label class="ot-field">Circle size
+            <select class="dash-select" id="moves-size" aria-label="What circle size shows">
+              <option value="fuel_ml">Fuel in a year</option><option value="vehicles">Number of vehicles</option>
+            </select></label>
+          <button class="ot-btn" id="moves-reset" type="button">Reset</button>
+        </div>
+        <p class="ot-muted ot-small">Select a circle for its details. Select an archetype to pick out its moves.</p>
         <div class="ot-chips" data-draw="moves-key" data-source="archetypes"></div>
         <div class="ot-chart" data-draw="moves-chart" data-source="moves archetypes" style="min-height:520px"></div>
         <div class="ot-legend" data-draw="moves-energy"></div>
-        <p class="ot-muted ot-small">Bigger circles burn more fuel in a year. The number is the archetype. Both scales go up ten times at each main line. Weight is for one loaded vehicle; for trains it is the whole train. Weights, working days, and distances for vehicles that stay off public roads are judgement.</p>
+        <div class="ot-detail" data-draw="moves-detail" data-source="moves archetypes" aria-live="polite"></div>
+        <p class="ot-muted ot-small"><span data-draw="moves-note">—</span> The number is the archetype. Weight is for one loaded vehicle; for trains it is the whole train. Weights, working days, and distances for vehicles that stay off public roads are judgement.</p>
       </div>
       <div class="ot-card" id="archetype-card" data-embeddable>
         <h2>What sets each archetype apart</h2>

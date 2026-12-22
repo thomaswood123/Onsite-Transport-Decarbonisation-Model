@@ -500,8 +500,24 @@ dash.draw('fleet-chart', (n) => {
 // ---------- transport moves ----------
 const ENERGY = [['site', 'Takes on energy on site, during the shift'], ['base', 'Takes on energy at base, between shifts'], ['route', 'Takes on energy along the way']];
 const energyColour = (k) => dash.colors[ENERGY.findIndex((e) => e[0] === k)] ?? 'var(--cds-chart-muted)';
-let picked = null;
+let picked = null, chosenMove = null;
 const order = () => new Map(dash.data('archetypes').data.map((a, i) => [a.archetype, i + 1]));
+const short = (v) => (v < 10 ? F.d1(v) : F.int(v));
+// What each control can show: value, range if there is one, axis title and scale.
+const AXES = {
+  km_day: {v: (d) => d.km_day, range: (d) => [d.km_low, d.km_high], title: 'Kilometres on a typical working day', domain: [1, 1500]},
+  km_year: {v: (d) => d.km_day * d.days, range: (d) => [d.km_low * d.days, d.km_high * d.days], title: 'Kilometres in a year', domain: [150, 600000]},
+  days: {v: (d) => d.days, title: 'Days worked in a year', domain: [70, 380], linear: true},
+  weight_t: {v: (d) => d.weight_t, range: (d) => [d.weight_low, d.weight_high], title: 'Loaded weight, tonnes', domain: [1, 50000]},
+  litres_day: {v: (d) => d.litres_day, title: 'Litres a day, each vehicle', domain: [3, 6000]},
+  vehicles: {v: (d) => d.vehicles, title: 'Number of vehicles', domain: [300, 6000000]},
+};
+const moveControl = Object.fromEntries(['x', 'y', 'size'].map((k) => [k, document.querySelector(`#moves-${k}`)]));
+const redrawMoves = () => ['moves-key', 'moves-chart', 'moves-detail', 'moves-note'].forEach((k) => dash.draw(k));
+Object.values(moveControl).forEach((c) => c?.addEventListener('change', redrawMoves));
+document.querySelector('#moves-reset')?.addEventListener('click', () => {
+  Object.values(moveControl).forEach((c) => { c.selectedIndex = 0; }); picked = null; chosenMove = null; redrawMoves();
+});
 dash.draw('moves-energy', (n) => n.replaceChildren(...ENERGY.map(([k, t]) => {
   const dot = el('i', {class: 'ot-dot'}); dot.style.background = energyColour(k);
   const s = el('span', {class: 'ot-key'}); s.append(dot, t); return s;
@@ -509,44 +525,95 @@ dash.draw('moves-energy', (n) => n.replaceChildren(...ENERGY.map(([k, t]) => {
 dash.draw('moves-key', (n) => n.replaceChildren(...(ok('archetypes') ? dash.data('archetypes').data : []).map((a, i) => {
   const b = el('button', {type: 'button', 'aria-pressed': String(picked === a.archetype)}), dot = el('i', {class: 'ot-dot'});
   dot.style.background = energyColour(a.energy); b.append(dot, `${i + 1}. ${a.name}`);
-  b.addEventListener('click', () => { picked = picked === a.archetype ? null : a.archetype; dash.draw('moves-key'); dash.draw('moves-chart'); });
+  b.addEventListener('click', () => {
+    picked = picked === a.archetype ? null : a.archetype; chosenMove = null; redrawMoves();
+    document.querySelectorAll('[data-draw="moves-key"] button')[i]?.focus();
+  });
   return b;
 })));
+dash.draw('moves-note', (n) => {
+  const logs = [moveControl.x, moveControl.y].filter((c) => !AXES[c.value].linear).length;
+  n.textContent = `${moveControl.size.value === 'vehicles' ? 'Bigger circles hold more vehicles.' : 'Bigger circles burn more fuel in a year.'} ${logs === 2 ? 'Both scales go' : 'The upright scale goes'} up ten times at each main line.`;
+});
+dash.draw('moves-detail', (n) => {
+  const d = ok('moves', 'archetypes') && chosenMove ? dash.data('moves').data.find((r) => r.move === chosenMove) : null;
+  if (!d) { n.replaceChildren(); return; }
+  const a = dash.data('archetypes').data.find((r) => r.archetype === d.archetype);
+  const V = (f, fmt) => el('b', {'data-source': 'moves', 'data-field': f, 'data-where': `move=${enc(d.move)}`, text: fmt(d[f])});
+  const item = (t, ...v) => { const w = el('div'); const dd = el('dd'); dd.append(...v); w.append(el('dt', {text: t}), dd); return w; };
+  const dl = el('dl');
+  dl.append(item('Vehicles', V('vehicles', F.int)), item('Fuel in a year', V('fuel_ml', F.int), ' ML, ', V('fuel_share', F.pct), ' of the total'),
+    item('Fuel a day, each vehicle', V('litres_day', short), ' L'), item('Working day', V('km_day', F.int), ' km, from ', V('km_low', F.int), ' to ', V('km_high', F.int)),
+    item('Loaded weight', V('weight_t', short), ' t, from ', V('weight_low', short), ' to ', V('weight_high', short)), item('Days worked in a year', V('days', F.int)),
+    item('Distance comes from', d.km_basis === 'Model' ? 'The model' : 'Judgement'));
+  n.replaceChildren(el('h3', {text: d.name}), el('p', {text: `${order().get(d.archetype)}. ${a.name}. ${a.why}`}), dl);
+  n.firstChild.style.marginTop = 0;
+});
+const lastSpot = new Map();
 dash.draw('moves-chart', (n) => {
   if (!ok('moves', 'archetypes')) return failed(n, 'moves', 'archetypes');
   const {svg, show, hide, w} = frame(n), no = order(), wide = w >= 640, h = wide ? 600 : 520;
-  const rows = [...dash.data('moves').data].sort((a, b) => b.fuel_ml - a.fuel_ml), left = 50, foot = 44;
-  const x = d3.scaleLog([3, 1500], [left, w - 12]), y = d3.scaleLog([1, 20000], [h - foot, 8]);
-  const r = d3.scaleSqrt([0, d3.max(rows, (d) => d.fuel_ml)], [0, wide ? 40 : 24]);
-  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', 'Transport moves by distance in a working day and loaded weight, with circles sized by yearly fuel. The table below lists every move.');
-  for (const t of [10, 100, 1000]) {
+  const ax = AXES[moveControl.x.value], ay = AXES[moveControl.y.value], sz = moveControl.size.value;
+  const rows = [...dash.data('moves').data].sort((a, b) => b[sz] - a[sz]);
+  const scale = (o, r) => (o.linear ? d3.scaleLinear(o.domain, r) : d3.scaleLog(o.domain, r).clamp(true));
+  const ticks = (o) => (o.linear ? [100, 200, 300] : d3.range(0, 8).map((k) => 10 ** k).filter((t) => t >= o.domain[0] && t <= o.domain[1]));
+  const left = widest(svg, ticks(ay).map((t) => F.int(t)), 'm') + 14, foot = 44;
+  const x = scale(ax, [left, w - 12]), y = scale(ay, [h - foot, 8]);
+  const r = d3.scaleSqrt([0, d3.max(rows, (d) => d[sz])], [0, wide ? 40 : 24]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('role', 'group').attr('aria-label', `Transport moves. Across: ${ax.title}. Up: ${ay.title}. The table below lists every move.`);
+  const clear = () => { if (chosenMove) { chosenMove = null; redrawMoves(); } };
+  svg.append('rect').attr('width', w).attr('height', h).style('fill', 'transparent').on('click', clear);
+  for (const t of ticks(ax)) {
     svg.append('line').attr('class', 'grid').attr('x1', x(t)).attr('x2', x(t)).attr('y1', 8).attr('y2', h - foot);
     svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - foot + 16).attr('text-anchor', 'middle').text(F.int(t));
   }
-  for (const t of [1, 10, 100, 1000, 10000]) {
+  for (const t of ticks(ay)) {
     svg.append('line').attr('class', 'grid').attr('x1', left).attr('x2', w - 12).attr('y1', y(t)).attr('y2', y(t));
     svg.append('text').attr('class', 'm').attr('x', left - 8).attr('y', y(t) + 4).attr('text-anchor', 'end').text(F.int(t));
   }
-  svg.append('text').attr('class', 'm').attr('x', left).attr('y', h - 6).text('Kilometres on a typical working day');
-  svg.append('text').attr('class', 'm').attr('x', left + 6).attr('y', 18).text('Loaded weight, tonnes');
-  const pts = rows.map((d) => ({d, x: x(d.km_day), y: y(d.weight_t), r: Math.max(5, r(d.fuel_ml))}));
-  const dim = (d) => (picked && d.archetype !== picked ? 0.12 : 1);
+  svg.append('text').attr('class', 'm').attr('x', left).attr('y', h - 6).text(ax.title);
+  svg.append('text').attr('class', 'm').attr('x', left + 6).attr('y', 18).text(ay.title);
+  const pts = rows.map((d) => ({d, x: x(ax.v(d)), y: y(ay.v(d)), r: Math.max(5, r(d[sz]))}));
+  const dim = (d) => (chosenMove ? (d.move === chosenMove ? 1 : 0.2) : picked && d.archetype !== picked ? 0.12 : 1);
   // Moves in the chosen archetype are joined, so the group can be seen.
-  const group = pts.filter((p) => p.d.archetype === picked);
-  if (group.length > 1) svg.append('path').attr('d', d3.line((p) => p.x, (p) => p.y)([...group].sort((a, b) => a.x - b.x))).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
-  svg.selectAll('circle').data(pts).join('circle').attr('cx', (p) => p.x).attr('cy', (p) => p.y).attr('r', (p) => p.r)
-    .style('fill', (p) => energyColour(p.d.energy)).style('fill-opacity', 0.6).style('stroke', 'var(--color-panel)').style('stroke-width', 1.5).style('opacity', (p) => dim(p.d))
+  const group = pts.filter((p) => p.d.archetype === picked), over = svg.append('g').style('pointer-events', 'none');
+  if (group.length > 1 && !chosenMove) over.append('path').attr('d', d3.line((p) => p.x, (p) => p.y)([...group].sort((a, b) => a.x - b.x))).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+  const press = (p) => { chosenMove = chosenMove === p.d.move ? null : p.d.move; hide(); redrawMoves(); };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const from = (p) => (still ? null : lastSpot.get(p.d.move)) ?? p;
+  const dots = svg.selectAll('circle').data(pts).join('circle').attr('class', 'pt').attr('data-move', (p) => p.d.move)
+    .attr('tabindex', 0).attr('role', 'button').attr('aria-pressed', (p) => String(p.d.move === chosenMove))
+    .attr('aria-label', (p) => `${p.d.name}, ${p.d.archetype_name}`)
+    .attr('cx', (p) => from(p).x).attr('cy', (p) => from(p).y).attr('r', (p) => from(p).r)
+    .style('fill', (p) => energyColour(p.d.energy)).style('fill-opacity', 0.6).style('stroke', (p) => (p.d.move === chosenMove ? 'var(--color-fg)' : 'var(--color-panel)')).style('stroke-width', (p) => (p.d.move === chosenMove ? 2 : 1.5)).style('opacity', (p) => dim(p.d))
     .on('pointermove', (e, {d}) => show(e, d.name, `${no.get(d.archetype)}. ${d.archetype_name}`, `${plural(Math.round(d.vehicles), 'vehicle')}, ${F.int(d.fuel_ml)} ML a year`,
-      `${F.int(d.km_day)} km a day, from ${F.int(d.km_low)} to ${F.int(d.km_high)}`, `${d.weight_t < 10 ? F.d1(d.weight_t) : F.int(d.weight_t)} t loaded`, `${d.litres_day < 10 ? F.d1(d.litres_day) : F.int(d.litres_day)} L a day for each vehicle`)).on('pointerleave', hide);
+      `${F.int(d.km_day)} km a day, ${F.int(d.days)} days a year`, `${short(d.weight_t)} t loaded`, `${short(d.litres_day)} L a day for each vehicle`)).on('pointerleave', hide)
+    .on('click', (e, p) => press(p)).on('keydown', (e, p) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault(); press(p); document.querySelector(`[data-draw="moves-chart"] [data-move="${p.d.move}"]`)?.focus();
+    });
+  const moved = pts.some((p) => Math.hypot(from(p).x - p.x, from(p).y - p.y) > 1 || Math.abs(from(p).r - p.r) > 1);
+  if (moved) dots.transition().duration(500).attr('cx', (p) => p.x).attr('cy', (p) => p.y).attr('r', (p) => p.r);
+  for (const p of pts) lastSpot.set(p.d.move, {x: p.x, y: p.y, r: p.r});
+  // The chosen move shows its range each way.
+  const sel = pts.find((p) => p.d.move === chosenMove), marks = svg.append('g').style('pointer-events', 'none');
+  if (sel) {
+    const bar = [];
+    if (ax.range) { const [a, b] = ax.range(sel.d).map(x); bar.push(`M${a},${sel.y}H${b}M${a},${sel.y - 5}v10M${b},${sel.y - 5}v10`); }
+    if (ay.range) { const [a, b] = ay.range(sel.d).map(y); bar.push(`M${sel.x},${a}V${b}M${sel.x - 5},${a}h10M${sel.x - 5},${b}h10`); }
+    marks.append('path').attr('d', bar.join('')).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+  }
   // Labels take the first free spot around their circle. Narrow screens show the number only.
   const taken = pts.map((p) => [p.x - p.r * 0.7, p.y - p.r * 0.7, p.x + p.r * 0.7, p.y + p.r * 0.7]);
+  if (sel && ax.range) { const [a, b] = ax.range(sel.d).map(x); taken.push([a - 2, sel.y - 7, b + 2, sel.y + 7]); }
+  if (sel && ay.range) { const [a, b] = ay.range(sel.d).map(y); taken.push([sel.x - 7, b - 2, sel.x + 7, a + 2]); }
   const hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
   const probe = svg.append('text').style('visibility', 'hidden');
   for (const p of [...pts].sort((a, b) => a.r - b.r)) {
     const text = wide ? `${no.get(p.d.archetype)}. ${p.d.name}` : String(no.get(p.d.archetype));
     const tw = probe.text(text).node().getComputedTextLength();
     let best = null;
-    for (const gap of [4, 14, 26, 40, 58]) for (let a = 0; a < 16; a++) {
+    for (const gap of [4, 14, 26, 40, 58, 80]) for (let a = 0; a < 16; a++) {
       const t = a * Math.PI / 8, cx = p.x + Math.cos(t) * (p.r + gap + (Math.cos(t) * tw) / 2 * Math.sign(Math.cos(t) || 1)), cy = p.y + Math.sin(t) * (p.r + gap + 6);
       const b = [cx - tw / 2 - 2, cy - 8, cx + tw / 2 + 2, cy + 7];
       if (b[0] < left + 2 || b[2] > w - 2 || b[1] < 24 || b[3] > h - foot - 2) continue;
@@ -555,12 +622,13 @@ dash.draw('moves-chart', (n) => {
     }
     if (!best) continue;
     taken.push(best.b);
-    if (best.gap > 14) svg.append('line').attr('x1', p.x).attr('y1', p.y).attr('x2', Math.max(best.b[0], Math.min(best.b[2], p.x))).attr('y2', best.cy > p.y ? best.b[1] : best.b[3])
-      .style('stroke', 'var(--cds-text-secondary)').style('stroke-width', 1).style('opacity', dim(p.d)).style('pointer-events', 'none');
-    svg.append('text').attr('x', best.cx).attr('y', best.cy + 4).attr('text-anchor', 'middle').style('opacity', dim(p.d)).style('pointer-events', 'none')
+    if (best.gap > 14) marks.append('line').attr('x1', p.x).attr('y1', p.y).attr('x2', Math.max(best.b[0], Math.min(best.b[2], p.x))).attr('y2', best.cy > p.y ? best.b[1] : best.b[3])
+      .style('stroke', 'var(--cds-text-secondary)').style('stroke-width', 1).style('opacity', dim(p.d));
+    marks.append('text').attr('x', best.cx).attr('y', best.cy + 4).attr('text-anchor', 'middle').style('opacity', dim(p.d))
       .style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 3).text(text);
   }
   probe.remove();
+  if (moved) [over, marks].forEach((g) => g.style('opacity', 0).transition().delay(400).duration(200).style('opacity', 1));
 });
 
 dash.draw('road-chart', (n) => {
