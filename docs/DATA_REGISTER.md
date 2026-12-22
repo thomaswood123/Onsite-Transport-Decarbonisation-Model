@@ -38,7 +38,7 @@ Updated 23 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-30 | Overture checks | 02_processed/overture_confidence_check.csv, overture_home_counts_2026.csv, overture_left_out_2026.csv | Confirmation rate by score, and counts by area of places not listed |
 | D-31 | Business fleet evidence | 01_evidence/business_fleet_evidence.csv | 23 published figures on business vehicles, each with date, use and link |
 | D-32 | Vehicles by business premises | 02_processed/business_vehicles_2026.parquet | Model output: eight vehicle types at 699,333 premises. Companion files hold small areas, home-based totals, kinds of business, districts and checks |
-| D-33 | Input register | 01_evidence/input_register.csv | 132 inputs with first and second source, result and effect |
+| D-33 | Input register | 01_evidence/input_register.csv | 136 inputs with first and second source, result and effect |
 | D-34 | Transport moves and archetypes | 02_processed/transport_moves_2026.csv, transport_archetypes_2026.csv | Model output: vehicles, distance, weight and fuel |
 | D-35 | Pilot results | Retired 23 Dec 2026 | Replaced by D-37 |
 | D-36 | Published mining figures used as tests | 01_evidence/mining_checks.csv | 18 national, company and machine figures |
@@ -118,7 +118,7 @@ Updated 23 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-22 | Fleet counts for the largest operators, such as freight, bus, waste, utilities and government | The model has too few very large fleets | Company and agency reports | To find |
 | R-23 | Split of articulated trucks between local and interstate work | The long-haul archetype mixes the two | SERVO freight routes | Done with ABS shares in Grattan's note |
 | R-24 | Truck ages or purchase years by mine | Causes about 2% of the uncertainty at a single mine | Miners, Parker Bay database (paid), dealer and contractor announcements | To find |
-| R-25 | End date of each mine plan and consent | Causes about 70% of the uncertainty at a single mine, the most of any input. Most Rio Tinto mines and 47 coal mines still have none | Queensland approvals, WA closure plans, company reserve statements | NSW held. 56 coal mines and most metal mines still to find |
+| R-25 | End date of each mine plan and consent | Causes about 70% of the uncertainty at a single mine, the most of any input. Most Rio Tinto mines and 47 coal mines still have none | Queensland approvals, WA closure plans, company reserve statements | NSW, most of Queensland and nine WA mines held. 47 coal mines and most metal mines still to find |
 | R-26 | Prices of a 220 to 240 tonne diesel truck and its battery version | Cause about 14% of the national uncertainty | Dealer quote or Costmine handbook (paid) | To find |
 | R-27 | Delivered power price at mines | Causes about 4% of the national uncertainty | Power agreements, connection quotes | To find |
 | R-28 | Diesel by machine type at a few mines | Sets how much diesel is haulage | NSW annual reviews and greenhouse plans | To find |
