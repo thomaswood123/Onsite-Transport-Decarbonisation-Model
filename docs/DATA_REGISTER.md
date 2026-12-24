@@ -1,6 +1,6 @@
 # Onsite transport model: data register
 
-Updated 23 Dec 2026. Data lives in the OneDrive model folder, never in git.
+Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
 
 ## Held
 
@@ -38,7 +38,7 @@ Updated 23 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-30 | Overture checks | 02_processed/overture_confidence_check.csv, overture_home_counts_2026.csv, overture_left_out_2026.csv | Confirmation rate by score, and counts by area of places not listed |
 | D-31 | Business fleet evidence | 01_evidence/business_fleet_evidence.csv | 23 published figures on business vehicles, each with date, use and link |
 | D-32 | Vehicles by business premises | 02_processed/business_vehicles_2026.parquet | Model output: eight vehicle types at 699,333 premises. Companion files hold small areas, home-based totals, kinds of business, districts and checks |
-| D-33 | Input register | 01_evidence/input_register.csv | 136 inputs with first and second source, result and effect |
+| D-33 | Input register | 01_evidence/input_register.csv | 139 inputs with first and second source, kind of source, result and effect |
 | D-34 | Transport moves and archetypes | 02_processed/transport_moves_2026.csv, transport_archetypes_2026.csv | Model output: vehicles, distance, weight and fuel |
 | D-35 | Pilot results | Retired 23 Dec 2026 | Replaced by D-37 |
 | D-36 | Published mining figures used as tests | 01_evidence/mining_checks.csv | 18 national, company and machine figures |
@@ -46,10 +46,11 @@ Updated 23 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-38 | Paths to 2050 | 02_processed/paths_national.csv, paths_ranges.csv, paths_scorecard.csv, paths_costs.csv, paths_tests.csv, paths_trolley.csv, paths_sites.parquet | Model output: 22 groups and 1,033 sites under seven policy runs, and eight one-change tests |
 | D-39 | Shared site ledger, Onsite and KILN rows | 02_processed/site_ledger.parquet | For SERVO and KILN. Fields as in METHOD section 7 |
 | D-40 | Business vehicles by SA2 to 2050 | 02_processed/paths_areas.parquet | For SERVO. Eight vehicle types, with electric, swap, hybrid and hydrogen counts and charging |
-| D-41 | Outside projections used as tests | 01_evidence/path_checks.csv | Six figures from Grattan and CSIRO |
+| D-41 | Outside projections used as tests | 01_evidence/path_checks.csv | Seven figures from DCCEEW, CSIRO, an Australian university model and Deloitte. Grattan's were removed on 24 Dec 2026 |
 | D-42 | SERVO national results, 22 Dec 2026 (v4) | 00_raw/servo/national_classes.parquet, national_years.parquet | Copied from the SERVO folder. Electric share of truck kilometres by class, and public cost, for 24 scenarios |
 | D-43 | Site closures | 02_processed/site_closures.csv | Model output: end dates and chance of being open for every mine and coal power station |
 | D-44 | Limit and power tests by year | 02_processed/limit_test.csv, power_test.csv | Model output: vehicles and KILN against reported emissions and current power |
+| D-45 | Net zero package and corrections | 02_processed/paths_net_zero.csv, paths_without.csv, paths_fixes.csv, paths_why.csv, paths_held.csv | Model output: each step, each step left out, each correction, and the reasons fuel is left in 2050 |
 
 ## Evidence used
 
@@ -93,6 +94,12 @@ Updated 23 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | E-36 | Queensland Department of Resources emails on coal mine lives, January 2022, released under right to information: https://www.daf.qld.gov.au/__data/assets/pdf_file/0007/1736881/21-469d.pdf | 12 mines with plans past 2050 |
 | E-37 | Mine end dates from the WA EPA, Newmont, Rio Tinto, Hancock, Whitehaven and Global Energy Monitor, listed by mine in config/closures.yaml | Closing dates |
 | E-38 | Macassa mine, Canada: https://store.cim.org/en/ventilation-strategy-related-to-battery-equipment-at-macassa-mine | Underground fleets can change gradually |
+| E-39 | Austroads AP-R637-21 (2021) | Age of trucks and distance by age |
+| E-40 | CSIRO for AEMO, electric vehicle projections 2026: https://www.aemo.com.au/-/media/files/major-publications/isp/2027/csiro-electric-vehicle-projections.pdf | Long run truck sales, fleet life, what the efficiency standard covers |
+| E-41 | Australian heavy vehicle study, preprint: https://arxiv.org/abs/2610.41042 | Truck prices, uptake and policy mixes. Not yet peer reviewed |
+| E-42 | Liebherr and Fortescue releases, September 2024 | Order of 475 battery machines, US$2.8 billion |
+| E-43 | CSIRO, low carbon liquid fuel industry (2025) | Fuel that could be made here by 2050 |
+| E-44 | Imperial College and Komatsu, Journal of Cleaner Production, 2026 | Cost of battery haul fleets. Abstract only |
 
 ## Needed
 
@@ -128,6 +135,11 @@ Updated 23 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-32 | Fuel used by dozers, excavators and generators at mines | Mine support is the largest single group today | NSW annual reviews, miners' fuel systems | To find |
 | R-33 | Days of whole-mine output lost when a site converts | No public figure was found, and it decides whether most mines convert | Miners who have run a trial, equipment suppliers | To ask |
 | R-34 | Yearly heat and power paths from KILN | KILN rows are held flat | Tom | To ask |
+| R-35 | Advisian, mining energy technology study for DCCEEW: https://www.dcceew.gov.au/sites/default/files/documents/stationary-energy-excluding-electricity-mining-energy-technology-efficiency-opportunities-advisian.pdf | Splits mine diesel by machine and lists options. Would replace judgement on mine support machines | Tom to download; it would not open here | To get |
+| R-36 | Australia's emissions projections 2025, report and data tables, DCCEEW | Checks the mining path and why electric trucks are only 4% of work in 2040 | Tom to download | To get |
+| R-37 | SERVO rerun with the new truck prices | Long trips are the largest source left in 2050 | Tom | To ask |
+| R-38 | Long run diesel price path | Diesel is held flat | Treasury, AEMO | To find |
+| R-39 | Pilbara power price from the regulator | The one high-effect input still resting on a consultant | WA Economic Regulation Authority, Horizon Power | To find |
 | R-21 | Fleet counts at factories, waste sites and feedlots | None held, so those rules are untested | Company sources | To find |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.

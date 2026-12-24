@@ -71,6 +71,14 @@
 | OD-65 | 23 Dec 2026 | Support machines at open cuts can plug in only once the site has converted, and their saving counts towards the choice | Proposed |
 | OD-66 | 23 Dec 2026 | Underground mines, trains, depots and road fleets are still decided vehicle by vehicle | Proposed |
 | OD-67 | 23 Dec 2026 | Queensland coal mines left off the government's list of plans past 2050 are taken to end by 2050 | Proposed |
+| OD-68 | 24 Dec 2026 | Think tanks and consultants are used only as cross-checks where a government, company or research source exists | Follows Tom's preference, 24 Dec 2026 |
+| OD-69 | 24 Dec 2026 | Trucks start with the hardest-working third and are sold on, matched to Austroads data on old trucks | Proposed |
+| OD-70 | 24 Dec 2026 | Electric truck prices start 40% (rigid) and 60% (articulated) above diesel, down from 62% and 87% | Proposed |
+| OD-71 | 24 Dec 2026 | A battery haul truck costs $9.3 million, from Fortescue and Liebherr's contract, down from $10.5 million | Proposed |
+| OD-72 | 24 Dec 2026 | Buyers differ half as much by 2045 as now, set to CSIRO's long run range for electric truck sales | Proposed |
+| OD-73 | 24 Dec 2026 | The efficiency standard for cars, utes and vans is counted in current settings and held flat after 2029 | Proposed |
+| OD-74 | 24 Dec 2026 | Net zero means tailpipe and site engine emissions; fuel and power supply emissions sit outside | Proposed |
+| OD-75 | 24 Dec 2026 | The net zero package uses renewable diesel for all fuel left in 2050, with land credits shown as the alternative | Proposed: Tom to choose |
 
 ## Session log
 
@@ -175,3 +183,12 @@
 - End dates added for nine Queensland coal mines and nine large WA mines.
 - Two faults were found and fixed before release: mines that gain by waiting were pushed to convert in 2050, and the truck price table stopped at 2050.
 - Next: days of output lost from someone who has run a conversion, end dates for Rio Tinto's mines, and yearly paths from KILN.
+
+### Session 16, 24 Dec 2026
+- Tom asked why emissions fall so little, for a policy package that reaches net zero, and for a critical review with better sources than think tanks.
+- Part of the slow fall was the model. Five corrections take 2050 emissions on current settings from 57.5 to 42.7 Mt, a fall of 44% from 2026 (was 24%). With five policies the fall is 58% (was 42%).
+- Large mines on batteries in 2050 go from 3% to 47% of haulage on current settings, because of the lower battery truck price. Many mines sit near break-even, so this result is fragile.
+- A seven-step package reaches net zero in 2050. Six steps of electrification leave 16.7 Mt and save $46 billion. Renewable diesel for the rest costs $144 billion and needs 5.7 billion litres a year.
+- Inputs that rest mainly on think tanks or consultants fall from 20 of 136 to 8 of 139.
+- Not read: the DCCEEW 2025 projections report and the Advisian mining study, which would not open.
+- Next: rerun SERVO with the new truck prices, a diesel price path, and the Advisian study.
