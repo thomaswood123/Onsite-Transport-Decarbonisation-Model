@@ -19,13 +19,17 @@ def calibrate(evidence: pd.DataFrame, diesel_ml: pd.Series) -> dict:
                 "high": c.ml_per_truck.max(), "sites": c}
 
 
-def support_ratios(evidence: pd.DataFrame, trucks_at_count: dict[str, int]) -> dict:
-    """Support units per haul truck. trucks_at_count gives trucks on the same date."""
-    out = {}
-    for t in SUPPORT:
-        e = evidence[evidence.type.eq(t) & evidence.facility.isin(trucks_at_count)]
-        out[t] = e["count"].sum() / sum(trucks_at_count[f] for f in e.facility)
-    return out
+def support_ratios(evidence: pd.DataFrame, trucks_at_count: dict[str, dict[str, int]]) -> dict[str, dict]:
+    """Support machines per haul truck, for coal and for metal mines. trucks_at_count: for each group, the
+    trucks on the date a mine's support machines were counted. A type never counted in a group takes the
+    ratio of all mines together."""
+    def ratio(names: dict, t: str) -> float | None:
+        e = evidence[evidence.type.eq(t) & evidence.facility.isin(names) & evidence.basis.ne("at_least")]
+        return e["count"].sum() / sum(names[f] for f in e.facility) if len(e) else None
+    every = {k: v for g in trucks_at_count.values() for k, v in g.items()}
+    whole = {t: ratio(every, t) for t in SUPPORT}
+    return {g: {t: whole[t] if (r := ratio(names, t)) is None else r for t in SUPPORT}
+            for g, names in trucks_at_count.items()}
 
 
 def haul_trucks(site: pd.Series, ev: pd.DataFrame, cal: dict, margin: dict) -> dict:
@@ -42,12 +46,15 @@ def haul_trucks(site: pd.Series, ev: pd.DataFrame, cal: dict, margin: dict) -> d
                     "high": max(n, model["high"]), "level": "D modelled, stated minimum"}
     m = margin[r.basis]
     label = {"whole_fleet": "A stated", "planned_fleet": "B planning document",
-             "derived": "A derived"}[r.basis]
+             "derived": f"{r.level} derived"}[r.basis]
     return {"low": n * (1 - m), "central": n, "high": n * (1 + m), "level": label}
 
 
-def build(sites: pd.DataFrame, evidence: pd.DataFrame, a: dict):
-    """Return (long fleet table, calibration)."""
+def build(sites: pd.DataFrame, evidence: pd.DataFrame, a: dict, fixed: pd.Series | None = None):
+    """Return (long fleet table, calibration). fixed: share of a site's diesel burnt in generators, by site_id."""
+    sites = sites.copy()
+    if fixed is not None:
+        sites["offroad_ml"] *= 1 - sites.site_id.map(fixed).fillna(0.0)
     diesel = sites.set_index("facility").offroad_ml
     diesel = diesel[~diesel.index.duplicated()]
     cal = calibrate(evidence, diesel)
@@ -58,6 +65,7 @@ def build(sites: pd.DataFrame, evidence: pd.DataFrame, a: dict):
     # A mine sold during the year is listed twice. Its count is split by diesel use.
     part = use.offroad_ml / use.groupby("facility").offroad_ml.transform("sum")
     for i, s in use.iterrows():
+        kind = ratios["coal" if str(s.anzsic).startswith("06") else "metal"]
         ev = evidence.assign(count=evidence["count"] * part[i])
         t = haul_trucks(s, ev, cal, a["count_margin"])
         rows.append((s.site_id, s.facility, "haul_trucks", t["low"], t["central"], t["high"],
@@ -69,8 +77,8 @@ def build(sites: pd.DataFrame, evidence: pd.DataFrame, a: dict):
                 rows.append((s.site_id, s.facility, k, n * (1 - m), n, n * (1 + m),
                              "A stated" if e.iloc[0].level == "A" else "B planning document"))
             else:
-                rows.append((s.site_id, s.facility, k, t["low"] * ratios[k] * (1 - spread),
-                             t["central"] * ratios[k], t["high"] * ratios[k] * (1 + spread),
+                rows.append((s.site_id, s.facility, k, t["low"] * kind[k] * (1 - spread),
+                             t["central"] * kind[k], t["high"] * kind[k] * (1 + spread),
                              "D modelled"))
     fleet = pd.DataFrame(rows, columns=["site_id", "facility", "type", "low", "central", "high",
                                         "evidence_level"])

@@ -12,7 +12,7 @@ import shapely
 from onsite.energy.fingerprint import OFFROAD
 from onsite.ingest import kiln as kiln_in
 from onsite.ingest import npi
-from onsite.outputs import companies
+from onsite.outputs import companies, macc
 from onsite.policy import transition
 from onsite.reconcile import ceiling
 from onsite.sites import locate
@@ -149,7 +149,7 @@ def sources(site: dict, ev: pd.DataFrame, checks: pd.DataFrame) -> list[dict]:
             "No diesel-like nitrogen oxides reported", "", NPI_URL)
     if site.get("modelled_types"):
         add(7, "Model rules from other mines", "Sets " + site["modelled_types"], "",
-            "Trucks per ML from eight mines; support plant from three NSW coal mines")
+            "Trucks per ML from 12 mines; other machines from 11 coal mines, or from Rio Tinto's Pilbara fleet and Boddington at metal mines")
     if site.get("site_class") in CLASS_SOURCE and site.get("indicative_types"):
         add(7, "Fleet lists at similar sites", "Sets " + site["indicative_types"], "",
             CLASS_SOURCE[site["site_class"]])
@@ -179,13 +179,14 @@ def clean(d: pd.DataFrame) -> list[dict]:
 
 
 def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
-          path_cfg: dict, year: str, mines_cfg: dict, owners: dict) -> dict[str, list | dict]:
+          path_cfg: dict, year: str, mines_cfg: dict, owners: dict, macc_cfg: dict) -> dict[str, list | dict]:
     proc, raw = root / paths["processed_dir"], paths["raw"]
     text = {"anzsic": str, "npi_facility_ids": str, "sa2_code": str}
     m = pd.read_csv(proc / "site_master_2024-25.csv", dtype=text)
     base = pd.read_csv(proc / "site_baseline_2024-25.csv")
     fleet = pd.read_csv(proc / "site_fleet_2024-25.csv")
     ev = pd.read_csv(root / paths["evidence"]["fleet"])
+    ev = ev[ev.basis.ne("company_table")]
     folio = pd.read_csv(root / paths["evidence"]["portfolio"])
     lit = pd.read_csv(proc / "literature_checks.csv")
     cent = pd.read_csv(proc / "network_centres_2026.csv")
@@ -596,14 +597,16 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
     facts |= {"s_long_low": min(ends_2050), "s_long_high": max(ends_2050)}
     firms = companies.tables(companies.build(proc, root / paths["evidence"]["plans"], path_cfg, mines_cfg, owners, a,
                                              PLANT), owners["least_ml"])
+    still = pd.read_csv(root / paths["evidence"]["fixed_diesel"]).set_index("site_id").share
+    cost, cost_facts = macc.tables(root, paths, macc_cfg, a, cal, still, clean)
     return {
-        **{k: clean(v) for k, v in firms.items()},
+        **{k: clean(v) for k, v in firms.items()}, **cost,
         "sites": clean(allsites[keep]), "detail": clean(has[detail]),
         "vehicles": clean(veh[["site_id", "type", "type_name", "low", "central", "high",
                                "level", "basis"]]),
         "sources": clean(src), "types": clean(types), "types_state": clean(by_state),
         "areas": clean(ar), "checks": checks, "balance": balance, "ceiling": clean(ceil_out),
-        "facts": [{"key": k, "value": v} for k, v in facts.items()],
+        "facts": [{"key": k, "value": v} for k, v in (facts | cost_facts).items()],
         "company": [{"company": c, "vehicles": v, "count": n} for c, v, n in company],
         "machines": clean(machines[["sector", "machine", "count"]]), "basemap": bm["states"],
         "road": clean(road_total), "premises": clean(prem), **biz,
@@ -945,7 +948,7 @@ def by_industry(cover: pd.DataFrame, mapped: pd.DataFrame, left_out: Path) -> pd
 
 BIG = {"coal_mines", "sites", "detail", "sources", "vehicles", "areas", "premises_fleet",
        "mines_years", "mines_sites", "mines_cases",
-       "paths_groups", "site_paths", "co_assets", "co_machines"}  # stored by column order to stay small
+       "paths_groups", "site_paths", "co_assets", "co_machines", "macc_curve", "macc_sites", "macc_options", "site_facts"}  # stored by column order to stay small
 
 
 def plain(v):

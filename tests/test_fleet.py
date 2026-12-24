@@ -4,9 +4,9 @@ import pytest
 from onsite.fleet.estimate import calibrate, haul_trucks
 
 EV = pd.DataFrame([
-    ("a", "haul_trucks", 50, "whole_fleet", 1), ("b", "haul_trucks", 100, "whole_fleet", 1),
-    ("c", "haul_trucks", 30, "at_least", 0),
-], columns=["facility", "type", "count", "basis", "calibrate"])
+    ("a", "haul_trucks", 50, "whole_fleet", 1, "A"), ("b", "haul_trucks", 100, "whole_fleet", 1, "A"),
+    ("c", "haul_trucks", 30, "at_least", 0, "A"),
+], columns=["facility", "type", "count", "basis", "calibrate", "level"])
 ML = pd.Series({"a": 100.0, "b": 160.0, "c": 20.0, "d": 52.0})
 MARGIN = {"whole_fleet": 0.1}
 

@@ -366,8 +366,8 @@ def support_pairs(c: pd.DataFrame) -> list[tuple[int, int, float]]:
 
 
 def site_groups(master: pd.DataFrame, classes: pd.DataFrame, road_sites: set, cfg: dict,
-                mines: dict, over: set, ends: pd.DataFrame) -> pd.DataFrame:
-    """Fuel at each named site by kind of work. Fuel with no vehicle type (generators, pumps, ships) is
+                mines: dict, over: set, ends: pd.DataFrame, fixed: pd.Series | None = None) -> pd.DataFrame:
+    """Fuel at each named site by kind of work. fixed: share of a site's diesel that generators burn. Fuel with no vehicle type (generators, pumps, ships) is
     kept as "fixed" and never switches here. ends: sites that will shut, from closure.table."""
     from onsite.outputs.archetypes import SURFACE, UNDERGROUND, YARD
     from onsite.policy.mines import owner
@@ -395,7 +395,10 @@ def site_groups(master: pd.DataFrame, classes: pd.DataFrame, road_sites: set, cf
             part = {"yard_handling": 1.0}
         else:
             part = {"fixed": 1.0}
-        got = {k: v * ml for k, v in part.items()}
+        still = 0.0 if fixed is None else float(fixed.get(r.site_id, 0.0))
+        got = {k: v * ml * (1 - still) for k, v in part.items()}
+        if still:
+            got["fixed"] = got.get("fixed", 0.0) + ml * still
         code = str(r.anzsic).lstrip("0")
         if code[:2] == "47":
             got["trains"] = rail

@@ -27,13 +27,30 @@
   date: 2026-12-22
 - id: OT-003
   name: trucks_at_support_count
-  value: {Hunter Valley Operations mine: 82, Boggabri Coal Minesite: 49, HVY01 Hunter Valley Energy Coal - CCL Facility: 94}
-  unit: haul trucks on the date the support plant was counted
-  source: Same documents as the support plant counts in fleet_evidence.csv
+  value:
+    coal:
+      Hunter Valley Operations mine: 82
+      Boggabri Coal Minesite: 49
+      HVY01 Hunter Valley Energy Coal - CCL Facility: 94
+      Bulga Coal Complex: 74
+      Warkworth Mine: 84
+      Wilpinjong Coal Mine: 36
+      Caval Ridge Mine: 61
+      Daunia Coal Mine: 38
+      Bengalla Operations: 53
+      Mount Pleasant Operations: 25
+      Isaac Plains Complex: 15
+    metal:
+      "Rio Tinto Pilbara, all mines": 454
+      Newmont Boddington Gold Operation: 40
+  unit: haul trucks on the date the support plant was counted, for coal and for metal mines
+  source: >
+    Same documents as the support plant counts in fleet_evidence.csv. Seven of the eleven coal mines are plans or
+    noise models. Rio Tinto's own table covers all its Pilbara mines in October 2021. Until 25 December 2026 three
+    NSW coal mines set the mix for every mine.
   confidence: medium
   owner: Claude
-  date: 2026-12-22
-  notes: All three are NSW coal mines, so support ratios at metal mines are weaker.
+  date: 2026-12-25
 - id: OT-004
   name: count_margin
   value: {whole_fleet: 0.10, planned_fleet: 0.20, derived: 0.25}
@@ -527,11 +544,13 @@
   date: 2026-12-23
 - id: OT-042
   name: trolley
-  value: {fuel_replaced: {low: 0.25, central: 0.40, high: 0.55}, kwh_per_litre: 4.0}
-  unit: share of a haul truck's diesel replaced by an overhead line on the main ramp; kWh per litre
+  value: {fuel_replaced: {low: 0.25, central: 0.40, high: 0.55}, kwh_per_litre: 4.0, per_km: 10.0, ml_per_km: 1.19}
+  unit: share of a haul truck's diesel replaced by an overhead line on the main ramp; kWh per litre; A$ million a km with truck fittings; ML saved a year by each km
   source: >
     Crawford nickel study, 73% of uphill work under the line for the largest trucks. The share of all
-    fuel is judgement. No public cost per kilometre was found, so only a break-even is worked out.
+    fuel is judgement. Cost and fuel saved a kilometre, Aitik mine in Sweden (US$6.5 million and 1.19 ML).
+    Copper Mountain in Canada spent about $40 million on its first kilometre, with a substation and seven
+    trucks, so a first line can cost several times more.
   confidence: low
   owner: Claude
   date: 2026-12-23
@@ -787,3 +806,55 @@
   confidence: low
   owner: Claude
   date: 2026-12-24
+- id: OT-053
+  name: power_emissions
+  # grid: tonnes per MWh by year; straight lines between, flat after the last. station: a site's own fossil station,
+  # before any wind and solar. default_*: for sites whose supply no source states.
+  value:
+    grid:
+      nsw: {2026: 0.60, 2030: 0.15, 2035: 0.07, 2040: 0.03}
+      qld: {2026: 0.65, 2027: 0.49, 2036: 0.26, 2040: 0.23}
+      vic: {2026: 0.74, 2030: 0.45, 2035: 0.12, 2040: 0.06}
+      sa: {2026: 0.21, 2030: 0.06, 2040: 0.03}
+      tas: {2026: 0.21, 2030: 0.05, 2040: 0.02}
+      wa_south: {2026: 0.45, 2030: 0.25, 2035: 0.15, 2040: 0.12}
+      wa_north: {2026: 0.56, 2030: 0.50, 2035: 0.35, 2040: 0.19}
+      nt: {2026: 0.55, 2030: 0.50, 2040: 0.40}
+    station: {gas: 0.50, diesel: 0.70, unknown: 0.67}
+    default_supply: {NSW: nsw, ACT: nsw, QLD: qld, VIC: vic, SA: sa, TAS: tas, WA: wa_south, NT: nt, National: nsw, "QLD; SA": qld}
+    default_region: {NSW: bowen_basin, ACT: depot, QLD: bowen_basin, VIC: bowen_basin, SA: bowen_basin, TAS: bowen_basin, WA: swis, NT: goldfields, National: depot, "QLD; SA": depot}
+  unit: tonnes of CO2-e for each MWh used, scope 2 only
+  source: >
+    2026, National Greenhouse Accounts Factors 2026 (DCCEEW); off the grid, 0.67. NSW from 2030, factors used in
+    a September 2025 air study for a NSW coal mine change. Queensland from 2027, DCCEEW emissions
+    projections 2025 as quoted by Santos for Roma phase 8B (0.49 in 2027, 0.26 by 2036, 0.23 to 2040). Pilbara grid,
+    DCCEEW has its emissions flat to 2030 and down 62% by 2040; turning that into a rate assumes level demand.
+    Victoria, SA, Tasmania, south west WA and the NT after 2026 are judgement, from state targets and coal closures.
+    Gas station, between a figure of 0.49 implied by Fortescue's solar farm and 0.44 for BHP's combined cycle
+    plant at one end and 0.56 for the Pilbara grid at the other. Diesel station, 0.26 L a kWh.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-25
+- id: OT-054
+  name: clean_power
+  # Charging run on wind, solar and batteries built or bought for it. added_price: A$ per MWh above the site's power
+  # price, at a site with its own station and on a grid. left: share of the usual emissions that remain.
+  value: {added_price: {own: 50, grid: 25}, left: 0.10}
+  unit: A$ per MWh; share
+  source: >
+    ITK has a fully green Pilbara grid about A$106 a MWh above the cost used here, and hybrid stations at gold mines
+    with 50 to 80% wind and solar have been built without a stated extra cost, so half is used. On a grid, about the
+    price of a renewable certificate. Judgement.
+  confidence: low
+  owner: Claude
+  date: 2026-12-25
+- id: OT-055
+  name: value_of_emissions
+  value: {2026: 80, 2030: 105, 2035: 157, 2040: 221, 2045: 305, 2050: 420, low: 0.75, high: 1.25}
+  unit: 2023 A$ per tonne; low and high multiply it
+  source: >
+    Energy ministers' value of emissions reduction, as applied by the Australian Energy Market Commission. The ministers'
+    statement ran to 30 June 2026. Infrastructure appraisal uses a higher value, $148 in 2029-30.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-25

@@ -14,8 +14,11 @@ UNDERGROUND = {"underground", "underground_coal"}
 YARD = {"factory", "container_port", "airport", "feedlot"}
 
 
-def site_fuel(master: pd.DataFrame, classes: pd.DataFrame) -> dict[str, float]:
-    """Diesel in ML at named sites by where it is burnt. Mixed mines count half each way."""
+def site_fuel(master: pd.DataFrame, classes: pd.DataFrame, fixed: pd.Series | None = None) -> dict[str, float]:
+    """Diesel in ML at named sites by where it is burnt. Mixed mines count half each way. fixed: share of a
+    site's diesel that generators burn, which is left out."""
+    if fixed is not None:
+        master = master.assign(diesel_ml=master.diesel_ml * (1 - master.site_id.map(fixed).fillna(0.0)))
     c = classes.set_index("site_id").site_class
     d = master.assign(site_class=master.site_id.map(c))
     d["site_class"] = d.site_class.fillna(
@@ -119,7 +122,8 @@ def n_road(m: dict, n: pd.Series, everyone: list, named: dict, lists: dict) -> f
     return total
 
 
-def from_files(proc: Path, folio: pd.DataFrame, controls: dict, cfg: dict, biz: dict) -> pd.DataFrame:
+def from_files(proc: Path, folio: pd.DataFrame, controls: dict, cfg: dict, biz: dict,
+               fixed: pd.Series | None = None) -> pd.DataFrame:
     text = {"anzsic": str}
     master = pd.read_csv(proc / "site_master_2024-25.csv", dtype=text)
     other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
@@ -137,7 +141,7 @@ def from_files(proc: Path, folio: pd.DataFrame, controls: dict, cfg: dict, biz: 
     n.loc[("locomotives", "rail")] += extra
     trucks = set(other[other.type.eq("road_trains")].site_id)
     off = pd.DataFrame(controls["offroad_diesel_ml_fy2024"]).T.sum()
-    return build(n.to_dict(), site_fuel(master, pd.read_csv(proc / "site_classes_2024-25.csv")),
+    return build(n.to_dict(), site_fuel(master, pd.read_csv(proc / "site_classes_2024-25.csv"), fixed),
                  float(master[master.site_id.isin(trucks)].road_rail_ml.sum()),
                  pd.read_csv(proc / "business_vehicles_by_kind_2026.csv"),
                  store_runs(pd.read_csv(proc / "network_deliveries_2026.csv"), cfg),

@@ -13,6 +13,7 @@ from onsite.ingest import kiln, npi, overture
 from onsite.ingest.safeguard import load
 from onsite.outputs import archetypes as moves
 from onsite.outputs import dashboard as board
+from onsite.policy import macc as abatement
 from onsite.policy import mines as fleetwide
 from onsite.policy import settings, transition
 from onsite.reconcile import ledger
@@ -36,6 +37,15 @@ def check_names(names, known, what: str) -> None:
         raise ValueError(f"{what} names not in the facility table: {missing}")
 
 
+def fixed_share(root: Path) -> pd.Series:
+    """Share of a site's diesel that generators and other fixed plant burn, where a source says so."""
+    return pd.read_csv(root / config("paths")["evidence"]["fixed_diesel"]).set_index("site_id").share
+
+
+def truck_size(root: Path) -> pd.Series:
+    return pd.read_csv(root / config("paths")["evidence"]["truck_size"]).set_index("site_id").payload_t
+
+
 def baseline(root: Path) -> pd.DataFrame:
     """Safeguard sites: diesel, then fleet."""
     paths, a, ug = config("paths"), assumptions(), set(config("underground"))
@@ -46,8 +56,8 @@ def baseline(root: Path) -> pd.DataFrame:
     dest.mkdir(parents=True, exist_ok=True)
     out.round(3).to_csv(dest / "site_baseline_2024-25.csv", index=False)
     ev = pd.read_csv(root / paths["evidence"]["fleet"])
-    check_names(ev.facility, out.facility, "evidence")
-    fleet, cal = estimate.build(out, ev, a)
+    check_names(ev.facility[ev.basis.ne("company_table")], out.facility, "evidence")
+    fleet, cal = estimate.build(out, ev, a, fixed_share(root))
     fleet.to_csv(dest / "site_fleet_2024-25.csv", index=False)
     cal["sites"][["facility", "count", "ml", "ml_per_truck", "loo_count", "loo_error"]] \
         .round(3).to_csv(dest / "fleet_calibration.csv", index=False)
@@ -212,6 +222,8 @@ def vehicles(root: Path) -> dict[str, pd.DataFrame]:
     extra = m.mine_type.eq("underground_or_mixed") & m.road_rail_ml.gt(0) & ~m.diesel_ml.gt(0)
     for c in ("diesel_ml", "diesel_ml_low", "diesel_ml_high"):
         m.loc[extra, c] = m.loc[extra, "road_rail_ml"]
+    for c in ("diesel_ml", "diesel_ml_low", "diesel_ml_high"):
+        m[c] *= 1 - m.site_id.map(fixed_share(root)).fillna(0.0)
     rest = m[~m.site_id.isin(done.site_id) & m.diesel_ml.gt(0)]
     ml = m.drop_duplicates("facility").set_index("facility").diesel_ml
     cal = pd.read_csv(dest / "fleet_calibration.csv")
@@ -297,7 +309,8 @@ def archetypes(root: Path) -> pd.DataFrame:
     """Transport moves and their archetypes. Needs places(), vehicles() and business()."""
     proc, cfg = root / config("paths")["processed_dir"], config("archetypes")
     folio = pd.read_csv(root / config("paths")["evidence"]["portfolio"])
-    out = moves.from_files(proc, folio, config("national_controls"), cfg, config("business_fleet"))
+    out = moves.from_files(proc, folio, config("national_controls"), cfg, config("business_fleet"),
+                           fixed_share(root))
     out.round(4).to_csv(proc / "transport_moves_2026.csv", index=False)
     groups = moves.by_archetype(out, cfg)
     groups.round(4).to_csv(proc / "transport_archetypes_2026.csv", index=False)
@@ -333,7 +346,7 @@ def mines(root: Path) -> dict[str, pd.DataFrame]:
     a, share = assumptions(), config("archetypes")["truck_share_surface"]
     cap = policy["runs"]["tax_cap"]["mining_credit_cap_m"]
     _, ends, lives, k = closures(proc, cfg["start"])
-    m, groups = fleetwide.load(proc, cfg, policy["credit"]["off_road"], cap, ends)
+    m, groups = fleetwide.load(proc, cfg, policy["credit"]["off_road"], cap, ends, fixed_share(root), truck_size(root))
     at = ends.set_index("site_id").index.get_indexer(m.site_id)
 
     def last(n, rng):
@@ -377,10 +390,10 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
     first, years = cfg["start"], np.arange(cfg["start"], cfg["end"] + 1)
     master, ends, lives, many = closures(proc, first)
     credit, cap = policy["credit"]["off_road"], policy["runs"]["tax_cap"]["mining_credit_cap_m"]
-    m, owners = fleetwide.load(proc, mcfg, credit, cap, ends)
+    m, owners = fleetwide.load(proc, mcfg, credit, cap, ends, fixed_share(root), truck_size(root))
     s = transition.site_groups(master, pd.read_csv(proc / "site_classes_2024-25.csv"),
                                set(other[other.type.eq("road_trains")].site_id), arch, mcfg,
-                               set(owners.group[owners.over_cap]), ends)
+                               set(owners.group[owners.over_cap]), ends, fixed_share(root))
     small = s[s.move.eq("pit_haul")].ml.sum() * 1000 / other[other.type.eq("haul_trucks")].central.sum()
     g = transition.groups(s, moves_, reg, small)
     road = pd.read_csv(proc / "road_vehicles_sa2_to_2051.csv")
@@ -585,11 +598,46 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
     return out | {"sites": each, "ledger": table}
 
 
+def macc(root: Path) -> dict[str, pd.DataFrame]:
+    """Abatement cost of each option at each named site, and the cost curve. Needs archetypes() and mines()."""
+    where, cfg = config("paths"), config("macc")
+    proc, reg, policy = root / where["processed_dir"], {i["name"]: i for i in config("assumptions")}, config("policy")
+    acfg, mcfg, tcfg = config("archetypes"), config("mines"), config("transition")
+    other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
+    fleet = pd.read_csv(proc / "site_fleet_2024-25.csv")
+    master, ends, lives, many = closures(proc, tcfg["start"])
+    cap = policy["runs"]["tax_cap"]["mining_credit_cap_m"]
+    m, owners = fleetwide.load(proc, mcfg, policy["credit"]["off_road"], cap, ends, fixed_share(root), truck_size(root))
+    s = transition.site_groups(master, pd.read_csv(proc / "site_classes_2024-25.csv"),
+                               set(other[other.type.eq("road_trains")].site_id), acfg, mcfg,
+                               set(owners.group[owners.over_cap]), ends, fixed_share(root))
+    last = pd.Series(np.median(lives(many, np.random.default_rng(5)), 0), ends.site_id)
+    known = pd.read_csv(root / where["evidence"]["site_power"])
+    work = abatement.work(s, m, fleet, other, last, reg, cfg)
+    x = abatement.Inputs(reg, policy)
+    wa = {r.site_id: fleetwide.power_region(r, mcfg) for r in master.itertuples() if r.state == "WA"
+          or r.site_id in set(m.site_id)}
+    sites = master[master.site_id.isin(work.site_id)]
+    supply = abatement.site_supply(sites, known, x, wa)
+    every, steps = abatement.table(work, supply, x, cfg["years"])
+    tests = abatement.tests(work, sites, known, wa, reg, policy, cfg)
+    power = pd.DataFrame([{"site_id": k, **{q: v[q] for q in ("supply", "price", "found")},
+                           **{f"ef_{y}": abatement.between(v["ef"], y) for y in (2026, 2030, 2035, 2040)}}
+                          for k, v in supply.items()])
+    out = {"macc_options": every, "macc_steps": abatement.stacked_all(steps), "macc_work": work,
+           "macc_power": power, "macc_tests": tests}
+    for name, t in out.items():
+        t.round(4).to_csv(proc / f"{name}.csv", index=False)
+    q = steps[steps.year.eq(cfg["main_year"])]
+    print(q.groupby(["view", "option"]).step_kt.sum().unstack(0).round(0).to_string())
+    return out
+
+
 def dashboard(root: Path) -> dict:
     """Tables for the dashboard. Needs every other step."""
     tables = board.build(root, config("paths"), assumptions(), config("national_controls"),
                          config("business_fleet"), config("transition"), YEAR,
-                         config("mines"), config("companies"))
+                         config("mines"), config("companies"), config("macc"))
     code = Path(board.__file__).read_text(encoding="utf-8")
     board.write(tables, root / config("paths")["outputs_dir"] / "dashboard", code)
     print({k: len(v) for k, v in tables.items()})

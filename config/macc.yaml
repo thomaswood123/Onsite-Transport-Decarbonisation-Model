@@ -1,0 +1,32 @@
+# Settings for the abatement cost of each option at each site.
+years: [2030, 2035, 2040]      # start years worked out
+main_year: 2035
+# Machine types that make up each kind of work. Counts come from the vehicle tables.
+counts:
+  pit_haul: [haul_trucks]
+  mine_support: [dozers, excavators, wheel_loaders, graders, drills, water_carts, service_trucks]
+  ug_haul: [ug_trucks, ug_loaders]
+  ug_crew: [ug_support, ug_coal, ug_drills]
+  yard_handling: [forklifts, yard_trucks, wheel_loaders, tractors, straddle_carriers, airport_equipment]
+  trains: [locomotives, passenger_trains]
+  long_freight: [road_trains]
+surface_work: [pit_haul, mine_support]     # shares the wheel loaders in class order
+# Mines whose owners have ruled overhead lines out in public documents.
+no_trolley: [Bengalla Operations, Roy Hill Mine, Isaac Plains Complex]
+open_until: 2070               # last year used for a site with no known end
+# Tests: each is run alone, and the change in the cost curve is reported.
+tests:
+  diesel_low:   {name: "Diesel at $1.55 a litre, not $1.85", set: {diesel_price: {central: 1.55}}}
+  diesel_high:  {name: "Diesel at $2.15 a litre", set: {diesel_price: {central: 2.15}}}
+  rate_low:     {name: "Discount rate of 3%, not 7%", set: {social_rate: 0.03}}
+  rate_high:    {name: "Discount rate of 10%", set: {social_rate: 0.10}}
+  truck_low:    {name: "Battery haul truck at the low price", low: haul_truck_price_battery}
+  truck_high:   {name: "Battery haul truck at the high price", high: haul_truck_price_battery}
+  no_lost:      {name: "No output lost in the change", no_lost: true}
+  power_low:    {name: "Power a third cheaper", power: 0.67}
+  power_high:   {name: "Power a third dearer", power: 1.33}
+at: [0, 100, 200, 400]         # costs per tonne at which tonnes are added up
+# Thousand litres a year for one machine, used only where a site has fuel for a kind of work and no count.
+litres_each: {pit_haul: 250, mine_support: 100, ug_haul: 250, ug_crew: 20, yard_handling: 20, trains: 1000, long_freight: 100}
+show_ml: 1.0                   # sites on the dashboard burn at least this many ML a year
+show_options_ml: 5.0           # sites whose every option is listed there

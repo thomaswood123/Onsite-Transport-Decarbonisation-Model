@@ -86,6 +86,13 @@
 | OD-80 | 24 Dec 2026 | Electric farm, building and mine support machines cost 70 to 100% more than diesel, up from 40 to 55%, and fewer jobs suit them | Proposed |
 | OD-81 | 24 Dec 2026 | Diesel stays at $1.85 a litre, as in SERVO. $1.55, the price in 2025, is tested | Tom to choose |
 | OD-82 | 24 Dec 2026 | The company view puts each site under its operator, shows whole-site figures, and leaves out leaked documents | Proposed |
+| OD-83 | 25 Dec 2026 | Published fleet lists replace the truck rule at ten more large mines. Of 92, 24 now use a count or plan (was 14) and 17 a minimum (was 16). Rule moves from 1.69 to 1.65 ML a truck, on 13 mines | Proposed |
+| OD-84 | 25 Dec 2026 | Metal mines take their mix of other machines from Rio Tinto's own Pilbara table and Boddington's plan. Coal mines use 11 fleet lists, not three | Proposed |
+| OD-85 | 25 Dec 2026 | Diesel that sources say runs generators is taken off before machines are counted, at five sites | Proposed |
+| OD-86 | 25 Dec 2026 | Prices of haul trucks, hybrid kits and chargers follow truck payload at 17 mines where it is known | Proposed |
+| OD-87 | 25 Dec 2026 | The Super Pit runs to about 2050 (was 2034), on the company's statement of August 2026 and a 25-year power contract. It has 63 trucks | Proposed |
+| OD-88 | 25 Dec 2026 | Abatement cost is worked out for every option at every named site, for the economy and for the owner, net of emissions from the power used. No carbon price is in either | Proposed |
+| OD-89 | 25 Dec 2026 | Contracts that match today's power use with wind and solar do not lower the emission rate of new charging load | Proposed |
 
 ## Session log
 
@@ -212,3 +219,16 @@
 - Not found: end dates for Rio Tinto's single mines, days of output lost in a conversion, delivered power price to a Pilbara mine, fleet lists for most mines.
 - One search agent opened a third-party copy of a South32 report after South32's site refused it. Nothing from that copy was used. The figures come from South32's own stock exchange filing.
 - Next: Tom to download the listed files, choose a diesel price, and review the SERVO rerun.
+
+### Session 18, 25 Dec 2026
+- Tom asked for agents to look into each facility's vehicles, to collect site facts such as wind, solar and power contracts, and for what is needed to build an abatement cost curve for each site.
+- 27 searches covered 160 sites that burn 90% of site diesel. They added counts at ten large mines and 1,106 facts at 129 sites. The first run on 24 December stopped at the account's usage limit and was finished on the 25th.
+- Vehicles from a count or plan go from 14% to 18% of those at named sites. Large mines with any truck evidence go from 30 to 41 of 92.
+- The rule gave 61 trucks at the Super Pit before the company's figure of 63 was found.
+- Emissions in 2050 on current settings go from 41.9 to 42.2 Mt, and with five policies from 29.3 to 29.4. Batteries at large mines in 2050 go from 58% to 54% of haulage.
+- New dashboard tab, Cost of cutting. About 6 Mt a year could be cut in 2035 below the official value of a tonne, $157. Renewable diesel costs about $613 a tonne.
+- Checked against the source by a second reading: truck counts at Bulga, Warkworth, Solomon, Foxleigh and Wilpinjong. Other figures were read once, through a tool that returns extracts.
+- KILN's electricity looks too low at nine sites, listed in METHOD.md.
+- Not found: any contract price, and fleet lists at most Rio Tinto, BHP and Queensland coal mines.
+- MinRes budgeted $1.25 a litre for diesel and paid about $1.60 in September 2026. Whether that is after the tax credit is not stated, so the $1.85 question stays open.
+- Next: Tom to download the listed documents and choose a diesel price; the KILN owner to check the nine sites.

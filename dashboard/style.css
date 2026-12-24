@@ -40,6 +40,7 @@
 .ot-chips button { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
 .ot-chips button[aria-pressed="true"] { border-color: var(--color-fg); }
 .ot-table td.ot-wide { min-width: 200px; }
+.ot-table .ot-keep { white-space: nowrap; }
 .ot-table small { display: block; color: var(--color-fg-muted); font-size: inherit; }
 .ot-detail:not(:empty) { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); margin: var(--cds-gap-md) 0; }
 .ot-detail dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-sm) var(--cds-gap-lg); margin: 0; }

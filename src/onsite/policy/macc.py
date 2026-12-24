@@ -1,0 +1,421 @@
+"""Abatement cost of each option at each site, and the cost curve they make.
+
+For one site, one kind of work and one start year, every option is set against carrying on with diesel:
+
+    cost per tonne = present value of extra cost / present value of tonnes avoided
+
+over the shorter of the equipment's life and the years the site has left. Tonnes are what the site's engines no
+longer emit, less what is emitted to make the power that replaces the diesel.
+
+Two views. "economy" uses the government's discount rate and leaves out taxes and credits. "owner" uses the return
+the owner needs and the fuel price after tax credits. Neither counts a carbon price, because the result is what a
+carbon price would be compared with.
+
+Options for the same work replace each other, so they cannot simply be ranked and added up. For each kind of work
+the curve keeps the cheapest way to reach each depth of cut, and prices the step from one to the next. Renewable
+diesel can take over any litre that is left, so no step dearer than renewable diesel is kept."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+PARTS = ["machines", "chargers", "site_works", "early", "lost_output", "upkeep", "diesel", "power"]
+VIEWS = ("economy", "owner")
+NAMES = {"battery": "Battery machines", "hybrid": "Hybrid machines", "grid": "Grid, solar and batteries",
+         "convert": "Convert the whole mine", "renewable_diesel": "Renewable diesel",
+         "trolley": "Overhead lines on the ramps", "trolley_clean": "Overhead lines on new wind and solar",
+         "battery_clean": "Battery machines on new wind and solar",
+         "convert_clean": "Convert the whole mine on new wind and solar",
+         "grid_clean": "Solar, wind and batteries on site"}
+
+
+def factor(rate: float, years: float) -> float:
+    """Present value of 1 a year for this many years, paid at the end of each."""
+    return years if rate == 0 else (1 - (1 + rate) ** -years) / rate
+
+
+def between(table: dict, year) -> np.ndarray:
+    """Value in a year from a table of years, straight lines between and flat outside."""
+    at = sorted(table)
+    return np.interp(year, at, [table[k] for k in at])
+
+
+def mean_ahead(table: dict, start: int, years: float, rate: float) -> float:
+    """Discounted average of a yearly table over a machine's working life."""
+    t = np.arange(max(1, round(years)))
+    w = (1 + rate) ** -(t + 1.0)
+    return float((between(table, start + t) * w).sum() / w.sum())
+
+
+def suited(pair: list, year: int, first: int = 2026, full: int = 2045) -> float:
+    return float(pair[0] + (pair[1] - pair[0]) * np.clip((year - first) / (full - first), 0, 1))
+
+
+def cheaper(start: float, fall: float, year: int, first: int = 2026) -> float:
+    return start * (1 - fall) ** max(0, year - first)
+
+
+class Inputs:
+    """The register's central values in one place, or low and high for a test."""
+
+    def __init__(self, reg: dict, policy: dict):
+        self.v = {k: reg[k]["value"] for k in reg}
+        self.credit = policy["credit"]
+        self.tonnes = 2.71
+
+    def rate(self, view: str, buyer: str) -> float:
+        return self.v["social_rate"] if view == "economy" else self.v["hurdle_rate"][buyer]["central"]
+
+    def diesel(self, view: str, on_road: bool) -> float:
+        """A$ a litre. The economy view takes out excise. An owner off road gets all of it back, so both agree."""
+        p, x = self.v["diesel_price"]["central"], self.v["transition_extras"]["excise"]
+        return p - x if view == "economy" or not on_road else p - self.credit["on_road"]
+
+
+def machine_option(x: Inputs, view: str, move: str, option: str, n: float, ml: float, year: int, left: float,
+                   power: dict) -> dict | None:
+    """Swap n machines that burn ml million litres a year. power: price in A$ per MWh and tonnes per MWh by year."""
+    v = x.v["vehicle_costs"][move]
+    h = x.v["plug_in_hybrid"]["moves"].get(move)
+    if option == "hybrid" and (h is None or year < h["on_sale"]) or option == "battery" and year < v["on_sale"]:
+        return None
+    r, life = x.rate(view, v["buyer"]), min(min(v["turnover"], 20), left)
+    if life < 3 or n <= 0 or ml <= 0:
+        return None
+    pv, price, lost = factor(r, life), v["price"], x.v["lost_output"]["moves"][move]
+    d = x.diesel(view, v["credit"] == "on_road")
+    if option == "battery":
+        does = suited(v["suits"], year)
+        extra = (1 + x.v["transition_extras"]["spare_battery_vehicles"]) * price * (1 + cheaper(v["extra"][1], v["fall"], year)) - price
+        saved, kwh = 1.0, v["kwh"]
+        chargers = v["charger"] * pv / factor(r, 15)
+        upkeep = price * v["upkeep"] * v["saving"] * pv
+        if move in ("ug_haul", "ug_crew"):
+            upkeep += x.v["transition_extras"]["ventilation_per_litre"] * ml * 1000 / n * pv
+    else:
+        does = h["suits"]
+        extra = price * cheaper(h["extra"], x.v["plug_in_hybrid"]["extra_fall"], year)
+        saved, kwh = h["cut"], h["plug"] * v["kwh"]
+        chargers = v["charger"] * x.v["plug_in_hybrid"]["charger"] * pv / factor(r, 15) if h["plug"] else 0.0
+        upkeep = 0.0
+    works = early = 0.0
+    small = x.v["site_conversion"]["small"].get(move) if option == "battery" else None
+    if small:
+        works, early = small["works"], small["written_off"] * price
+    m = n * does / 1000                                            # machines, with money in A$ thousand
+    litres = ml * does * saved
+    gwh = ml * does * kwh
+    return tidy({"machines": -m * extra, "chargers": -m * chargers, "site_works": -m * works, "early": -m * early,
+                 "lost_output": -m * lost["value"] * lost[option], "upkeep": m * upkeep, "diesel": litres * d * pv,
+                 "power": -gwh * power["price"] / 1000 * pv},
+                litres, gwh, m * 1000, year, life, r, x, power)
+
+
+def whole_mine(x: Inputs, view: str, mineral: str, trucks: float, haul: float, support: float, support_n: float,
+               site_ml: float, year: int, left: float, power: dict, scale: float = 1.0) -> dict | None:
+    """Convert a large open cut: haul trucks, chargers, site works, support machines and lost output. haul and
+    support are in million litres a year. scale: truck price against the 240 tonne class."""
+    c, buyer = x.v["site_conversion"], "major"
+    if year < x.v["battery_truck_available"]["central"] or trucks <= 0:
+        return None
+    r, life = x.rate(view, buyer), min(x.v["haul_truck_life"], left)
+    if life < 4:
+        return None
+    pv = factor(r, life)
+    diesel, batt = x.v["haul_truck_price_diesel"]["central"] * scale, x.v["haul_truck_price_battery"]["central"] * scale
+    batt = cheaper(batt, x.v["haul_truck_price_battery_fall"]["central"], year)
+    more = 1 + x.v["haul_extra_trucks"]["central"]
+    ma, d = x.v["haul_maintenance"], x.diesel(view, False)
+    keep = haul * 1e6 / ma["litres_per_hour"] * ma["diesel_per_hour"] / 1e6
+    kwh, wear = x.v["haul_kwh_per_litre"]["central"], x.v["haul_battery_wear"]["central"]
+    gwh = haul * kwh
+    # A fleet changed as one is on average half way through its life.
+    early = trucks * diesel * 0.5 * (1 - c["resale"])
+    s = x.v["vehicle_costs"]["mine_support"]
+    does = suited(s["suits"], year)
+    # Support machines change as they fall due, so on average half way through the ramp.
+    late = (1 + r) ** -(c["support_life"] / 2 if life > c["support_life"] / 2 else 0)
+    ps = factor(r, max(1.0, life - c["support_life"] / 2)) * late
+    ns, sl = support_n * does / 1000, support * does
+    gap = s["price"] * ((1 + x.v["transition_extras"]["spare_battery_vehicles"]) * (1 + cheaper(s["extra"][1], s["fall"], year)) - 1)
+    part = min(1.0, factor(r, max(1.0, life - c["support_life"] / 2)) / factor(r, s["turnover"]))
+    day = x.v["lost_output"]["haul_value"][mineral] / 1000
+    out = {"machines": -trucks * (more * batt - diesel) - ns * gap * late * part,
+           "chargers": -trucks * more * scale * x.v["haul_charging"]["central"] * pv
+                       / factor(r, c["charger_life"]) - ns * s["charger"] * late * part,
+           "site_works": -(c["works_fixed"] + c["works_per_ml"] * site_ml), "early": -early,
+           "lost_output": -trucks * day * x.v["lost_output"]["site_days"]["battery"],
+           "upkeep": keep * x.v["haul_maintenance"]["saving"]["central"] * pv + ns * s["price"] * s["upkeep"] * s["saving"] * ps,
+           "diesel": haul * d * pv + sl * d * ps,
+           "power": -(gwh * (power["price"] / 1000 + wear) * pv + sl * s["kwh"] * power["price"] / 1000 * ps)}
+    litres = haul + sl * ps / pv                                    # yearly equal of support machines' slower change
+    return tidy(out, litres, gwh + sl * s["kwh"] * ps / pv, trucks * more + ns * 1000, year, life, r, x, power)
+
+
+def mine_hybrids(x: Inputs, view: str, trucks: float, haul: float, year: int, left: float, power: dict,
+                 scale: float = 1.0) -> dict | None:
+    """Hybrid kits or trucks as haul trucks fall due. No site conversion."""
+    h = x.v["plug_in_hybrid"]
+    k = h["large_haul"]
+    r, life = x.rate(view, "major"), min(x.v["haul_truck_life"], left)
+    if year < k["on_sale"] or life < 3:
+        return None
+    pv = factor(r, life)
+    gwh = haul * k["plug"] * x.v["haul_kwh_per_litre"]["central"]
+    out = {"machines": -trucks * cheaper(k["kit"]["central"], h["extra_fall"], year) * scale,
+           "chargers": -trucks * scale * x.v["haul_charging"]["central"] * h["charger"] * pv / factor(r, 20),
+           "diesel": haul * k["cut"] * x.diesel(view, False) * pv, "power": -gwh * power["price"] / 1000 * pv}
+    return tidy(out, haul * k["cut"], gwh, trucks, year, life, r, x, power)
+
+
+def trolley_lines(x: Inputs, view: str, haul: float, year: int, left: float, power: dict) -> dict | None:
+    """Overhead lines on the main ramps, with the trucks fitted to use them."""
+    t, life = x.v["trolley"], min(x.v["haul_truck_life"], left)
+    r = x.rate(view, "major")
+    if life < 5:
+        return None
+    pv, ml = factor(r, life), haul * t["fuel_replaced"]["central"]
+    gwh = ml * t["kwh_per_litre"]
+    out = {"site_works": -ml / t["ml_per_km"] * t["per_km"], "diesel": ml * x.diesel(view, False) * pv,
+           "power": -gwh * power["price"] / 1000 * pv}
+    return tidy(out, ml, gwh, 0.0, year, life, r, x, power)
+
+
+def fixed_option(x: Inputs, view: str, ml: float, year: int, left: float, power: dict) -> dict | None:
+    """Generators and pumps moved to grid power, or to solar, wind and batteries on site."""
+    f, life = x.v["fixed_plant"], min(x.v["fixed_plant"]["life"], left)
+    r = x.rate(view, "major")
+    if life < 3 or ml <= 0:
+        return None
+    pv = factor(r, life)
+    gwh = ml * f["kwh_per_litre"]
+    out = {"site_works": -ml * f["capital"], "diesel": ml * x.diesel(view, False) * pv,
+           "power": -gwh * power["price"] / 1000 * pv}
+    return tidy(out, ml, gwh, 0.0, year, life, r, x, power)
+
+
+def clean_fuel(x: Inputs, view: str, ml: float, year: int, left: float) -> dict:
+    """Renewable diesel for litres that are left. Its cost does not depend on the machine."""
+    rd, r = x.v["renewable_diesel"], x.rate(view, "major")
+    life = max(1.0, min(15.0, left))
+    pv = factor(r, life)
+    out = {"diesel": -ml * (rd["price"] - x.v["diesel_price"]["central"]) * pv}
+    return tidy(out, ml, 0.0, 0.0, year, life, r, x, {"ef": {2026: 0.0}, "price": 0.0},
+                keep=x.v["removals"]["never_zero"])
+
+
+def tidy(parts, litres, gwh, n, year, life, r, x, power, keep=0.0) -> dict:
+    pv = factor(r, life)
+    tail = litres * x.tonnes * (1 - keep)                            # thousand tonnes a year
+    made = gwh * mean_ahead(power["ef"], year, life, r)              # GWh x t per MWh = thousand tonnes
+    gain = sum(parts.values())
+    full = {k: parts.get(k, 0.0) for k in PARTS}
+    capital = -(full["machines"] + full["chargers"] + full["site_works"])
+    return full | {"gain": gain, "ml": litres, "gwh": gwh, "n": n, "tail_kt": tail, "net_kt": tail - made,
+                   "years": life, "capital_m": capital, "cost_yearly_m": -gain / pv,
+                   "per_t": -gain / pv / (tail - made) * 1000 if tail - made > 1e-6 else np.nan,
+                   "per_t_tail": -gain / pv / tail * 1000}
+
+
+def envelope(points: list[dict], ceiling: float) -> list[dict]:
+    """The cheapest way to reach each depth of cut. points: options that replace each other, with net_kt and
+    cost_yearly_m. ceiling: cost per tonne above which renewable diesel is used instead. Returns the steps kept,
+    each with the added tonnes and the cost of the step alone."""
+    left = sorted((p for p in points if p["net_kt"] > 1e-6), key=lambda p: p["net_kt"])
+    out, at_t, at_c = [], 0.0, 0.0
+    while True:
+        ahead = [(p["cost_yearly_m"] - at_c) / (p["net_kt"] - at_t) * 1000 for p in left if p["net_kt"] > at_t + 1e-9]
+        go = [p for p in left if p["net_kt"] > at_t + 1e-9]
+        if not go:
+            return out
+        i = int(np.argmin(ahead))
+        # With equal cost, take the deeper cut.
+        best, step = go[i], ahead[i]
+        if step > ceiling:
+            return out
+        out.append(best | {"step_kt": best["net_kt"] - at_t, "step_per_t": step,
+                           "step_cost_m": best["cost_yearly_m"] - at_c})
+        at_t, at_c = best["net_kt"], best["cost_yearly_m"]
+
+
+def carbon_path(p: dict, supply: str, share_now: float | None = None, share_later: float | None = None,
+                later: int = 2030) -> dict:
+    """Tonnes per MWh by year. Grids have a published path. A site with its own station has its fossil
+    rate times the share not met by its wind and solar."""
+    if supply in p["grid"]:
+        return {int(k): float(v) for k, v in p["grid"][supply].items()}
+    base = p["station"][supply]
+    now = 0.0 if share_now is None or np.isnan(share_now) else share_now
+    then = now if share_later is None or np.isnan(share_later) else share_later
+    return {2026: base * (1 - now), later: base * (1 - then)}
+
+
+def site_supply(sites: pd.DataFrame, known: pd.DataFrame, x: Inputs, regions: dict) -> dict:
+    """Power price and emission rate at each site. known: supplies confirmed by a source, by site_id. Others take the
+    grid of their state, or a gas station where the mine is known to be off the grid."""
+    p, price = x.v["power_emissions"], x.v["electricity_price"]
+    k, out = known.set_index("site_id"), {}
+    for r in sites.itertuples():
+        if r.site_id in k.index:
+            q = k.loc[r.site_id]
+            out[r.site_id] = {"supply": q.supply, "price": price[q.price_region]["central"], "found": True,
+                              "ef": carbon_path(p, q.supply, q.share_now, q.share_later,
+                                                int(q.later) if q.later == q.later else 2030)}
+            continue
+        region = regions.get(r.site_id) or p["default_region"][r.state]
+        supply = {"pilbara": "gas", "goldfields": "gas", "swis": "wa_south"}.get(region) or p["default_supply"][r.state]
+        out[r.site_id] = {"supply": supply, "price": price[region]["central"], "found": False,
+                          "ef": carbon_path(p, supply)}
+    return out
+
+
+def clean(x: Inputs, supply: dict) -> dict:
+    """The same site on new wind, solar and batteries for the added load."""
+    c = x.v["clean_power"]
+    return supply | {"price": supply["price"] + c["added_price"]["own" if supply["supply"] in x.v["power_emissions"][
+        "station"] else "grid"], "ef": {2026: c["left"] * supply["ef"][min(supply["ef"])]}}
+
+
+def options(x: Inputs, view: str, w: dict, year: int, power: dict) -> list[dict]:
+    """Every option for one kind of work at one site. w: move, ml, n, left, and for a large mine mineral, support_ml,
+    support_n, site_ml and scale."""
+    best = clean(x, power)
+    if w["move"] == "fixed":
+        got = [("grid", fixed_option(x, view, w["ml"], year, w["left"], power)),
+               ("grid_clean", fixed_option(x, view, w["ml"], year, w["left"], best))]
+    elif w["move"] == "large_mine":
+        a = (w["n"], w["ml"])
+        got = [("hybrid", mine_hybrids(x, view, *a, year, w["left"], power, w["scale"]))]
+        if not w["no_trolley"]:
+            got += [("trolley", trolley_lines(x, view, w["ml"], year, w["left"], power)),
+                    ("trolley_clean", trolley_lines(x, view, w["ml"], year, w["left"], best))]
+        got += [(k, whole_mine(x, view, w["mineral"], *a, w["support_ml"], w["support_n"], w["site_ml"], year,
+                               w["left"], q, w["scale"])) for k, q in (("convert", power), ("convert_clean", best))]
+    else:
+        got = [("hybrid", machine_option(x, view, w["move"], "hybrid", w["n"], w["ml"], year, w["left"], power)),
+               ("battery", machine_option(x, view, w["move"], "battery", w["n"], w["ml"], year, w["left"], power)),
+               ("battery_clean", machine_option(x, view, w["move"], "battery", w["n"], w["ml"], year, w["left"], best))]
+    return [q | {"option": k} for k, q in got if q is not None]
+
+
+def curve(x: Inputs, view: str, w: dict, year: int, power: dict) -> tuple[list[dict], list[dict]]:
+    """Every option at one site for one kind of work, and the steps its cost curve keeps. The last step puts
+    renewable diesel in the litres that are left."""
+    every = options(x, view, w, year, power)
+    fuel = w["ml"] + w.get("support_ml", 0.0)
+    rd = clean_fuel(x, view, fuel, year, w["left"]) | {"option": "renewable_diesel"}
+    steps = envelope(every, rd["per_t"])
+    left = fuel - (steps[-1]["ml"] if steps else 0.0)
+    if left > 1e-9:
+        last = clean_fuel(x, view, left, year, w["left"]) | {"option": "renewable_diesel"}
+        steps.append(last | {"step_kt": last["net_kt"], "step_per_t": last["per_t"],
+                             "step_cost_m": last["cost_yearly_m"]})
+    return [*every, rd], steps
+
+
+def table(work: pd.DataFrame, supply: dict, x: Inputs, years: list[int], views=VIEWS) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """work: one row for each site and kind of work, with ml, n and last_year. A site that shuts within
+    three years of the start gets renewable diesel only."""
+    every, steps = [], []
+    for r in work.to_dict("records"):
+        for y in years:
+            w = r | {"left": float(r["last_year"] - y + 1)}
+            if w["left"] < 1:
+                continue
+            for view in views:
+                a, b = curve(x, view, w, y, supply[r["site_id"]])
+                key = {"site_id": r["site_id"], "move": r["move"], "year": y, "view": view}
+                every += [key | q for q in a]
+                steps += [key | {"step": i, "left": w["left"], **{k: q[k] for k in (
+                    "option", "step_kt", "step_per_t", "step_cost_m", "net_kt", "ml", "n", "capital_m", "gwh")}}
+                    for i, q in enumerate(b)]
+    return pd.DataFrame(every), pd.DataFrame(steps)
+
+
+def stacked(steps: pd.DataFrame) -> pd.DataFrame:
+    """Steps in order of cost, with running tonnes. Each kind of work's own steps rise in cost, so this
+    never takes a deeper step before the one it builds on."""
+    s = steps.sort_values(["step_per_t", "site_id", "move", "step"], ignore_index=True)
+    s["upto_kt"] = s.step_kt.cumsum()
+    return s
+
+
+def stacked_all(steps: pd.DataFrame) -> pd.DataFrame:
+    return pd.concat([stacked(g) for _, g in steps.groupby(["view", "year"])], ignore_index=True)
+
+
+def work(s: pd.DataFrame, m: pd.DataFrame, fleet: pd.DataFrame, other: pd.DataFrame, last: pd.Series,
+         reg: dict, cfg: dict) -> pd.DataFrame:
+    """One row for each site and kind of work: litres, machines and last year. At a large mine, haul trucks and support
+    machines go together, because the mine converts as a whole. s: from transition.site_groups."""
+    big = set(m.site_id)
+    ml = s.pivot_table(index="site_id", columns="move", values="ml", aggfunc="sum").fillna(0.0)
+    size = fleet[fleet.site_id.isin(big)].pivot_table(index="site_id", columns="type", values="central", aggfunc="sum")
+    count = other.pivot_table(index="site_id", columns="type", values="central", aggfunc="sum").fillna(0.0)
+    surface = set(s.site_id[s.move.isin(cfg["surface_work"])])
+    out = []
+    for r in m.itertuples():
+        a = ml.loc[r.site_id]
+        out.append({"site_id": r.site_id, "move": "large_mine", "ml": a.large_haul, "n": r.central,
+                    "support_ml": a.mine_support, "support_n": size.loc[r.site_id].drop("haul_trucks").sum(),
+                    "site_ml": r.diesel_ml, "mineral": r.mineral, "scale": r.truck_scale,
+                    "no_trolley": r.facility in cfg["no_trolley"]})
+    for r in s.itertuples():
+        if r.move == "large_haul" or (r.move == "mine_support" and r.site_id in big):
+            continue
+        n = 0.0
+        if r.move != "fixed" and r.site_id in count.index:
+            kinds = [k for k in cfg["counts"][r.move] if k in count]
+            if r.move == "yard_handling" and r.site_id in surface:
+                kinds = [k for k in kinds if k != "wheel_loaders"]
+            n = count.loc[r.site_id, kinds].sum()
+        if r.move != "fixed" and n <= 0:                       # litres with no machine count: the usual litres each
+            n = r.ml * 1000 / cfg["litres_each"][r.move]
+        out.append({"site_id": r.site_id, "move": r.move, "ml": r.ml, "n": n})
+    out = pd.DataFrame(out).fillna({"support_ml": 0.0, "support_n": 0.0, "site_ml": 0.0, "scale": 1.0, "mineral": "",
+                                     "no_trolley": True})
+    out["last_year"] = out.site_id.map(last).fillna(cfg["open_until"]).clip(upper=cfg["open_until"])
+    return out
+
+
+def changed(reg: dict, t: dict) -> dict:
+    """A copy of the register with one test's change made."""
+    import copy
+    reg = copy.deepcopy(reg)
+    for k, v in t.get("set", {}).items():
+        if isinstance(v, dict):
+            reg[k]["value"] |= v
+        else:
+            reg[k]["value"] = v
+    for side in ("low", "high"):
+        if side in t:
+            reg[t[side]]["value"]["central"] = reg[t[side]]["value"][side]
+    if t.get("no_lost"):
+        lost = reg["lost_output"]["value"]
+        lost["site_days"] = {k: 0 for k in lost["site_days"]}
+        for q in lost["moves"].values():
+            q["value"] = 0
+    if "power" in t:
+        reg["electricity_price"]["value"] = {k: {q: v * t["power"] for q, v in r.items()}
+                                             for k, r in reg["electricity_price"]["value"].items()}
+    return reg
+
+
+def summary(steps: pd.DataFrame, at: list[float]) -> dict:
+    """Tonnes available at or below each cost, thousand tonnes a year, and the average cost of all but the fuel step."""
+    done = steps[~steps.option.eq("renewable_diesel")]
+    return {f"upto_{int(k)}": steps.step_kt[steps.step_per_t <= k].sum() for k in at} | {
+        "machines_kt": done.step_kt.sum(),
+        "machines_per_t": done.step_cost_m.sum() / max(done.step_kt.sum(), 1e-9) * 1000,
+        "fuel_kt": steps.step_kt.sum() - done.step_kt.sum()}
+
+
+def tests(work_: pd.DataFrame, sites: pd.DataFrame, known: pd.DataFrame, regions: dict, reg: dict, policy: dict,
+          cfg: dict) -> pd.DataFrame:
+    """The curve with each input changed alone, economy view, main year."""
+    rows = []
+    for k, t in {"central": {"name": "Central settings"}, **cfg["tests"]}.items():
+        x = Inputs(changed(reg, t), policy)
+        got = table(work_, site_supply(sites, known, x, regions), x, [cfg["main_year"]], ("economy",))[1]
+        rows.append({"test": k, "name": t["name"], **summary(got, cfg["at"])})
+    return pd.DataFrame(rows)

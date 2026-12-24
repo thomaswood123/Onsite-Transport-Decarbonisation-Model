@@ -21,6 +21,7 @@
     <button class="ot-tab" role="tab" data-page="paths" aria-selected="false" aria-controls="paths">Paths to 2050</button>
     <button class="ot-tab" role="tab" data-page="netzero" aria-selected="false" aria-controls="netzero">Reaching net zero</button>
     <button class="ot-tab" role="tab" data-page="firms" aria-selected="false" aria-controls="firms">By company</button>
+    <button class="ot-tab" role="tab" data-page="macc" aria-selected="false" aria-controls="macc">Cost of cutting</button>
     <button class="ot-tab" role="tab" data-page="types" aria-selected="false" aria-controls="types">Vehicle types</button>
     <button class="ot-tab" role="tab" data-page="checks" aria-selected="false" aria-controls="checks">Reconciliation</button>
     <button class="ot-tab" role="tab" data-page="evidence" aria-selected="false" aria-controls="evidence">Evidence</button>
@@ -453,6 +454,87 @@
       </div>
     </div>
   </section>
+
+  <section class="ot-page" id="macc" hidden>
+    <div class="ot-body ot-stack">
+      <div>
+        <h1>What it costs to cut transport emissions, site by site</h1>
+        <p>Every option at each named site is set against carrying on with diesel, over the shorter of the machine's life and the years the site has left. Tonnes are what engines stop emitting, less what is emitted to make the power. Options for the same work replace each other, so the curve shows the cheapest way to each depth of cut and the cost of each further step.</p>
+        <div class="ot-filters">
+          <label class="ot-field">Change made in <select class="dash-select" id="macc-year" aria-label="Year of change"><option>2030</option><option selected>2035</option><option>2040</option></select></label>
+          <label class="ot-field">Cost to <select class="dash-select" id="macc-view" aria-label="Whose cost"><option value="economy">The economy</option><option value="owner">The owner</option></select></label>
+        </div>
+      </div>
+      <div class="ot-kpis" style="margin:0" data-draw="macc-kpis"></div>
+      <div class="ot-card" id="macc-curve-card" data-embeddable>
+        <h2>All named sites</h2>
+        <p class="ot-muted ot-small" data-draw="macc-says"></p>
+        <div class="ot-chart" data-draw="macc-chart" data-source="macc_curve"></div>
+        <p class="ot-muted ot-small ot-after">Each block is one step at one site: its width is tonnes a year and its height is cost a tonne. Costs below &minus;$400 are drawn at &minus;$400. A cost below zero means the model saves money. Few owners have taken those steps, so treat them as untested, or as having costs the model does not see. No carbon price is included. Making the fuel or building the machines is left out.</p>
+      </div>
+      <div class="ot-card" id="macc-site" data-embeddable>
+        <label class="ot-field">Site <select class="dash-select" id="macc-pick" aria-label="Site" style="width:fit-content;max-width:100%"></select></label>
+        <h2 data-draw="macc-site-title" style="margin-top:var(--cds-gap-md)">Chosen site</h2>
+        <p data-draw="macc-site-says"></p>
+        <div class="ot-chart" data-draw="macc-site-chart" data-source="macc_curve"></div>
+        <div class="ot-scroll"><table class="ot-table" data-source="macc_curve">
+          <thead><tr><th data-field="option">Step</th><th data-field="move">Work</th><th class="n" data-field="kt">Tonnes cut, thousand a year</th><th class="n" data-field="per_t">Cost, $ a tonne</th><th class="n" data-field="cost_m">Cost, $ million a year</th><th class="n" data-field="capital_m">Money up front, $ million</th><th class="n" data-field="ml">Diesel replaced, ML</th><th class="n" data-field="gwh">Power used, GWh</th></tr></thead>
+          <tbody data-draw="macc-site-rows"></tbody></table></div>
+        <p class="ot-muted ot-small ot-after">Tonnes and cost are for each added step. Money up front, diesel and power are for the option in full, which takes the place of the step before it.</p>
+        <h3>Every option compared, <span data-draw="fact" data-key="k_year" data-fmt="year">2035</span></h3>
+        <p class="ot-muted ot-small" data-draw="macc-options-note"></p>
+        <div class="ot-scroll"><table class="ot-table" data-source="macc_options">
+          <thead><tr><th data-field="option">Option</th><th data-field="move">Work</th><th class="n" data-field="per_t">$ a tonne</th><th class="n" data-field="net_kt">Net cut, kt</th><th class="n" data-field="tail_kt">Engine cut, kt</th><th class="n" data-field="years">Years</th><th class="n" data-field="machines">Machines</th><th class="n" data-field="chargers">Chargers</th><th class="n" data-field="site_works">Site works</th><th class="n" data-field="early">Early sale</th><th class="n" data-field="lost_output">Lost output</th><th class="n" data-field="upkeep">Upkeep</th><th class="n" data-field="diesel">Fuel</th><th class="n" data-field="power">Power</th></tr></thead>
+          <tbody data-draw="macc-option-rows"></tbody></table></div>
+        <h3>What sources say about power, haulage and emission projects</h3>
+        <p class="ot-muted ot-small" data-draw="macc-facts-note"></p>
+        <div class="ot-scroll" style="max-height:480px;overflow-y:auto"><table class="ot-table" data-source="site_facts">
+          <thead><tr><th data-field="topic">Topic</th><th data-field="amount">Figure</th><th data-field="detail">Detail</th><th data-field="who">With</th><th data-field="status">Status</th><th data-field="year">When</th><th data-field="source_name">Source</th></tr></thead>
+          <tbody data-draw="macc-fact-rows"></tbody></table></div>
+      </div>
+      <div class="ot-card" id="macc-power" data-embeddable>
+        <h2>How sites are powered</h2>
+        <p><span data-draw="fact" data-key="e_power_sites" data-fmt="int">&mdash;</span> sites have a sourced power supply, and <span data-draw="fact" data-key="e_contracts" data-fmt="int">&mdash;</span> of them a contract with an outside supplier. No contract price is public. Select a site to see it above.</p>
+        <div class="ot-scroll" style="max-height:480px;overflow-y:auto"><table class="ot-table" data-source="macc_power" data-row-key="site_id">
+          <thead><tr><th data-field="facility">Site</th><th data-field="supply">Supply</th><th class="n" data-field="share_now">Wind and solar now</th><th class="n" data-field="share_later">By 2030</th><th class="n" data-field="solar">Solar, MW</th><th class="n" data-field="wind">Wind, MW</th><th class="n" data-field="battery">Battery, MW</th><th class="n" data-field="gas_generation">Gas, MW</th><th class="n" data-field="diesel_generation">Diesel, MW</th><th class="n" data-field="ef_now">t a MWh, 2026</th><th class="n" data-field="ef_2035">2035</th><th data-field="contract">Contract</th><th data-field="note">Note</th></tr></thead>
+          <tbody data-draw="macc-power-rows"></tbody></table></div>
+        <p class="ot-muted ot-small ot-after">MW are the largest running figure found, and a farm that serves several sites is on each of their rows, so do not add them up. A blank means nothing was found, not that there is none. Contracts for wind and solar power from the grid do not change the tonnes here, because they were sized for today's use and not for charging.</p>
+      </div>
+      <div class="ot-card" id="macc-sites" data-embeddable>
+        <h2>Every site, largest cut first</h2>
+        <div class="ot-scroll" style="max-height:560px;overflow-y:auto"><table class="ot-table" data-source="macc_sites" data-row-key="site_id">
+          <thead><tr><th data-field="asset">Site</th><th class="n" data-field="ml">Diesel, ML a year</th><th data-field="main">Largest step without renewable diesel</th><th class="n" data-field="main_per_t">Its cost, $ a tonne</th><th class="n" data-field="kt_0">Cut at no cost, kt</th><th class="n" data-field="kt_100">Up to $100</th><th class="n" data-field="kt_200">Up to $200</th><th class="n" data-field="kt_all">All, with renewable diesel</th><th class="n" data-field="capital_m">Money up front, $ million</th><th class="n" data-field="left">Years left in 2035</th><th data-field="supply">Power</th></tr></thead>
+          <tbody data-draw="macc-site-list"></tbody></table></div>
+        <p class="ot-muted ot-small ot-after">Changes made in 2035, cost to the economy. &ldquo;Assumed&rdquo; under Power means no source was found and the state's usual supply is used.</p>
+      </div>
+      <div class="ot-two">
+        <div class="ot-card" id="macc-tests" data-embeddable>
+          <h2>What moves the answer</h2>
+          <p class="ot-muted ot-small">Million tonnes a year that can be cut in 2035 at or below each cost, with one input changed at a time.</p>
+          <div class="ot-scroll"><table class="ot-table" data-source="macc_tests" data-row-key="test">
+            <thead><tr><th data-field="name">Input</th><th class="n" data-field="upto_0">$0</th><th class="n" data-field="upto_100">$100</th><th class="n" data-field="upto_200">$200</th><th class="n" data-field="upto_400">$400</th></tr></thead>
+            <tbody data-draw="macc-test-rows"></tbody></table></div>
+        </div>
+        <div class="ot-card" id="macc-limits" data-embeddable>
+          <h2>Read this before using a figure</h2>
+          <ul>
+            <li>Battery haul trucks have run for months, not years, outside China. Their price, upkeep and days of lost output are all low confidence.</li>
+            <li>Costs for large mines use one price per tonne of truck payload, scaled where the truck size is known.</li>
+            <li>Overhead lines use the cost of a Swedish mine. A first line in Canada cost about four times more for each kilometre.</li>
+            <li>The curve is not a timetable. Slow, costly steps such as converting a mine may need to start before cheaper ones.</li>
+            <li>Steps do not allow for limits on the supply of trucks, fuel or grid connections. The Paths to 2050 tab does.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ot-card" id="macc-trucks" data-embeddable>
+        <h2>Haul trucks found at each large mine</h2>
+        <p><span data-draw="fact" data-key="f_counts" data-fmt="int">&mdash;</span> of <span data-draw="fact" data-key="f_mines" data-fmt="int">&mdash;</span> large open cuts now use a published count or a plan, and <span data-draw="fact" data-key="f_floors" data-fmt="int">&mdash;</span> more have a published minimum. The rest use a rule of <span data-draw="fact" data-key="f_rule" data-fmt="d2">&mdash;</span> ML of site diesel for each truck, from <span data-draw="fact" data-key="f_rule_mines" data-fmt="int">&mdash;</span> mines that range from <span data-draw="fact" data-key="f_rule_low" data-fmt="d2">&mdash;</span> to <span data-draw="fact" data-key="f_rule_high" data-fmt="d2">&mdash;</span>.</p>
+        <div class="ot-scroll" style="max-height:480px;overflow-y:auto"><table class="ot-table" data-source="trucks_found" data-row-key="site_id">
+          <thead><tr><th data-field="facility">Mine</th><th class="n" data-field="found">Found</th><th data-field="basis">Kind of source</th><th data-field="date">Date</th><th class="n" data-field="used">Used here</th><th class="n" data-field="rule">Rule alone</th><th data-field="note">Note</th></tr></thead>
+          <tbody data-draw="macc-truck-rows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
   <section class="ot-page" id="types" hidden>
     <div class="ot-stack">
       <div class="ot-card" id="fleet-card" data-embeddable>
@@ -643,6 +725,16 @@
         <h2>At <span data-draw="fact" data-key="p_power_2040" data-fmt="int">—</span> of <span data-draw="fact" data-key="p_power_known_2040" data-fmt="int">—</span> sites, charging in 2040 could use more power than the site does now</h2>
         <p>That is on current settings, at sites where KILN gives an electricity figure and charging is over 1 GWh. These are the first places to check for grid headroom.</p>
         <p class="ot-tag">Low confidence. KILN electricity is itself estimated at most mines.</p>
+      </article>
+      <article class="ot-card" id="i-macc" data-embeddable>
+        <h2>About <span data-draw="fact" data-key="k_upto_value" data-fmt="d1">&mdash;</span> Mt a year could be cut at named sites in 2035 for less than the official value of a tonne</h2>
+        <p>That is out of <span data-draw="fact" data-key="k_all_mt" data-fmt="d1">&mdash;</span> Mt, against a value of $<span data-draw="fact" data-key="k_value_2035" data-fmt="int">&mdash;</span> a tonne. Renewable diesel costs about $<span data-draw="fact" data-key="k_fuel_per_t" data-fmt="int">&mdash;</span> a tonne and would have to carry <span data-draw="fact" data-key="k_fuel_mt" data-fmt="d1">&mdash;</span> Mt. If diesel is $1.55 a litre and not $1.85, the cut at up to $200 a tonne falls from <span data-draw="fact" data-key="k_central_200" data-fmt="d1">&mdash;</span> to <span data-draw="fact" data-key="k_diesel_low_200" data-fmt="d1">&mdash;</span> Mt.</p>
+        <p class="ot-tag">Low confidence. See the Cost of cutting tab.</p>
+      </article>
+      <article class="ot-card" id="i-clean" data-embeddable>
+        <h2>Charging from today's power stations would give back <span data-draw="fact" data-key="k_power_loss" data-fmt="pct">&mdash;</span> of the cut at large mines</h2>
+        <p>That is the average over <span data-draw="fact" data-key="k_converts" data-fmt="int">&mdash;</span> mines converted in 2035 on the power each site is expected to have. The loss is largest where a mine runs its own gas station. In the cost curve, new wind and solar is worth paying for at most of them.</p>
+        <p class="ot-tag">Medium confidence. Power supply is sourced at <span data-draw="fact" data-key="e_power_sites" data-fmt="int">&mdash;</span> sites.</p>
       </article>
       <article class="ot-card" id="i-hybrid" data-embeddable>
         <h2>A hybrid can be a bridge or a detour</h2>

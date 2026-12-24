@@ -54,6 +54,11 @@ Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-46 | SERVO rerun, 24 Dec 2026 | 00_raw/servo/national_classes.parquet, national_years.parquet | Run on a copy of SERVO with new truck prices and ages, 8 scenarios. Tom's run is kept as national_*_2026-12-22.parquet |
 | D-47 | What each company needs to do | 03_outputs/dashboard/co_totals.json, co_assets.json, co_machines.json | Model output: step, year, machines, power, fuel and cost by site and company |
 | D-48 | Emissions by kind of work at each site; mine conversion years | 02_processed/paths_site_moves.parquet, mines_starts.csv | Model output for current settings and the net zero package |
+| D-49 | Power, contract, haulage and emission project facts by site | 01_evidence/site_energy_evidence.csv | 1,106 rows at 129 sites, each with a link, status and confidence. Shared stations and farms repeat, so do not add rows |
+| D-50 | Power supply at each site, in brief | 01_evidence/site_power.csv | 76 sites. Wind and solar shares marked as judgement in the notes are Claude's |
+| D-51 | Diesel burnt in generators | 01_evidence/fixed_diesel.csv | Five sites |
+| D-52 | Haul truck payload | 01_evidence/truck_size.csv | 17 large mines |
+| D-53 | Abatement cost by site and option | 02_processed/macc_options.csv, macc_steps.csv, macc_power.csv, macc_tests.csv | Model output |
 
 ## Evidence used
 
@@ -108,6 +113,12 @@ Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | E-47 | NSW Environment Protection Authority, coal mine diesel study, 2014: https://www.epa.nsw.gov.au/sites/default/files/140075coalminestudy.pdf | Diesel by machine at 58 coal mines in 2012 (Tables 7-10 and 7-27) |
 | E-48 | Australia's report to the UN, December 2026: https://unfccc.int/sites/default/files/resource/Australias%20BTR2NC9%20FINAL%20DEC%2021122026.pdf | Mining and truck emissions to 2040 |
 | E-49 | ACCC weekly fuel reports and BP terminal gate prices, 2026 | Diesel before, during and after the 2026 price shock |
+| E-50 | Bulga 2024 review, Warkworth 2020 plan, Fortescue 2026 report, Foxleigh owner's slides (August 2026), Wilpinjong technical report | Whole truck fleets, each read twice |
+| E-51 | Rio Tinto Pilbara technical report, October 2021, Table 13:3 | 454 haul trucks and the mix of other machines |
+| E-52 | ABC News, 3 August 2026: https://www.abc.net.au/news/2026-08-03/goldfields-esperance-and-mid-west-wa-local-news-briefing/106989732 | Super Pit, 63 trucks and life to 2050 |
+| E-53 | Clean Energy Regulator list of accredited power stations: https://cer.gov.au/document/historical-accredited-power-stations-and-projects | Wind, solar and mine gas stations at sites |
+| E-54 | National Greenhouse Accounts Factors 2026, and DCCEEW emissions projections 2025 as quoted by Santos for Roma phase 8B | Emissions from grid power |
+| E-55 | Energy ministers' value of emissions reduction, through the Australian Energy Market Commission | Line on the cost curve |
 
 ## Needed
 
@@ -150,6 +161,11 @@ Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-39 | Pilbara power price from the regulator | The one high-effect input still resting on a consultant | Searched twice, not found. A Clean Energy Finance Corporation report gives a rough A$220 | Still open |
 | R-40 | Life of each Rio Tinto Pilbara mine | Hope Downs, Tom Price, Marandoo, Paraburdoo and Gudai-Darri still use the iron ore average | Only group reserves are published | To ask |
 | R-41 | Queensland closure plans for Jellinbah, Foxleigh, Baralaba, Kestrel, Drake, Jax, Byerwen, Callide and Blair Athol | No end date found | Queensland public register, by hand | To get |
+| R-42 | Fleet lists for BHP, Rio Tinto and the large Queensland coal mines | 51 large mines still use the rule | See docs/DOWNLOADS.md, priority 1 | To get |
+| R-43 | Diesel burnt for power at Weipa, Gove, Groote Eylandt, Onslow and Binduli | Their machines are probably overstated | Company reports, NT and WA licences | To find |
+| R-44 | Electricity at Iron Bridge, Gruyere, Pilgangoora, Gudai-Darri, Ravensworth, Boddington, Weipa, Gove and Groote Eylandt | KILN looks too low | KILN owner | To ask |
+| R-45 | Grid emission factors by state to 2040, Appendix D of the emissions projections | Four grids rest on judgement | https://www.dcceew.gov.au/sites/default/files/documents/australias-emissions-projections-2025.pdf | To get |
+| R-46 | Price of electric excavators, battery loaders and battery locomotives against diesel | No price was found, so the curve uses judgement | Dealer quotes | To ask |
 | R-21 | Fleet counts at factories, waste sites and feedlots | None held, so those rules are untested | Company sources | To find |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.

@@ -1,6 +1,26 @@
 # Files to download
 
-Updated 24 December 2026. Keep the original file names. Links marked * were found in a search and have not been opened.
+Updated 25 December 2026. Keep the original file names. Links marked * were found in a search and have not been opened.
+
+## New on 25 December: fleet tables and power facts
+
+These are the documents most likely to replace a modelled fleet with a real one. Largest diesel use first. Save to 00_raw/fleet_documents unless shown.
+
+| File | Mines | Look for | Link |
+|---|---|---|---|
+| South Flank public environmental review, May 2017 | Mining Area C | Machine list, haul distances | https://www.epa.wa.gov.au/sites/default/files/PER_documentation/FINAL%20Mining%20Area%20C%20Southern%20Flank%20PER%20May%202017.pdf * |
+| Western Ridge air quality modelling, Appendix F | Newman | Truck and dozer hours | https://www.epa.wa.gov.au/sites/default/files/Referral_Documentation/Appendix%2017%20-%20Western%20Ridge%20Air%20Quality%20Modelling.pdf |
+| Red Hill impact statement, Appendix M (noise) | Goonyella Broadmeadow | Fleet by scenario | https://statedevelopment.qld.gov.au/coordinator-general/assessments-and-approvals/coordinated-projects/completed-projects/red-hill-mining-lease-project/eis-documents |
+| Hail Creek amendment, Appendix F, Figure 12 | Hail Creek | Equipment hours by type, printed as a chart | https://environment.desi.qld.gov.au/__data/assets/pdf_file/0027/336852/a-ea-amd-100576264-appendix-f.pdf |
+| Brockman dust assessment, Appendix D | Brockman 2 and 4 | Truck activity | https://www.epa.wa.gov.au/sites/default/files/PER_documentation2/G1_RTIO-HSE-0357302%20ETA%2C%202021.%20Brockman%20Syncline%20Proposal%20Dust%20Assessment.pdf |
+| Lake Vermont air quality appendix, pages 77 to 90 | Lake Vermont | Diesel by year, Table C3 | https://jellinbah.com.au/wp-content/uploads/Appendix-L-BBC_Air-Quality-and-Greenhouse-Gas-Assessment.pdf |
+| Mt Owen 2022 review, last third | Mt Owen | Fleet table | https://www.glencore.com.au/.rest/api/v1/documents/5be26337fd702c2d67d30e885d615b9f/2022+Annual+review+-+Main+report.pdf |
+| Ravensworth 2023 review, after the first third | Ravensworth | Fleet table | https://minedocs.com/27/Ravensworth-AREV-2023.pdf |
+| Isaac Downs Extension noise assessment | Isaac Plains | Plant by year | https://stanmore.au/wp-content/uploads/2026/08/Appendix-V-Noise-and-Vibration-Assessment.pdf * |
+| Myara region noise assessment | Huntly | Current fleet | https://epa.wa.gov.au/sites/default/files/PER_documentation2/Appendix%2063%20-%20Noise%20Impact%20Assessment%20-%20Myara%20Mine%20Region.pdf * |
+| MinRes 2026 sustainability data tables | Onslow, Wodgina, Mt Marion | Diesel and power by site | On the MinRes investor page; it blocks automated reading |
+| Australia's emissions projections 2025, Appendix D (save to 00_raw/government) | All | Grid emission factors by state to 2040 | https://www.dcceew.gov.au/sites/default/files/documents/australias-emissions-projections-2025.pdf |
+| Accredited power stations, full list (save to 00_raw/energy_statistics) | All | Wind, solar and mine gas by station | https://cer.gov.au/document/historical-accredited-power-stations-and-projects |
 
 ## Priority 1: would change results most
 

@@ -2,6 +2,7 @@
 draws: 2000
 start: 2026
 end: 2050
+price_payload_t: 240     # truck size that the prices in OT-020 and OT-021 are for
 compare_year: 2035      # year of the business case shown for each mine
 # Who owns whom. Owner names in the regulator's table are matched on these words. Ownership is from
 # general knowledge and has not been checked against company filings. Where a joint venture is split,

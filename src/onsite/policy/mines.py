@@ -95,8 +95,12 @@ def power_region(row, cfg: dict) -> str:
     return "pilbara" if row.latitude > cfg["pilbara_south_edge"] else "goldfields"
 
 
-def load(proc: Path, cfg: dict, credit: float, cap: float, ends: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """One row per mine with a haul truck count, and the owner table. ends: from closure.table."""
+def load(proc: Path, cfg: dict, credit: float, cap: float, ends: pd.DataFrame,
+         fixed: pd.Series | None = None,
+         size: pd.Series | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """One row per mine with a haul truck count, and the owner table. ends: from closure.table. fixed: share of a
+    site's diesel that generators burn. It is taken off diesel_ml, so what is left is for machines. size: average
+    truck payload in tonnes, by site_id, where known; prices follow it."""
     master = pd.read_csv(proc / "site_master_2024-25.csv")
     f = pd.read_csv(proc / "site_fleet_2024-25.csv")
     f = f[f.type.eq("haul_trucks")][["site_id", "low", "central", "high", "evidence_level"]]
@@ -105,6 +109,10 @@ def load(proc: Path, cfg: dict, credit: float, cap: float, ends: pd.DataFrame) -
              *(n for v in cfg["power"].values() for n in v)]
     if lost := set(named) - set(m.facility):
         raise ValueError(f"mines.yaml names not in the mine list: {lost}")
+    if fixed is not None:
+        m["diesel_ml"] *= 1 - m.site_id.map(fixed).fillna(0.0)
+    known = m.site_id.map(size) if size is not None else pd.Series(np.nan, m.index)
+    m["truck_scale"] = (known / cfg["price_payload_t"]).fillna(1.0)
     groups = group_table(master, cfg, credit, cap)
     over = set(groups.group[groups.over_cap])
     shares = [owner(e, cfg) for e in m.responsible_emitter]
@@ -171,6 +179,9 @@ def settle(m: pd.DataFrame, u: dict | None, register: dict, share: dict, cfg: di
                       else register[a_]["value"][key], name)
          for name, (a_, key, short) in SHARED.items()}
     x["available"] = np.round(x["available"])
+    if "truck_scale" in m:                          # trucks, kits and chargers cost in line with truck size
+        for q in ("diesel_truck", "battery_truck", "kit", "charger"):
+            x[q] = x[q] * m.truck_scale.to_numpy()[None]
 
     def by_mine(table, keys, name):
         t = np.array([[table[q][e] for q in keys] for e in ("low", "central", "high")], float)

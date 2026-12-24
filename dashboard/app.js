@@ -3,7 +3,7 @@ const unpack = {description: 'Turns a table stored by column into rows.', fn: ({
   columns: answer.columns,
   data: answer.cells.map((c) => Object.fromEntries(answer.columns.map((k, i) => [k, c[i]]))),
 })};
-for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet', 'mines_years', 'mines_sites', 'mines_cases', 'paths_groups', 'site_paths', 'coal_mines', 'co_assets', 'co_machines']) dash.loader(id, unpack);
+for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet', 'mines_years', 'mines_sites', 'mines_cases', 'paths_groups', 'site_paths', 'coal_mines', 'co_assets', 'co_machines', 'macc_curve', 'macc_sites', 'macc_options', 'site_facts']) dash.loader(id, unpack);
 
 dash.calc('ranking', {
   title: 'Sites ranked by evidence', description: 'Each site with its two best sources.',
@@ -85,7 +85,7 @@ dash.calc('input_status', {
 // ---------- small helpers ----------
 const F = {
   int: d3.format(',.0f'), pct: (v) => d3.format(Math.abs(v) < 0.1 ? '.1%' : '.0%')(v), d1: d3.format(',.1f'), d2: d3.format(',.2f'),
-  x: (v) => `${d3.format('.1f')(v)} times`,
+  x: (v) => `${d3.format('.1f')(v)} times`, year: (v) => String(v),
 };
 const ok = (...ids) => ids.every((id) => dash.data(id).status === 'ok');
 const el = (tag, props = {}, ...kids) => {
@@ -346,7 +346,7 @@ dash.draw('site-none', (n) => {
   n.textContent = v.length ? '' : s?.kind === 'Store' ? 'Stores do not hold trucks. Select its distribution centre to see them.'
     : s?.rank === 5 ? 'The diesel here most likely runs generators, drilling rigs or ships, so it is not turned into vehicles.' : 'No vehicle estimate for this site.';
 });
-const BASIS = {'A stated': 'Published count', 'B planning document': 'Planning document', 'A derived': 'Worked out from published data',
+const BASIS = {'A stated': 'Published count', 'B planning document': 'Planning document', 'A derived': 'Worked out from published data', 'B derived': 'Worked out from published data',
   'A stated minimum': 'Published minimum', 'A company fleet': 'Published for the whole company', 'E indicative': 'Indicative',
   'E indicative, stated minimum': 'Indicative, above a published minimum', 'D modelled': 'Modelled', 'D modelled, stated minimum': 'Modelled, above a published minimum'};
 dash.draw('site-fleet', (n) => {
@@ -1159,6 +1159,10 @@ dash.draw('firm-site-says', (n) => {
   const shut = r.last_year ? ` The model has it closing around ${Math.round(r.last_year)}, ${r.last_known ? 'from published dates or reserves' : 'which is an estimate'}.` : '';
   const now = r.now_chance === null ? '' : ` On current settings the chance it converts by 2050 is ${d3.format('.0%')(r.now_chance)}.`;
   n.textContent = `${r.action}${r.by && r.converts ? `, with ${Math.round(r.by)} the middle year` : r.by && !r.last_year ? `. From ${Math.round(r.by)} that applies to all work a battery can do` : ''}.${shut}${now}`;
+  if (maccSites().some((q) => q.site_id === r.site_id)) {
+    const b = el('button', {class: 'ot-btn', type: 'button', text: 'See the cost of each option here'});
+    b.addEventListener('click', () => { open('macc'); goSite(r.site_id, true); }); n.append(' ', b);
+  }
 });
 dash.draw('firm-machine-rows', (n) => {
   const id = assetNow()?.site_id, rows = ok('co_machines') ? dash.data('co_machines').data.filter((r) => r.site_id === id) : [];
@@ -1175,6 +1179,108 @@ dash.draw('firm-all-rows', (n) => n.replaceChildren(...firmTotals().map((r) => {
   tr.addEventListener('click', go); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
   return tr;
 })));
+
+// ---------- cost of cutting ----------
+const KINDS = [['Hybrid machines', ['hybrid']], ['Battery machines, whole mines and overhead lines', ['battery', 'battery_clean', 'convert', 'convert_clean', 'trolley', 'trolley_clean']], ['Power for generators and pumps', ['grid', 'grid_clean']], ['Renewable diesel', ['renewable_diesel']]];
+const kindOf = (o) => KINDS.findIndex(([, k]) => k.includes(o));
+const kindInk = (i) => [dash.colors[1], dash.colors[0], dash.colors[2], 'var(--cds-chart-muted)'][i];
+const maccYear = document.querySelector('#macc-year'), maccView = document.querySelector('#macc-view'), maccPick = document.querySelector('#macc-pick');
+const maccSites = () => (ok('macc_sites') ? dash.data('macc_sites').data : []);
+const maccName = (k) => dash.data('macc_names').data?.find((r) => r.key === k)?.name ?? k;
+let maccSite = 'SG25-062';
+const maccNow = () => maccSites().find((r) => r.site_id === maccSite) ?? maccSites()[0];
+const maccSteps = (site) => (ok('macc_curve') ? dash.data('macc_curve').data.filter((r) => String(r.year) === maccYear.value && r.view === maccView.value && (site === undefined || r.site === site)).sort((a, b) => a.per_t - b.per_t) : []);
+const dollars = (v) => (v === null || v === undefined ? DASH : `${v < 0 ? '\u2212' : ''}$${F.int(Math.abs(v))}`);
+const MACC_ALL = ['macc-kpis', 'macc-says', 'macc-chart'], MACC_SITE = ['macc-site-title', 'macc-site-says', 'macc-site-chart', 'macc-site-rows', 'macc-options-note', 'macc-option-rows', 'macc-facts-note', 'macc-fact-rows'];
+const goSite = (id, go) => { maccSite = id; if (maccPick) maccPick.value = id; redraw(MACC_SITE); if (go) document.querySelector('#macc-site').scrollIntoView({block: 'start'}); };
+[maccYear, maccView].forEach((s) => s?.addEventListener('change', () => redraw([...MACC_ALL, ...MACC_SITE])));
+maccPick?.addEventListener('change', () => goSite(maccPick.value));
+dash.onData(() => {
+  if (!maccPick || !ok('macc_sites') || maccPick.options.length) return;
+  maccPick.replaceChildren(...[...maccSites()].sort((a, b) => d3.ascending(a.asset, b.asset)).map((r) => el('option', {value: r.site_id, text: r.asset})));
+  maccPick.value = maccNow().site_id;
+});
+const priceLine = () => (maccView.value === 'owner' ? {v: 88, name: 'Safeguard price ceiling, $88'} : {2030: {v: 105, name: 'Official value of a tonne, $105'}, 2035: {v: 157, name: 'Official value of a tonne, $157'}, 2040: {v: 221, name: 'Official value of a tonne, $221'}}[maccYear.value]);
+const curveChart = (n, rows, label, h = 340) => {
+  const {svg, show, hide, w} = frame(n); let at = 0;
+  const top = Math.min(1000, Math.max(200, d3.max(rows, (r) => r.per_t) * 1.08)), low = Math.max(-400, Math.min(0, d3.min(rows, (r) => r.per_t)));
+  const d = rows.map((r) => { const q = {...r, from: at, to: at + r.kt, h: Math.max(low, Math.min(top, r.per_t))}; at = q.to; return q; }), mega = at > 2000;
+  const x = d3.scaleLinear([0, at], [52, w - 10]), y = d3.scaleLinear([low, top], [h - 34, 12]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', label);
+  for (const t of y.ticks(6)) {
+    svg.append('line').attr('class', 'grid').attr('x1', 52).attr('x2', w - 10).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', 46).attr('y', y(t) + 4).attr('text-anchor', 'end').text(dollars(t));
+  }
+  for (const t of x.ticks(Math.max(3, Math.floor(w / 130)))) svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 16).attr('text-anchor', 'middle').text(mega ? F.d1(t / 1000) : F.int(t));
+  svg.append('text').attr('class', 'm').attr('x', w - 10).attr('y', h - 2).attr('text-anchor', 'end').text(mega ? 'Million tonnes cut a year' : 'Thousand tonnes cut a year');
+  svg.append('g').selectAll('rect').data(d).join('rect').attr('x', (r) => x(r.from)).attr('width', (r) => Math.max(0.4, x(r.to) - x(r.from) - (d.length < 40 ? 1.5 : 0)))
+    .attr('y', (r) => y(Math.max(0, r.h))).attr('height', (r) => Math.max(1, Math.abs(y(r.h) - y(0)))).style('fill', (r) => kindInk(kindOf(r.option)));
+  svg.append('line').attr('x1', 52).attr('x2', w - 10).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+  const p = priceLine();
+  svg.append('line').attr('x1', 52).attr('x2', w - 10).attr('y1', y(p.v)).attr('y2', y(p.v)).style('stroke', 'var(--cds-text-secondary)').style('stroke-dasharray', '4 4');
+  svg.append('text').attr('x', 58).attr('y', y(p.v) - 6).text(p.name);
+  svg.append('rect').attr('width', w).attr('height', h).style('fill', 'transparent').on('pointermove', (e) => {
+    const t = x.invert(d3.pointer(e)[0]), r = d[Math.max(0, Math.min(d.length - 1, d3.bisector((q) => q.to).left(d, t)))];
+    show(e, maccSites()[r.site]?.asset ?? '', `${maccName(r.option)}: ${maccName(r.move).toLowerCase()}`, `${dollars(r.per_t)} a tonne, ${r.kt < 10 ? F.d1(r.kt) : F.int(r.kt)} kt a year`);
+  }).on('pointerleave', hide);
+  n.append(legend(KINDS.map(([t], i) => [t, kindInk(i)]).filter((_, i) => d.some((r) => kindOf(r.option) === i))));
+};
+const under = (rows, v) => d3.sum(rows.filter((r) => r.per_t <= v), (r) => r.kt) / 1000;
+dash.draw('macc-kpis', (n) => {
+  const rows = maccSteps(); if (!rows.length) return failed(n, 'macc_curve');
+  const kpi = (head, value, note) => el('div', {class: 'ot-card'}, el('div', {class: 'ot-muted ot-small', text: head}), el('div', {class: 'ot-kpi', text: value}), el('div', {class: 'ot-muted ot-small', text: note}));
+  const rd = rows.filter((r) => r.option === 'renewable_diesel'), p = priceLine();
+  n.replaceChildren(kpi('At no net cost', `${F.d1(under(rows, 0))} Mt`, 'a year, if the model has every cost'), kpi(`Up to $${p.v} a tonne`, `${F.d1(under(rows, p.v))} Mt`, 'a year in all'),
+    kpi('Up to $200 a tonne', `${F.d1(under(rows, 200))} Mt`, 'a year in all'), kpi('Everything', `${F.d1(under(rows, Infinity))} Mt`, `a year, with ${F.d1(d3.sum(rd, (r) => r.kt) / 1000)} Mt from renewable diesel`),
+    kpi('Renewable diesel', `$${F.int(d3.median(rd, (r) => r.per_t))}`, 'a tonne, at $3.50 a litre'));
+});
+dash.draw('macc-says', (n) => {
+  const rows = maccSteps(); if (!rows.length) return;
+  n.textContent = `${plural(new Set(rows.map((r) => r.site)).size, 'site')} that burn 1 ML of diesel a year or more, and still run in ${maccYear.value}. ${maccView.value === 'economy' ? 'Cost to the economy uses a 7% rate and leaves out fuel tax and credits.' : 'Cost to the owner uses the return each kind of owner needs, about 10 to 14%, and diesel after tax credits.'}`;
+});
+dash.draw('macc-chart', (n) => {
+  const rows = maccSteps(); if (!rows.length) return failed(n, 'macc_curve');
+  curveChart(n, rows, `Cost curve for all named sites. ${F.d1(under(rows, 0))} million tonnes at no net cost, ${F.d1(under(rows, 200))} at up to $200 a tonne and ${F.d1(under(rows, Infinity))} in all.`);
+});
+dash.draw('macc-site-title', (n) => { n.textContent = maccNow()?.asset ?? 'Chosen site'; });
+dash.draw('macc-site-says', (n) => {
+  const r = maccNow(); if (!r) return;
+  const w = ok('macc_power') ? dash.data('macc_power').data.find((q) => q.site_id === r.site_id) : null;
+  const mix = w?.share_now > 0 ? `, with about ${F.pct(w.share_now)} from wind and solar now` : '';
+  const later = w?.share_later > (w?.share_now ?? 0) ? `${mix ? ' and' : ', with'} ${F.pct(w.share_later)}${mix ? '' : ' from wind and solar'} expected by 2030` : '';
+  const last = r.left >= 35 ? 'No end date is in the model.' : r.left > 0 ? `The model has it running for about ${plural(Math.round(r.left), 'year')} from 2035.` : 'The model has it shut by 2035, so choose 2030 above to see its options.';
+  n.textContent = `Burns ${F.d1(r.ml)} ML of diesel a year in vehicles and plant. ${last} Power: ${r.supply.toLowerCase()}${r.found ? '' : ' (assumed, no source found)'}${mix}${later}.${w?.contract ? ` Contract: ${w.contract}.` : ''}${w?.note ? ` ${w.note}.` : ''}`;
+});
+dash.draw('macc-site-chart', (n) => {
+  const r = maccNow(); if (!r) return failed(n, 'macc_sites');
+  const rows = maccSteps(maccSites().indexOf(r));
+  if (!rows.length) return n.replaceChildren(el('p', {class: 'ot-muted', text: `Nothing to show for ${maccYear.value}: the model has this site shut by then. Choose an earlier year.`}));
+  curveChart(n, rows, `Cost curve for ${r.asset}`, 240);
+});
+dash.draw('macc-site-rows', (n) => {
+  const r = maccNow(); if (!r) return;
+  n.replaceChildren(...maccSteps(maccSites().indexOf(r)).map((s) => el('tr', {}, td(maccName(s.option)), td(maccName(s.move)), td(F.d1(s.kt), 'n'), td(dollars(s.per_t), 'n'), td(F.d1(s.cost_m), 'n'), td(s.capital_m > 0 ? F.int(s.capital_m) : DASH, 'n'), td(F.d1(s.ml), 'n'), td(s.gwh > 0 ? F.int(s.gwh) : DASH, 'n'))));
+});
+const maccOptions = () => { const r = maccNow(), i = maccSites().indexOf(r); return ok('macc_options') ? dash.data('macc_options').data.filter((o) => o.site === i) : []; };
+dash.draw('macc-options-note', (n) => { n.textContent = maccOptions().length ? 'Cost to the economy, $ million over the years shown, in today\u2019s value. A minus sign is a saving. Options for the same work are alternatives and do not add up.' : 'Listed only for sites that burn 5 ML a year or more and still run in 2035.'; });
+dash.draw('macc-option-rows', (n) => {
+  const cell = (v) => td(Math.abs(v) < 0.05 ? DASH : `${v < 0 ? '\u2212' : ''}${F.d1(Math.abs(v))}`, 'n');
+  n.replaceChildren(...maccOptions().map((o) => el('tr', {}, td(maccName(o.option)), td(maccName(o.move)), td(dollars(o.per_t), 'n'), td(F.d1(o.net_kt), 'n'), td(F.d1(o.tail_kt), 'n'), td(F.int(o.years), 'n'),
+    ...['machines', 'chargers', 'site_works', 'early', 'lost_output', 'upkeep', 'diesel', 'power'].map((k) => cell(o[k])))));
+});
+const maccFacts = () => (ok('site_facts') ? dash.data('site_facts').data.filter((f) => f.site_id === maccNow()?.site_id) : []);
+dash.draw('macc-facts-note', (n) => { const k = maccFacts().length; n.textContent = k ? `${plural(k, 'fact')}, read in December 2026. Figures for a whole network or company are marked in the detail. Check a figure against its source before quoting it.` : 'Nothing has been found for this site yet.'; });
+dash.draw('macc-fact-rows', (n) => n.replaceChildren(...maccFacts().map((f) => el('tr', {}, td(f.topic), td(f.amount || DASH), td(f.detail ?? '', 'ot-wide'), td(f.who ?? ''), td(sentence((f.status ?? '').replace(/_/g, ' '))), td(f.year ?? ''),
+  el('td', {}, el('a', {href: f.url, target: '_blank', rel: 'noopener', text: f.source_name ?? 'Link'}))))));
+const siteRow = (r, id, cells) => { const has = maccSites().some((q) => q.site_id === id), tr = el('tr', {'data-key': enc(id), ...(has ? {class: 'ot-pick', tabindex: '0'} : {})}, ...cells);
+  if (has) { tr.addEventListener('click', () => goSite(id, true)); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') goSite(id, true); }); } return tr; };
+dash.draw('macc-power-rows', (n) => { if (!ok('macc_power', 'macc_sites')) return failed(n, 'macc_power');
+  n.replaceChildren(...dash.data('macc_power').data.map((r) => siteRow(r, r.site_id, [td(r.facility), td(r.supply), td(num(r.share_now, F.pct), 'n'), td(num(r.share_later, F.pct), 'n'), ...['solar', 'wind', 'battery', 'gas_generation', 'diesel_generation'].map((k) => td(num(r[k]), 'n')),
+    td(num(r.ef_now, F.d2), 'n'), td(num(r.ef_2035, F.d2), 'n'), td(r.contract ?? '', 'ot-wide'), td(r.note ?? '', 'ot-wide')]))); });
+dash.draw('macc-site-list', (n) => { if (!ok('macc_sites')) return failed(n, 'macc_sites');
+  n.replaceChildren(...maccSites().map((r) => siteRow(r, r.site_id, [td(r.asset), td(F.d1(r.ml), 'n'), td(r.main ?? DASH, 'ot-wide'), td(dollars(r.main_per_t), 'n'), ...['kt_0', 'kt_100', 'kt_200', 'kt_all'].map((k) => td(num(r[k]), 'n')), td(r.capital_m > 0 ? F.int(r.capital_m) : DASH, 'n'), td(r.left >= 35 ? DASH : r.left > 0 ? F.int(r.left) : 'Shut', 'n'), td(`${r.supply}${r.found ? '' : ', assumed'}`)]))); });
+table('macc-test-rows', 'macc_tests', (r) => el('tr', {'data-key': r.test}, td(r.name), ...['upto_0', 'upto_100', 'upto_200', 'upto_400'].map((k) => td(F.d1(r[k] / 1000), 'n'))));
+table('macc-truck-rows', 'trucks_found', (r) => el('tr', {'data-key': enc(r.site_id)}, td(r.facility), td(F.int(r.found), 'n'), el('td', {}, el('a', {href: r.url, target: '_blank', rel: 'noopener', text: r.basis})), td(r.date, 'ot-keep'), td(F.int(r.used), 'n'), td(F.int(r.rule), 'n'), td(r.note ?? '', 'ot-wide')));
 
 const BIZ = ['light_commercials', 'rigid_trucks', 'articulated_trucks', 'buses', 'cars', 'forklifts', 'tractors', 'construction_machines'];
 table('biz-rows', 'business_industry', (r) => el('tr', {'data-key': r.division}, td(r.name), ...BIZ.map((t) => td(num(r[t]), 'n'))));
