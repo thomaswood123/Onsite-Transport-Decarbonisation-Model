@@ -1,6 +1,6 @@
 # Onsite transport model: data register
 
-Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
+Updated 25 Dec 2026. Data lives in the OneDrive model folder, never in git.
 
 ## Held
 
@@ -8,7 +8,7 @@ Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
 |---|---|---|---|
 | D-01 | CER Safeguard baselines and emissions, 2024-25 | 00_raw/safeguard/cer_baselines_emissions_2024-25_extract.csv | 228 rows, 9 of the 23 published columns plus a site ID and a flag for smaller eligible sites. Copied from the CER website on 22 Dec 2026 and verified by checksum. Source: https://cer.gov.au/document/baselines-and-emissions-table-2024-25 |
 | D-02 | Site baseline | 02_processed/site_baseline_2024-25.csv | Model output: diesel, fuel mix, confidence |
-| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 63 counts at 30 mines. Boggabri trucks updated to December 2022, and a minimum added for Jimblebar. Each with date, level, basis and source link |
+| D-03 | Site fleet evidence | 01_evidence/fleet_evidence.csv | 129 counts at 42 mines, and Rio Tinto's table for all its Pilbara mines. Each with date, level, basis and source link |
 | D-04 | Company-level evidence | 01_evidence/portfolio_evidence.csv | 9 counts: Pilbara trucks, excavators and locomotives |
 | D-05 | Mining contractors | 01_evidence/site_contractors.csv | 7 sites so far |
 | D-06 | Site fleet estimate | 02_processed/site_fleet_2024-25.csv | Model output: low, central, high and evidence level by plant type |
@@ -30,7 +30,7 @@ Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-22 | Premises | 02_processed/premises_mapped_2026, premises_statistical_2026, premises_coverage_2026 | Model output. Parquet files |
 | D-23 | KILN site register, 21 Dec 2026 | kiln_site_heat_electricity_2026-12-21.xlsx | 3,558 sites with heat and electricity. Supplied by Tom |
 | D-24 | Dashboard tables | 03_outputs/dashboard | JSON files behind the dashboard |
-| D-25 | Fleet evidence, other sites | 01_evidence/fleet_evidence_other.csv | 42 published counts at quarries, small and underground mines, ports, rail and road haulage, each with date, basis and link |
+| D-25 | Fleet evidence, other sites | 01_evidence/fleet_evidence_other.csv | 73 published counts at quarries, small and underground mines, ports, rail and road haulage, each with date, basis and link |
 | D-26 | Vehicles worked out from diesel | 02_processed/site_vehicles_other_2024-25.csv, site_classes_2024-25.csv | Model output, with low, central and high. site_vehicles_model_only_2024-25.csv leaves published counts out, for testing |
 | D-27 | Road vehicles by SA2 to 2051 | 02_processed/road_vehicles_sa2_to_2051.csv | Vehicle census 2026, grown with Recon |
 | D-28 | Recon vehicles by SA2 and output by state and industry, run 20261202 | 00_raw/recon/recon_20261202_road_vehicles.csv, recon_20261202_output_by_state.csv | Growth only. Industry growth is in 02_processed/industry_growth_by_state.csv |
@@ -38,7 +38,7 @@ Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-30 | Overture checks | 02_processed/overture_confidence_check.csv, overture_home_counts_2026.csv, overture_left_out_2026.csv | Confirmation rate by score, and counts by area of places not listed |
 | D-31 | Business fleet evidence | 01_evidence/business_fleet_evidence.csv | 23 published figures on business vehicles, each with date, use and link |
 | D-32 | Vehicles by business premises | 02_processed/business_vehicles_2026.parquet | Model output: eight vehicle types at 699,333 premises. Companion files hold small areas, home-based totals, kinds of business, districts and checks |
-| D-33 | Input register | 01_evidence/input_register.csv | 140 inputs with first and second source, kind of source, result and effect |
+| D-33 | Input register | 01_evidence/input_register.csv | 149 inputs with first and second source, kind of source, result and effect |
 | D-34 | Transport moves and archetypes | 02_processed/transport_moves_2026.csv, transport_archetypes_2026.csv | Model output: vehicles, distance, weight and fuel |
 | D-35 | Pilot results | Retired 23 Dec 2026 | Replaced by D-37 |
 | D-36 | Published mining figures used as tests | 01_evidence/mining_checks.csv | 18 national, company and machine figures |

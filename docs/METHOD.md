@@ -640,7 +640,7 @@ Costs are not discounted, and lost fuel excise is not counted. SERVO supplies th
 - **Long trips are the largest thing left.** In SERVO's rerun, 5% of articulated and 29% of rigid truck kilometres beyond 100 km are electric in 2050 without new policy. Articulated trucks barely move, because few highway chargers get built.
 - **SERVO's highway program now does more.** It cuts 27 Mt by 2050 (was 12) at $48 a tonne (was $86).
 - **Hard-working trucks near base already cost less on batteries on these prices.** Supply and buyer caution hold them back.
-- **The diesel price matters most.** A fall back to 2025 prices adds 7.2 Mt in 2050.
+- **The diesel price matters most.** A fall back to 2025 prices adds 6.9 Mt in 2050.
 - **Trolley lines** pay if they cost under $1.8 million a haul truck at a typical large mine, or $3.2 million with the cap. One trade source puts a line near US$6.5 million a kilometre, so trolley is still not in the paths.
 
 **Outside checks**
@@ -944,7 +944,7 @@ The differences that matter most are mining diesel (7,763 to about 9,600 ML, wit
 
 ## 10. Main risks
 
-- **Generators inside the diesel total.** Remote sites may burn much of their diesel for power, which would overstate trucks. Five sites are now corrected. Weipa, Gove, Groote Eylandt, Onslow and Binduli need a figure.
+- **Generators inside the diesel total.** Remote sites may burn much of their diesel for power, which would overstate trucks. Five sites are now corrected, Weipa only in part. Gove, Groote Eylandt, Onslow and Binduli need a figure.
 - **Published factors versus site methods.** The gas method assumes default factors. Sites using other methods will be misread.
 - **Emission factors.** The rail and heavy road split was inferred from operator data, and all four rows need checking against the official workbook.
 - **Mine life.** The largest uncertainty at a single mine. 36 of 95 coal mines have no end date here, and the two official coal outlooks differ widely.
