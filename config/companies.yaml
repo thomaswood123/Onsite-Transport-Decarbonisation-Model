@@ -1,0 +1,108 @@
+# Who is responsible for each site in the company view. The operator is listed first.
+# Shares are from company reports read in December 2026; links are in 01_evidence/mine_life_evidence.csv.
+# `emitters`: words in the emitter's reported name -> company. Large mining groups are in mines.yaml.
+# `sites`: joint ventures and sites whose owner has changed. These win over the emitter's name.
+# The company view lists companies using at least this much diesel a year on their sites, in million litres.
+least_ml: 5
+emitters:
+  PACIFIC NATIONAL: Pacific National
+  AURIZON: Aurizon
+  CORONADO: Coronado
+  ADANI: Bravus (Adani)
+  BATCHFIRE: Batchfire Resources
+  PEMBROKE: Pembroke
+  CITIC: CITIC Pacific Mining
+  PLS GROUP: PLS
+  PILBARA MINERALS: PLS
+  REGIS: Regis Resources
+  V/LINE: V/Line
+  RAVENSWOOD GOLD: Ravenswood Gold
+  ALCOA: Alcoa
+  NORANDA: South32
+  HOLCIM: Holcim
+  HEIDELBERG: Heidelberg Materials
+  BORAL: Boral
+  BARRO: Barro Group
+  PADDINGTON GOLD: Norton Gold Fields (Zijin)
+  CENTURION: Centurion
+  BEACH ENERGY: Beach Energy
+  GRANGE: Grange Resources
+  MGM BULK: MGM Bulk
+  KARARA: Karara Mining
+  PILBARA MANGANESE: Consolidated Minerals
+  BARALABA: Baralaba Coal
+  ILUKA: Iluka
+  CHEVRON: Chevron
+  KOOLAN: Mount Gibson Iron
+  BOWEN COKING: Argo Bowen
+  KESTREL: Kestrel Coal
+  TRONOX: Tronox
+  MURRIN: Glencore
+  CAPRICORN METALS: Capricorn Metals
+  GRIFFIN COAL: Griffin Coal
+  ONESTEEL: Whyalla steelworks (OneSteel)
+  SOJITZ: Sojitz
+  TEC COAL: Stanwell (Meandu)
+  RIX'S CREEK: Bloomfield Group
+  BLOOMFIELD: Bloomfield Group
+  PEAK IRON: Fenix Resources
+  BCI MINERALS: BCI Minerals
+  ORION MINING: TerraCom
+  MT WELD: Lynas
+  BIG BELL: Westgold
+  WESTGOLD: Westgold
+  PENNY: Ramelius
+  MT MAGNET: Ramelius
+  LIONTOWN: Liontown
+  COVALENT: Covalent Lithium
+  JELLINBAH: Jellinbah Group
+  FOXLEIGH: Middlemount South
+  BOGGABRI: Idemitsu
+  IDEMITSU: Idemitsu
+  MUSWELLBROOK COAL: Idemitsu
+  MACH: MACH Energy
+  THIESS: Thiess
+  KARORA: Westgold
+  JBS: JBS
+  MMG: MMG
+  TT-LINE: TT-Line
+  BLUESCOPE: BlueScope
+  ADBRI: Adbri
+  BUMA: BUMA
+  WOOLWORTHS: Woolworths
+  COLES: Coles
+  LINFOX: Linfox
+  TOLL: Toll
+  QUBE: Qube
+  CLEANAWAY: Cleanaway
+  VEOLIA: Veolia
+  QANTAS: Qantas
+sites:
+  SG25-080: {Rio Tinto: 0.5, Hancock: 0.5}
+  SG25-081: {Rio Tinto: 0.5, Hancock: 0.5}
+  SG25-215: {Rio Tinto: 0.53, Mitsui: 0.33, Nippon Steel: 0.14}
+  NPI-539322: {Rio Tinto: 0.53, Mitsui: 0.33, Nippon Steel: 0.14}
+  NPI-558852: {Rio Tinto: 0.53, Mitsui: 0.33, Nippon Steel: 0.14}
+  SG25-223: {BHP: 0.85, ITOCHU: 0.08, Mitsui: 0.07}
+  SG25-129: {BHP: 0.85, Mitsui-ITOCHU: 0.10, ITOCHU: 0.05}
+  SG25-091: {BHP: 0.85, ITOCHU: 0.08, Mitsui: 0.07}
+  SG25-006: {BHP: 0.85, ITOCHU: 0.08, Mitsui: 0.07}
+  SG25-053: {Dhilmar: 0.51, Other owners: 0.49}
+  SG25-031: {Dhilmar: 0.70, Other owners: 0.30}
+  SG25-119: {Dhilmar: 0.88, Other owners: 0.12}
+  SG25-077: {Dhilmar: 0.88, Other owners: 0.12}
+  SG25-089: {Jellinbah Group: 0.70, Marubeni: 0.15, Sojitz: 0.15}
+  SG25-101: {Jellinbah Group: 0.70, Marubeni: 0.10, Sojitz: 0.10, AMCI: 0.10}
+  SG25-066: {Middlemount South: 0.70, POSCO: 0.20, Nippon Steel: 0.10}
+  SG25-113: {Peabody: 0.5, Yancoal: 0.5}
+  SG25-046: {Peabody: 0.733, Other owners: 0.267}
+  SG25-117: {Peabody: 0.733, Other owners: 0.267}
+  SG25-109: {Whitehaven: 0.75, Other owners: 0.25}
+  SG25-019: {New Hope: 0.8, Other owners: 0.2}
+  SG25-203: {AngloGold Ashanti: 0.7, Regis Resources: 0.3}
+  NPI-631540: {Mineral Resources: 0.35, Ganfeng: 0.5, POSCO: 0.15}
+  SG25-220: {Mineral Resources: 0.35, Albemarle: 0.5, POSCO: 0.15}
+  SG25-076: {"Talison Lithium (Tianqi, IGO, Albemarle)": 1.0}
+  SG25-068: {South32: 0.6, Other owners: 0.4}
+# Supermarket networks -> company.
+networks: {Woolworths: Woolworths, BIG W: Woolworths, Coles: Coles}

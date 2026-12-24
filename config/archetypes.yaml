@@ -35,10 +35,12 @@ moves:
   couriers:      {name: Courier and parcel vans, archetype: light, business: {light_commercials: [courier]}, km: [40, 0, 250], days: 260, weight: [2, 3.2, 4.5]}
   cars:          {name: "Company, hire and taxi cars", archetype: light, business: {cars: all}, km: [10, 0, 350], days: 270, weight: [1.5, 1.9, 2.8]}
   minibuses:     {name: Community and staff minibuses, archetype: light, business: {buses: other}, km: [10, 0, 150], days: 230, weight: [2.5, 4.5, 14], litres: 13}
-# Share of surface mine diesel burnt by haul trucks. Grattan (2026) has 3,535 of 8,052 ML, or 44%, for
-# all mines. Duralie mine reported 43% in 2024. IEEFA gives 30 to 40%. Truck makers' burn rates at
-# 5,000 to 6,000 hours a year would take over half. Was 50% until the first two were found.
-truck_share_surface: {low: 0.35, central: 0.44, high: 0.60}
+# Share of surface mine diesel burnt by haul trucks. The NSW Environment Protection Authority's survey of 58
+# coal mines (2012 fuel, published 2014) has off-highway trucks at 62%, which may include water carts.
+# Duralie mine reported 43% in 2024. Truck makers' burn rates at 5,000 to 6,000 hours a year take over half.
+# BHP says heavy equipment is about two thirds of its WA iron ore diesel, with rail most of the rest. Was
+# 44%, from Grattan.
+truck_share_surface: {low: 0.42, central: 0.53, high: 0.62}
 # Judgement. The other 45% is taken as power generation and surface machines, and is left out.
 haul_share_underground: 0.40
 crew_share_underground: 0.15

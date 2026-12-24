@@ -46,11 +46,14 @@ Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-38 | Paths to 2050 | 02_processed/paths_national.csv, paths_ranges.csv, paths_scorecard.csv, paths_costs.csv, paths_tests.csv, paths_trolley.csv, paths_sites.parquet | Model output: 22 groups and 1,033 sites under seven policy runs, and eight one-change tests |
 | D-39 | Shared site ledger, Onsite and KILN rows | 02_processed/site_ledger.parquet | For SERVO and KILN. Fields as in METHOD section 7 |
 | D-40 | Business vehicles by SA2 to 2050 | 02_processed/paths_areas.parquet | For SERVO. Eight vehicle types, with electric, swap, hybrid and hydrogen counts and charging |
-| D-41 | Outside projections used as tests | 01_evidence/path_checks.csv | Seven figures from DCCEEW, CSIRO, an Australian university model and Deloitte. Grattan's were removed on 24 Dec 2026 |
-| D-42 | SERVO national results, 22 Dec 2026 (v4) | 00_raw/servo/national_classes.parquet, national_years.parquet | Copied from the SERVO folder. Electric share of truck kilometres by class, and public cost, for 24 scenarios |
+| D-41 | Outside projections used as tests | 01_evidence/path_checks.csv | Nine figures from DCCEEW, CSIRO, an Australian university model, Deloitte and Australia's December 2026 report to the UN. Grattan's were removed on 24 Dec 2026 |
+| D-42 | SERVO national results, 22 Dec 2026 (v4) | 00_raw/servo/national_classes_2026-12-22.parquet, national_years_2026-12-22.parquet | Copied from the SERVO folder. Electric share of truck kilometres by class, and public cost, for 24 scenarios |
 | D-43 | Site closures | 02_processed/site_closures.csv | Model output: end dates and chance of being open for every mine and coal power station |
 | D-44 | Limit and power tests by year | 02_processed/limit_test.csv, power_test.csv | Model output: vehicles and KILN against reported emissions and current power |
 | D-45 | Net zero package and corrections | 02_processed/paths_net_zero.csv, paths_without.csv, paths_fixes.csv, paths_why.csv, paths_held.csv | Model output: each step, each step left out, each correction, and the reasons fuel is left in 2050 |
+| D-46 | SERVO rerun, 24 Dec 2026 | 00_raw/servo/national_classes.parquet, national_years.parquet | Run on a copy of SERVO with new truck prices and ages, 8 scenarios. Tom's run is kept as national_*_2026-12-22.parquet |
+| D-47 | What each company needs to do | 03_outputs/dashboard/co_totals.json, co_assets.json, co_machines.json | Model output: step, year, machines, power, fuel and cost by site and company |
+| D-48 | Emissions by kind of work at each site; mine conversion years | 02_processed/paths_site_moves.parquet, mines_starts.csv | Model output for current settings and the net zero package |
 
 ## Evidence used
 
@@ -100,6 +103,11 @@ Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | E-42 | Liebherr and Fortescue releases, September 2024 | Order of 475 battery machines, US$2.8 billion |
 | E-43 | CSIRO, low carbon liquid fuel industry (2025) | Fuel that could be made here by 2050 |
 | E-44 | Imperial College and Komatsu, Journal of Cleaner Production, 2026 | Cost of battery haul fleets. Abstract only |
+| E-45 | Mine lives, owners and operators | 169 sites, 75 with a date and 121 with an owner: 01_evidence/mine_life_evidence.csv, with links |
+| E-46 | Company plans | 177 public statements by 29 companies: 01_evidence/company_plans.csv, with links |
+| E-47 | NSW Environment Protection Authority, coal mine diesel study, 2014: https://www.epa.nsw.gov.au/sites/default/files/140075coalminestudy.pdf | Diesel by machine at 58 coal mines in 2012 (Tables 7-10 and 7-27) |
+| E-48 | Australia's report to the UN, December 2026: https://unfccc.int/sites/default/files/resource/Australias%20BTR2NC9%20FINAL%20DEC%2021122026.pdf | Mining and truck emissions to 2040 |
+| E-49 | ACCC weekly fuel reports and BP terminal gate prices, 2026 | Diesel before, during and after the 2026 price shock |
 
 ## Needed
 
@@ -136,10 +144,12 @@ Updated 24 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-33 | Days of whole-mine output lost when a site converts | No public figure was found, and it decides whether most mines convert | Miners who have run a trial, equipment suppliers | To ask |
 | R-34 | Yearly heat and power paths from KILN | KILN rows are held flat | Tom | To ask |
 | R-35 | Advisian, mining energy technology study for DCCEEW: https://www.dcceew.gov.au/sites/default/files/documents/stationary-energy-excluding-electricity-mining-energy-technology-efficiency-opportunities-advisian.pdf | Splits mine diesel by machine and lists options. Would replace judgement on mine support machines | Tom to download; it would not open here | To get |
-| R-36 | Australia's emissions projections 2025, report and data tables, DCCEEW | Checks the mining path and why electric trucks are only 4% of work in 2040 | Tom to download | To get |
-| R-37 | SERVO rerun with the new truck prices | Long trips are the largest source left in 2050 | Tom | To ask |
-| R-38 | Long run diesel price path | Diesel is held flat | Treasury, AEMO | To find |
-| R-39 | Pilbara power price from the regulator | The one high-effect input still resting on a consultant | WA Economic Regulation Authority, Horizon Power | To find |
+| R-36 | Australia's emissions projections 2026, report, data tables and method, DCCEEW: https://www.dcceew.gov.au/climate-change/publications/australias-emissions-projections-2026 | Checks the mining path, which falls faster than this model, and electric truck uptake | Tom to download | To get |
+| R-37 | SERVO rerun with the new truck prices | Long trips are the largest source left in 2050 | Done on a copy, 24 Dec 2026 | Tom to review |
+| R-38 | Long run diesel price path | Diesel is held flat near today's price | International Energy Agency and AEMO oil paths found; both near 2025 prices | Tom to choose |
+| R-39 | Pilbara power price from the regulator | The one high-effect input still resting on a consultant | Searched twice, not found. A Clean Energy Finance Corporation report gives a rough A$220 | Still open |
+| R-40 | Life of each Rio Tinto Pilbara mine | Hope Downs, Tom Price, Marandoo, Paraburdoo and Gudai-Darri still use the iron ore average | Only group reserves are published | To ask |
+| R-41 | Queensland closure plans for Jellinbah, Foxleigh, Baralaba, Kestrel, Drake, Jax, Byerwen, Callide and Blair Athol | No end date found | Queensland public register, by hand | To get |
 | R-21 | Fleet counts at factories, waste sites and feedlots | None held, so those rules are untested | Company sources | To find |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.

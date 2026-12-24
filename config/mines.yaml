@@ -13,20 +13,21 @@ groups:
   Glencore: [BULGA COAL, RAVENSWORTH OPER, MT OWEN, MANGOOLA, HAIL CREEK, ROLLESTON, CLERMONT COAL, NC COAL, MCARTHUR RIVER, MOUNT ISA MINES, OAKY CREEK, ULAN, UNITED COLL]
   Yancoal: [WARKWORTH, MOOLARBEN, YARRABEE, PREMIER COAL, ASHTON, STRATFORD, SYNTECH]
   Whitehaven: [WHITEHAVEN, MAULES CREEK, TARRAWONGA, VICKERY]
-  Anglo American: [ANGLO COAL]
-  Peabody: [PEABODY, WILPINJONG]
+  Dhilmar: [ANGLO COAL]      # sold by Anglo American, 30 November 2026
+  Peabody: [PEABODY, WILPINJONG, COPPABELLA]
   Stanmore: [STANMORE]
   QCoal: [BYERWEN, DRAKE MINE, JAX COAL, SONOMA]
   Hancock: [ROY HILL, ATLAS IRON]
   Northern Star: [NORTHERN STAR, KALGOORLIE CONSOLIDATED]
-  Newmont: [NEWMONT, NEWCREST, CADIA]
+  Greatland: [GREATLAND, NEWCREST MINING]      # Telfer, sold by Newmont in December 2024
+  Newmont: [NEWMONT, CADIA]
   AngloGold Ashanti: [ANGLOGOLD]
   Mineral Resources: [MINERAL RESOURCES, WONMUNNA, MT MARION, MARBL, ONSLOW]
-  Gold Fields: [GRUYERE, AGNEW GOLD, ST IVES]
+  Gold Fields: [GRUYERE, AGNEW GOLD, ST IVES, GSM MINING]
   New Hope: [BENGALLA, NEW ACLAND]
   Evolution: [EVOLUTION]
   South32: [SOUTH32, GROOTE EYLANDT]
-  Vault: [SILVER LAKE, GREENSTONE]
+  Genesis: [GENESIS, SILVER LAKE, GREENSTONE]      # bought Vault on 26 November 2026
 split:
   BM ALLIANCE: {BHP: 0.5, Mitsubishi: 0.5}
   HV OPERATIONS: {Yancoal: 0.51, Glencore: 0.49}
@@ -51,10 +52,10 @@ years_left:
   bauxite: [9, 18, 20]
   other: [9, 25, 34]
 mineral:     # words in the site name; coal and iron are read from the industry and region first
-  gold: [Gold, Sunrise, Telfer, Gruyere, Thunderbox, King of the Hills, Duketon, Fimiston, Ravenswood, Karlawinda]
+  gold: [Gold, Sunrise, Telfer, Gruyere, Thunderbox, King of the Hills, Duketon, Fimiston, Ravenswood, Karlawinda, Granny Smith, Carosue]
   lithium: [Lithium, Pilgangoora, Wodgina]
   bauxite: [Weipa]
-  other: [Nickel, NMK01, GEM01, McArthur]
+  other: [Murrin, Nickel, NMK01, GEM01, McArthur]
 # Trucks falling due. Fleets are bought in batches, so in the random runs half of each fleet falls due
 # around one year and the rest is spread. The central case spreads all of it.
 due: {from: 2027, to: 2040, batch: 0.5}

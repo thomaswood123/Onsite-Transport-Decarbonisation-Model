@@ -263,6 +263,7 @@ def simulate(c: pd.DataFrame, size: np.ndarray, reg: dict, run: dict, policy: di
     out["all_diesel_ml"] = sum(out[k] for k in ("diesel", *OPTIONS)) * per
     out["hybrid_ml"] = out["hybrid"] * z["cut"] * per          # diesel saved by hybrids
     out["electric_ml"] = electric * per                        # diesel saved by battery vehicles
+    out["hybrid_work_ml"] = out["hybrid"] * per                # work done by hybrids, as all-diesel fuel
     out["renewable_ml"] = liquid * z["renewable"]
     out["fossil_ml"] = liquid - out["renewable_ml"]
     out["power_gwh"] = (electric + out["hybrid"] * z["plug"]) * per * z["kwh"][None, :, None]
@@ -587,7 +588,7 @@ def big_support(s: pd.DataFrame, m: pd.DataFrame, g: pd.DataFrame, size: np.ndar
         open_, ramp = open_.mean(0, keepdims=True), ramp.mean(0, keepdims=True)
     group_ramp = np.stack([conv[i]["ramp"] for i in rows], 1)
     ml, out = b.ml.to_numpy()[None, :, None], {}
-    for k in ("fossil_ml", "renewable_ml", "power_gwh", "hydrogen_kt"):
+    for k in SITE_KEYS:
         if not mean and k != "fossil_ml":
             continue
         f, f0 = o[k][:, rows] / unit, never[k] / unit
@@ -648,12 +649,16 @@ def haul_total(h: dict, coal: np.ndarray) -> dict:
     return out
 
 
+SITE_KEYS = ("fossil_ml", "renewable_ml", "power_gwh", "hydrogen_kt", "electric_ml", "hybrid_work_ml")
+
+
 def by_site(s: pd.DataFrame, g: pd.DataFrame, size: np.ndarray, o: dict, spread: dict, size_r: np.ndarray,
             open_: pd.DataFrame, haul: dict, renewable: np.ndarray, tonnes: float,
-            steps: list[int], support: dict) -> pd.DataFrame:
+            steps: list[int], support: dict, moved: np.ndarray, kwh: float) -> pd.DataFrame:
     """Each site takes the path of its groups, times the chance that it is still open. haul: by large mine,
     share of today's fuel still burnt and power drawn, by year. support: the same for support machines at
-    those mines, from big_support, with low and high in ML."""
+    those mines, from big_support, with low and high in ML. moved: share of generators and pumps on power
+    by year, which take kwh for each litre."""
     key = g[g.named].reset_index().set_index(KEY)["index"]
     per = g.ml.to_numpy()
     mean = (size if size.ndim == 3 else size[None]).mean(0)
@@ -671,7 +676,7 @@ def by_site(s: pd.DataFrame, g: pd.DataFrame, size: np.ndarray, o: dict, spread:
     for y in steps:
         still, ml = chance(named.site_id, y), named.ml.to_numpy()
         t = named[["site_id", "move"]].assign(step=y)
-        for k in ("fossil_ml", "renewable_ml", "power_gwh", "hydrogen_kt"):
+        for k in SITE_KEYS:
             t[k] = (o[k].mean(0)[:, y] / unit[:, y])[at] * ml * still
         t["lost_m"] = o["lost_m"].mean(0)[:, y][at] * ml / per[at]
         # A site more likely than one in ten to be shut has a low end of nothing.
@@ -683,20 +688,23 @@ def by_site(s: pd.DataFrame, g: pd.DataFrame, size: np.ndarray, o: dict, spread:
         h["fossil_ml"], h["renewable_ml"] = left * (1 - renewable[y]), left * renewable[y]
         h["power_gwh"], h["hydrogen_kt"] = haul["power_gwh"][:, y], 0.0
         h["lost_m"] = haul["lost_m"][:, y]
+        h["electric_ml"], h["hybrid_work_ml"] = haul["electric_ml"][:, y], haul["hybrid_work_ml"][:, y]
         h["low_t"], h["high_t"] = (haul["ml"] * q[:, y] * (1 - renewable[y]) * tonnes * 1000
                                    for q in (haul["low"], haul["high"]))
         out.append(h)
         b = pd.DataFrame({"site_id": haul["sites"], "move": "mine_support", "step": y,
                           "lost_m": o["lost_m"].mean(0)[:, y][support["group"]] * support["part"]})
-        for k in ("fossil_ml", "renewable_ml", "power_gwh", "hydrogen_kt"):
+        for k in SITE_KEYS:
             b[k] = support[k][0, :, y]
         b["low_t"], b["high_t"] = (support[q][:, y] * tonnes * 1000 for q in ("low", "high"))
         out.append(b)
         still, ml = chance(f.site_id, y), f.ml.to_numpy()
-        burnt = ml * (1 - renewable[y])
+        left_ = ml * (1 - moved[y])                      # generators and pumps not yet moved to power
+        burnt = left_ * (1 - renewable[y])
         out.append(pd.DataFrame({
             "site_id": f.site_id, "move": "fixed", "step": y, "fossil_ml": burnt * still,
-            "renewable_ml": ml * still * renewable[y], "power_gwh": 0.0, "hydrogen_kt": 0.0, "lost_m": 0.0,
+            "renewable_ml": left_ * still * renewable[y], "power_gwh": ml * still * moved[y] * kwh,
+            "electric_ml": ml * still * moved[y], "hybrid_work_ml": 0.0, "hydrogen_kt": 0.0, "lost_m": 0.0,
             "low_t": burnt * (still >= 0.9) * tonnes * 1000,
             "high_t": burnt * (still > 0.1) * tonnes * 1000}))
     t = pd.concat(out, ignore_index=True)

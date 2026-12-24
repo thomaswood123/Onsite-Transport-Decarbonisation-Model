@@ -16,8 +16,10 @@ raw:
   vehicle_census: "../SERVO Model/02_processed/mvs_postcode_type.parquet"
   postcode_weights: "../SERVO Model/02_processed/poa_sa2_correspondence.parquet"
   recon_vehicles: "00_raw/recon/recon_20261202_road_vehicles.csv"
-  servo_classes: "00_raw/servo/national_classes.parquet"     # copied from SERVO's outputs, 22 Dec 2026
+  servo_classes: "00_raw/servo/national_classes.parquet"     # SERVO rerun on a copy, 24 Dec 2026
   servo_years: "00_raw/servo/national_years.parquet"
+  servo_classes_before: "00_raw/servo/national_classes_2026-12-22.parquet"     # Tom's own SERVO outputs
+  servo_years_before: "00_raw/servo/national_years_2026-12-22.parquet"
   recon_output: "00_raw/recon/recon_20261202_output_by_state.csv"
 evidence:
   fleet_other: "01_evidence/fleet_evidence_other.csv"
@@ -31,5 +33,7 @@ evidence:
   register: "01_evidence/input_register.csv"
   portfolio: "01_evidence/portfolio_evidence.csv"
   contractors: "01_evidence/site_contractors.csv"
+  plans: "01_evidence/company_plans.csv"
+  mine_life: "01_evidence/mine_life_evidence.csv"
 processed_dir: "02_processed"
 outputs_dir: "03_outputs"

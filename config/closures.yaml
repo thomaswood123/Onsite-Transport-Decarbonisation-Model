@@ -22,20 +22,9 @@ thermal: [HVY01 Hunter Valley, Hunter Valley Operations, Warkworth, Bulga Coal, 
 # because consents are often extended.
 known:
   HVY01 Hunter Valley Energy Coal - CCL Facility: [2030, 2030, 2030]   # BHP
-  Wilpinjong Coal Mine: [2031, 2033, 2041]
-  Maules Creek Open Cut Mine: [2032, 2034, 2045]
   Rix's Creek Mine: [2033, 2035, 2049]
-  Boggabri Coal Minesite: [2034, 2036, 2044]
   Warkworth Mine: [2035, 2037, 2045]
-  Mt Owen Glendell Complex: [2035, 2037, 2045]
-  Moolarben Coal Mine (Open Cut & Underground): [2036, 2038, 2046]
   Bengalla Operations: [2037, 2039, 2047]
-  Bulga Coal Complex: [2037, 2039, 2047]
-  Ravensworth Operations: [2037, 2039, 2047]
-  United Coal Mine: [2039, 2041, 2049]
-  Mount Pleasant Operations: [2036, 2048, 2048]     # approval still before the courts
-  Hunter Valley Operations mine: [2035, 2045, 2045]
-  Mangoola: [2029, 2029, 2031]
   Werris Creek No 2 Coal Mine: [2026, 2032, 2032]
   Metropolitan Colliery: [2030, 2032, 2040]
   Myuna Colliery: [2030, 2032, 2040]
@@ -48,10 +37,6 @@ known:
   Wambo Coal Mine: [2040, 2042, 2050]
   Narrabri Underground Mine: [2042, 2044, 2052]
   Maxwell Underground Mine: [2045, 2047, 2055]
-  Hail Creek Mine: [2035, 2038, 2040]               # approved to 2038; IEA has 2040
-  Clermont Coal Operations: [2027, 2027, 2031]      # GlobalData
-  South Walker Creek: [2032, 2048, 2048]            # extension under federal assessment
-  Newlands Coal Complex including Newlands Northern UG: [2028, 2030, 2032]   # mining ended 2023, rehabilitation to 2030
   Premier Coal Mine (Open Cut): [2029, 2030, 2033]  # WA leaves coal power by 2030
   Ewington Mine: [2026, 2030, 2031]                 # GlobalData has 2026
   Meandu Mine: [2034, 2037, 2041]                   # feeds Tarong
@@ -62,10 +47,8 @@ known:
   Goonyella Broadmeadow Mine: [2045, 2053, 2062]
   Peak Downs Mine: [2050, 2062, 2062]
   Olive Downs Complex: [2050, 2062, 2062]
-  Tropicana Gold Mine: [2027, 2027, 2029]
   Yandicoogina Mine: [2036, 2039, 2045]             # trade list, at least 2039
   Christmas Creek Mine: [2031, 2036, 2050]          # trade list has 2031; reserves suggest longer
-  Jimblebar Mine: [2050, 2060, 2062]
   # Queensland. Government list of mines whose own plans ran past 2050 (January 2022, released 2022),
   # unless a later source is named.
   Carmichael Coal Mine: [2050, 2062, 2062]          # 2071 or later
@@ -74,11 +57,8 @@ known:
   Yarrabee Coal Mine (Open Cut): [2045, 2055, 2060] # 2055
   Byerwen Mine: [2040, 2050, 2060]                  # 2060; Global Energy Monitor has 2040
   Blackwater Coal Mine: [2050, 2055, 2062]          # extension sought to 2055 (May 2026); owner says over 50 years
-  Lake Vermont Mine: [2030, 2048, 2061]             # winds down from 2028 unless the extension to 2048 is approved
-  Poitrel Mine: [2033, 2035, 2042]                  # Global Energy Monitor
   Daunia Coal Mine: [2035, 2040, 2045]              # owner, about 2040
   # Western Australia
-  Fimiston Operations: [2032, 2034, 2042]           # approved to 2034
   Newmont Boddington Gold Operation: [2039, 2041, 2046]    # approved to 2041, 2046 proposed
   West Angelas Mine: [2036, 2038, 2048]             # Rio Tinto, October 2025 extension
   Roy Hill Mine: [2032, 2035, 2045]                 # owner's greenhouse plan runs to 2031-32; 20 years from 2015
@@ -87,6 +67,77 @@ known:
   Eliwana Mine: [2038, 2044, 2050]                  # 24 years from 2020
   Solomon Mine: [2036, 2041, 2062]                  # Fortescue group 20 years from 2021; approval allows 55 years
   Cloudbreak Mine: [2033, 2041, 2050]               # Fortescue group 20 years from 2021
+  # Researched on 24 December 2026. Sources and links are in 01_evidence/mine_life_evidence.csv. A date from
+  # reserves is a floor, because mines often find more, so the high end is set 6 to 12 years later (judgement).
+  Curragh Mine: [2038, 2045, 2050]   # owner life of mine, March 2026
+  Hail Creek Mine: [2031, 2034, 2040]   # Glencore reserves report 2025
+  Dawson Mine: [2040, 2047, 2055]   # Anglo American reserve life at end 2024
+  Capcoal Mine: [2035, 2040, 2046]   # Anglo American reserve life at end 2024
+  Rolleston Coal Mine: [2037, 2040, 2046]   # Glencore reserves report 2025
+  Collinsvile Mine: [2033, 2036, 2042]   # Glencore reserves report 2025
+  Clermont Coal Operations: [2027, 2028, 2031]   # Glencore reserves report 2025
+  Oaky Creek Coal Complex: [2029, 2030, 2033]   # Glencore reserves report 2025
+  Newlands Coal Complex including Newlands Northern UG: [2026, 2026, 2027]   # Glencore says mining has stopped
+  Middlemount Coal Mine: [2044, 2048, 2053]   # Peabody 10-K, reserves over output; federal approval to 2053
+  Coppabella Coal Mine: [2038, 2042, 2050]   # Peabody 10-K, reserves over output
+  Moorvale Coal Mine: [2026, 2028, 2034]   # Peabody 10-K, about one year of reserves left
+  Isaac Plains Complex: [2028, 2039, 2046]   # Stanmore reserves; needs the Isaac Downs Extension after 2028
+  South Walker Creek: [2040, 2044, 2050]   # Stanmore reserves over output, February 2026
+  Poitrel Mine: [2031, 2032, 2040]   # Stanmore reserves over output, February 2026
+  New Acland Open Cut Coal Mine: [2037, 2040, 2050]   # New Hope reserves, approved coal only at the middle
+  Lake Vermont Mine: [2030, 2048, 2055]   # extension plan, 2023; not yet approved
+  Hunter Valley Operations mine: [2042, 2045, 2047]   # state approval 30 September 2026, North to 2045 and South to 2042
+  Maules Creek Open Cut Mine: [2033, 2034, 2044]   # owner factsheet 2026; extension to 2044 under assessment
+  Boggabri Coal Minesite: [2036, 2040, 2044]   # longer life approved August 2026; year from submissions, not the consent
+  Wilpinjong Coal Mine: [2033, 2033, 2036]   # state and federal approvals to 2033
+  Mount Pleasant Operations: [2032, 2032, 2048]   # approved to 2032; larger project lost in the High Court, October 2026
+  Bulga Coal Complex: [2035, 2038, 2045]   # Glencore reserves report 2025
+  Ravensworth Operations: [2034, 2036, 2045]   # Glencore reserves report 2025
+  Mt Owen Glendell Complex: [2032, 2034, 2043]   # Glencore reserves report 2025
+  United Coal Mine: [2036, 2038, 2047]   # Glencore reserves report 2025
+  Mangoola: [2029, 2030, 2031]   # Glencore reserves report 2025
+  Moolarben Coal Mine (Open Cut & Underground): [2033, 2036, 2046]   # reserves over output to 2034; consent to 2038
+  Tropicana Gold Mine: [2028, 2029, 2032]   # Regis reserves over output, July 2026
+  Fimiston Operations: [2032, 2034, 2042]   # approved to 2034; Northern Star reserves agree
+  Gruyere Mine Site: [2033, 2034, 2042]   # Gold Fields life of mine at end 2025
+  Ravenswood Mine: [2036, 2041, 2050]   # reserves over mill rate
+  Duketon South Operations: [2027, 2029, 2036]   # Regis open pit reserves
+  Thunderbox Operations: [2031, 2033, 2042]   # Northern Star reserves over output
+  Bronzewing Gold Mine: [2031, 2033, 2042]   # shares reserves with Thunderbox
+  King of the Hills: [2036, 2039, 2048]   # life of mine plan, June 2026
+  Cowal Gold Operations: [2037, 2042, 2046]   # consent December 2024
+  Mungari Gold Project: [2034, 2038, 2046]   # Evolution annual report, October 2026
+  Jundee Gold Mine: [2029, 2031, 2040]   # Northern Star reserves over output
+  Telfer Gold Mine: [2030, 2031, 2038]   # Greatland open pit reserves, November 2026
+  Agnew Gold Mine: [2029, 2031, 2040]   # Gold Fields life of mine at end 2025
+  Randalls Gold Operations: [2028, 2031, 2040]   # reserves over output
+  Rothsay Gold Mine: [2026, 2027, 2032]   # reserves over output
+  Penny Gold Mine: [2026, 2026, 2027]   # owner says mining is finishing
+  Mt Magnet Gold Project: [2032, 2035, 2044]   # Ramelius reserves over output
+  Karlawinda Gold Project: [2035, 2037, 2046]   # Capricorn reserves, July 2026
+  Granny Smith Mine Site: [2034, 2035, 2045]   # Gold Fields life of mine at end 2025; underground
+  Carosue Dam Operations: [2031, 2034, 2042]   # upper bound from Northern Star reserves is 2035
+  Pilgangoora Operations: [2042, 2046, 2056]   # PLS, October 2026
+  Greenbushes Lithium Operation: [2042, 2050, 2060]   # journal paper, low confidence
+  Wodgina Lithium Project: [2045, 2054, 2062]   # journal paper, low confidence
+  Brockman 2 / Nammuldi Mines: [2040, 2050, 2052]   # WA approval documents, April 2024
+  Brockman 4 Mine: [2040, 2050, 2052]   # same hub approval; weaker for this pit
+  West Pilbara Iron Ore Project: [2033, 2036, 2050]   # Mineral Resources reserves to 2034, more to be proven
+  Iron Valley Iron Ore Project: [2028, 2030, 2036]   # hub reserves over output
+  Wonmunna Iron Ore Project: [2028, 2030, 2036]   # hub reserves over output
+  Koolan Island Operations: [2026, 2026, 2027]   # mining ended October 2025; sale pending
+  YAN01 Yandi/Marillana Creek Mine - MNG Facility: [2027, 2030, 2034]   # BHP is winding it down; the year is a judgement
+  Jimblebar Mine: [2055, 2060, 2062]   # WA approval report, October 2025
+  Savage River Mine: [2033, 2035, 2040]   # Grange half-year report, August 2026
+  McArthur River Mine Operations: [2037, 2039, 2045]   # Glencore reserves report 2025
+  Mount Isa Mines Copper and Zinc Operations: [2036, 2044, 2048]   # Glencore reserves report 2025; copper mines shut July 2025
+  Lady Loretta Mine: [2026, 2026, 2026]   # closed 2025
+  CAN01: [2031, 2033, 2040]   # South32, August 2026
+  GEM01: [2030, 2032, 2040]   # South32 reserve life, June 2026
+  Prominent Hill Operations: [2032, 2045, 2050]   # BHP, August 2026
+  Carrapateena: [2038, 2048, 2060]   # BHP reserves over plant size
+  Cadia Valley Operations: [2031, 2045, 2055]   # 2031 now, 2055 if the expansion is approved; middle is a judgement
+  Atlas-Campaspe Mineral Sands Project: [2033, 2038, 2046]   # Tronox reserves over output
 # Queensland coal mines left off that list had plans ending by 2050. Middle and low are judgement.
 queensland_coal_by_2050: [2030, 2041, 2050]
 # Coal power stations, on owners' dates given to the market operator, July 2026.

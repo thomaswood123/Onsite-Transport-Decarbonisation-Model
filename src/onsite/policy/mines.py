@@ -2,6 +2,7 @@
 fall due, and which missing facts would narrow the answer most."""
 from __future__ import annotations
 
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -319,6 +320,7 @@ def simulate(m: pd.DataFrame, x: dict, run: dict, policy: dict, cfg: dict,
     lit, cut, plug = z["lit"][..., None], z["cut"][..., None], x["hybrid"]["plug"]
     out["burn"] = out["diesel"] + out["hybrid"] * (1 - cut)
     out["diesel_ml"] = out["burn"] * lit
+    out["electric_own_ml"], out["hybrid_own_ml"] = out["electric"] * lit, out["hybrid"] * lit   # this mine only
     out["hybrid_ml"] = out["hybrid"] * cut * lit
     out["power_gwh"] = (out["electric"] + plug * out["hybrid"]) * lit * z["kwh"][..., None]
     size = z["trucks"]
@@ -390,6 +392,19 @@ def resources(o: dict, z: dict, x: dict, works: np.ndarray, cfg: dict) -> np.nda
 def national(o: dict, k: str = "electric") -> np.ndarray:
     """Share of haulage at mines still open done by battery trucks, charged or swapped, draws x years."""
     return o[k].sum(1) / np.maximum(o["work"].sum(1), 1e-9)
+
+
+def starts(m: pd.DataFrame, o: dict, run: dict, cfg: dict) -> pd.DataFrame:
+    """When each mine converts, over the closure draws: how often, the middle year with its range, the option
+    picked most and the last year of work."""
+    done = o["start"] >= 0
+    year = np.where(done, o["start"] + cfg["start"], np.nan)
+    with np.errstate(all="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        lo, mid, hi = np.nanpercentile(year, [10, 50, 90], axis=0)
+    pick = np.array([(done & (o["which"] == i)).sum(0) for i in range(len(whole.OPTIONS))])
+    return pd.DataFrame({"site_id": m.site_id, "chance": done.mean(0), "year": np.round(mid), "early": np.round(lo),
+                         "late": np.round(hi), "option": np.array(whole.OPTIONS)[pick.argmax(0)]})
 
 
 def value_of_facts(m, register, share, policy, cfg, a, support, lives=None, year: int = 2040,

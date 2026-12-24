@@ -78,7 +78,14 @@
 | OD-72 | 24 Dec 2026 | Buyers differ half as much by 2045 as now, set to CSIRO's long run range for electric truck sales | Proposed |
 | OD-73 | 24 Dec 2026 | The efficiency standard for cars, utes and vans is counted in current settings and held flat after 2029 | Proposed |
 | OD-74 | 24 Dec 2026 | Net zero means tailpipe and site engine emissions; fuel and power supply emissions sit outside | Proposed |
-| OD-75 | 24 Dec 2026 | The net zero package uses renewable diesel for all fuel left in 2050, with land credits shown as the alternative | Proposed: Tom to choose |
+| OD-75 | 24 Dec 2026 | The net zero package uses renewable diesel for all fuel left in 2050, with land credits shown as the alternative | Agreed by Tom, 24 Dec 2026 |
+| OD-76 | 24 Dec 2026 | Mine end dates come from approvals, owners or reserves. A date from reserves is a floor, so the high end is 6 to 12 years later | Proposed |
+| OD-77 | 24 Dec 2026 | SERVO is rerun on a copy with this model's truck prices and with new trucks doing most of the kilometres. Its results replace the 22 December run here. Tom's SERVO files are not changed | Rerun agreed by Tom; the truck age change is proposed |
+| OD-78 | 24 Dec 2026 | Haul trucks burn 53% of surface mine diesel (42 to 62%), up from 44%, from the NSW government survey of 58 coal mines | Proposed |
+| OD-79 | 24 Dec 2026 | Electric truck sales start in 2027 to 2029, to match sales under 1% in 2026 | Proposed |
+| OD-80 | 24 Dec 2026 | Electric farm, building and mine support machines cost 70 to 100% more than diesel, up from 40 to 55%, and fewer jobs suit them | Proposed |
+| OD-81 | 24 Dec 2026 | Diesel stays at $1.85 a litre, as in SERVO. $1.55, the price in 2025, is tested | Tom to choose |
+| OD-82 | 24 Dec 2026 | The company view puts each site under its operator, shows whole-site figures, and leaves out leaked documents | Proposed |
 
 ## Session log
 
@@ -192,3 +199,16 @@
 - Inputs that rest mainly on think tanks or consultants fall from 20 of 136 to 8 of 139.
 - Not read: the DCCEEW 2025 projections report and the Advisian mining study, which would not open.
 - Next: rerun SERVO with the new truck prices, a diesel price path, and the Advisian study.
+
+### Session 17, 24 Dec 2026
+- Tom accepted renewable diesel for the last 17 Mt, agreed to rerun SERVO, asked for research to fill gaps, and asked for a view of what each company needs to do by asset.
+- 24 searches covered mine lives, owners, fleets, company plans, costs, machines, transport and government figures.
+- Large mines with an end date rise from 45 to 72 of 92. They burn 87% of large-mine diesel (was 66%). The end date still causes 62% of the doubt at one mine (was 65%).
+- New dashboard tab, By company: 116 companies, 489 sites, and 177 public statements beside the model's list.
+- 2050 emissions on current settings go from 42.7 to 41.9 Mt. With five policies they go from 31.6 to 29.3 Mt.
+- SERVO rerun: electric share of all network kilometres in 2050 goes from 7% to 17% without new policy, and from 17% to 45% with its program. SERVO's queue formula fails above about 170 chargers at one site. The copy uses the same formula in a form that does not overflow. SERVO needs the same fix.
+- Diesel is held at $1.85, which is close to the price after the 2026 shock. At 2025 prices, 2050 emissions are 7 Mt higher. Tom to choose.
+- The government has mining fuel emissions falling 61% by 2040. This model has mine vehicles falling 34% by then. Not yet explained.
+- Not found: end dates for Rio Tinto's single mines, days of output lost in a conversion, delivered power price to a Pilbara mine, fleet lists for most mines.
+- One search agent opened a third-party copy of a South32 report after South32's site refused it. Nothing from that copy was used. The figures come from South32's own stock exchange filing.
+- Next: Tom to download the listed files, choose a diesel price, and review the SERVO rerun.

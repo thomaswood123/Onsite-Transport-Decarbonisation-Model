@@ -306,12 +306,16 @@
   date: 2026-12-22
 - id: OT-029
   name: diesel_price
-  value: {low: 1.55, central: 1.85, high: 2.15}
+  value: {low: 1.45, central: 1.85, high: 2.15}
   helps_battery: high
   unit: A$ per litre delivered, without GST and before the tax credit, real and flat
   source: >
-    Perth wholesale price was about A$1.95 without GST in mid December 2026, after a spike in 2026.
-    Freight to site is extra. ITK uses A$1.80 to 2.10 delivered in normal times.
+    Close to today's price, held flat, as SERVO does (A-188). Wholesale diesel without GST was A$1.95 in Sydney on
+    22 December 2026 (BP terminal gate prices) after the 2026 shock, and A$1.47 on 20 February 2026 before it (ACCC
+    weekly report). New Hope paid A$0.92 a litre in FY25 and A$1.12 in FY26, which reads as after the tax credit. The
+    International Energy Agency's Stated Policies case has crude at US$75 a barrel in 2035 and US$70 in 2050, against
+    US$68 in 2025, so a return to 2025 prices is as well supported as this value. Tested at A$1.55 (diesel_back).
+    The low end was A$1.55.
   confidence: medium
   owner: Claude
   date: 2026-12-22
@@ -423,22 +427,22 @@
   # power: price group in OT-038. turnover: years a vehicle stays in this fleet. pay: years the buyer
   # counts costs over. now: share already electric. credit: fuel tax credit. ramp: years to full supply.
   value:
-    pit_haul:       {price: 1800, extra: [0.40, 0.60, 0.90], fall: 0.05, on_sale: 2029, suits: [0.80, 0.95], kwh: 3.8, upkeep: 0.08, saving: 0.30, charger: 250, power: site, turnover: 12, pay: 12, now: 0.0, credit: off_road, ramp: 12, buyer: contractor}
+    pit_haul:       {price: 1800, extra: [0.40, 0.60, 0.90], fall: 0.05, on_sale: 2027, suits: [0.80, 0.95], kwh: 3.8, upkeep: 0.08, saving: 0.30, charger: 250, power: site, turnover: 12, pay: 12, now: 0.0, credit: off_road, ramp: 12, buyer: contractor}
     ug_haul:        {price: 2000, extra: [0.20, 0.35, 0.60], fall: 0.05, on_sale: 2024, suits: [0.50, 0.90], kwh: 3.3, upkeep: 0.10, saving: 0.25, charger: 200, power: site, turnover: 8, pay: 8, now: 0.01, credit: off_road, ramp: 14, buyer: contractor}
-    mine_support:   {price: 4000, extra: [0.30, 0.50, 0.80], fall: 0.05, on_sale: 2030, suits: [0.40, 0.80], kwh: 3.5, upkeep: 0.08, saving: 0.25, charger: 300, power: site, turnover: 12, pay: 12, now: 0.0, credit: off_road, ramp: 14, buyer: major}
-    farm_machines:  {price: 180, extra: [0.40, 0.55, 0.70], fall: 0.05, on_sale: 2027, suits: [0.15, 0.55], kwh: 3.3, upkeep: 0.04, saving: 0.35, charger: 35, power: farm, turnover: 25, pay: 10, now: 0.0, credit: off_road, ramp: 16, buyer: transport}
-    construction:   {price: 280, extra: [0.30, 0.40, 0.60], fall: 0.05, on_sale: 2024, suits: [0.30, 0.75], kwh: 3.3, upkeep: 0.05, saving: 0.40, charger: 30, power: depot, turnover: 12, pay: 7, now: 0.005, credit: off_road, ramp: 16, buyer: transport}
+    mine_support:   {price: 4000, extra: [0.40, 0.70, 1.20], fall: 0.05, on_sale: 2030, suits: [0.45, 0.80], kwh: 3.5, upkeep: 0.08, saving: 0.25, charger: 300, power: site, turnover: 12, pay: 12, now: 0.0, credit: off_road, ramp: 14, buyer: major}
+    farm_machines:  {price: 180, extra: [0.60, 1.00, 2.00], fall: 0.05, on_sale: 2030, suits: [0.20, 0.50], kwh: 3.3, upkeep: 0.04, saving: 0.35, charger: 35, power: farm, turnover: 25, pay: 10, now: 0.0, credit: off_road, ramp: 16, buyer: transport}
+    construction:   {price: 280, extra: [0.55, 0.75, 1.40], fall: 0.05, on_sale: 2024, suits: [0.35, 0.75], kwh: 3.3, upkeep: 0.05, saving: 0.40, charger: 30, power: depot, turnover: 12, pay: 7, now: 0.005, credit: off_road, ramp: 16, buyer: transport}
     yard_handling:  {price: 60, extra: [0.00, 0.15, 0.30], fall: 0.05, on_sale: 2010, suits: [0.85, 0.95], kwh: 3.0, upkeep: 0.05, saving: 0.35, charger: 6, power: depot, turnover: 12, pay: 7, now: 0.40, credit: off_road, ramp: 12, buyer: transport}
     ug_crew:        {price: 120, extra: [0.25, 0.40, 0.70], fall: 0.05, on_sale: 2024, suits: [0.60, 0.95], kwh: 2.8, upkeep: 0.10, saving: 0.30, charger: 20, power: site, turnover: 7, pay: 7, now: 0.01, credit: off_road, ramp: 12, buyer: contractor}
-    trains:         {price: 4500, extra: [0.35, 0.50, 0.80], fall: 0.04, on_sale: 2030, suits: [0.20, 0.60], kwh: 4.0, upkeep: 0.05, saving: 0.25, charger: 800, power: site, turnover: 28, pay: 20, now: 0.0, credit: off_road, ramp: 16, buyer: major}
-    long_freight:   {price: 265, extra: [0.40, 0.60, 1.00], fall: 0.08, on_sale: 2025, suits: [0.30, 0.85], kwh: 3.0, upkeep: 0.09, saving: 0.30, charger: 150, power: road, turnover: 20, pay: 7, now: 0.001, credit: on_road, ramp: 13, buyer: transport}
-    country_stores: {price: 265, extra: [0.40, 0.60, 1.00], fall: 0.08, on_sale: 2025, suits: [0.05, 0.60], kwh: 3.0, upkeep: 0.15, saving: 0.30, charger: 200, power: road, turnover: 8, pay: 7, now: 0.0, credit: on_road, ramp: 13, buyer: transport}
-    city_stores:    {price: 265, extra: [0.40, 0.55, 0.90], fall: 0.08, on_sale: 2025, suits: [0.80, 0.98], kwh: 3.0, upkeep: 0.13, saving: 0.30, charger: 150, power: depot, turnover: 8, pay: 7, now: 0.01, credit: on_road, ramp: 10, buyer: transport}
-    local_freight:  {price: 120, extra: [0.25, 0.40, 0.75], fall: 0.10, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 22, pay: 7, now: 0.004, credit: on_road, ramp: 12, buyer: transport}
-    waste:          {price: 450, extra: [0.25, 0.45, 0.75], fall: 0.10, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.6, upkeep: 0.07, saving: 0.35, charger: 60, power: depot, turnover: 12, pay: 8, now: 0.005, credit: on_road, ramp: 12, buyer: transport}
+    trains:         {price: 4500, extra: [0.35, 0.50, 0.80], fall: 0.04, on_sale: 2032, suits: [0.25, 0.60], kwh: 4.0, upkeep: 0.05, saving: 0.25, charger: 800, power: site, turnover: 28, pay: 20, now: 0.0, credit: off_road, ramp: 16, buyer: major}
+    long_freight:   {price: 265, extra: [0.40, 0.60, 1.00], fall: 0.08, on_sale: 2029, suits: [0.30, 0.85], kwh: 3.0, upkeep: 0.09, saving: 0.30, charger: 150, power: road, turnover: 20, pay: 7, now: 0.001, credit: on_road, ramp: 13, buyer: transport}
+    country_stores: {price: 265, extra: [0.40, 0.60, 1.00], fall: 0.08, on_sale: 2029, suits: [0.05, 0.60], kwh: 3.0, upkeep: 0.15, saving: 0.30, charger: 200, power: road, turnover: 8, pay: 7, now: 0.0, credit: on_road, ramp: 13, buyer: transport}
+    city_stores:    {price: 265, extra: [0.40, 0.55, 0.90], fall: 0.08, on_sale: 2028, suits: [0.80, 0.98], kwh: 3.0, upkeep: 0.13, saving: 0.30, charger: 150, power: depot, turnover: 8, pay: 7, now: 0.01, credit: on_road, ramp: 10, buyer: transport}
+    local_freight:  {price: 120, extra: [0.25, 0.40, 0.75], fall: 0.10, on_sale: 2027, suits: [0.65, 0.95], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 22, pay: 7, now: 0.004, credit: on_road, ramp: 12, buyer: transport}
+    waste:          {price: 450, extra: [0.25, 0.45, 0.75], fall: 0.10, on_sale: 2027, suits: [0.65, 0.95], kwh: 2.6, upkeep: 0.07, saving: 0.35, charger: 60, power: depot, turnover: 12, pay: 8, now: 0.005, credit: on_road, ramp: 12, buyer: transport}
     buses:          {price: 600, extra: [0.14, 0.30, 0.50], fall: 0.05, on_sale: 2022, suits: [0.70, 0.95], kwh: 3.5, upkeep: 0.05, saving: 0.30, charger: 80, power: depot, turnover: 20, pay: 15, now: 0.03, credit: on_road, ramp: 10, buyer: major}
-    farm_trucks:    {price: 130, extra: [0.25, 0.40, 0.75], fall: 0.10, on_sale: 2025, suits: [0.20, 0.70], kwh: 2.9, upkeep: 0.03, saving: 0.35, charger: 30, power: farm, turnover: 28, pay: 10, now: 0.0, credit: on_road, ramp: 14, buyer: transport}
-    own_goods:      {price: 120, extra: [0.25, 0.40, 0.75], fall: 0.10, on_sale: 2024, suits: [0.60, 0.92], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 23, pay: 7, now: 0.002, credit: on_road, ramp: 12, buyer: transport}
+    farm_trucks:    {price: 130, extra: [0.25, 0.40, 0.75], fall: 0.10, on_sale: 2029, suits: [0.20, 0.70], kwh: 2.9, upkeep: 0.03, saving: 0.35, charger: 30, power: farm, turnover: 28, pay: 10, now: 0.0, credit: on_road, ramp: 14, buyer: transport}
+    own_goods:      {price: 120, extra: [0.25, 0.40, 0.75], fall: 0.10, on_sale: 2027, suits: [0.60, 0.92], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 23, pay: 7, now: 0.002, credit: on_road, ramp: 12, buyer: transport}
     utes:           {price: 58, extra: [0.05, 0.15, 0.35], fall: 0.08, on_sale: 2025, suits: [0.35, 0.92], kwh: 2.0, upkeep: 0.03, saving: 0.40, charger: 2, power: light, turnover: 12, pay: 5, now: 0.01, credit: none, ramp: 12, buyer: transport}
     couriers:       {price: 60, extra: [0.05, 0.15, 0.30], fall: 0.08, on_sale: 2023, suits: [0.80, 0.98], kwh: 2.0, upkeep: 0.05, saving: 0.40, charger: 4, power: depot, turnover: 8, pay: 5, now: 0.04, credit: none, ramp: 10, buyer: transport}
     cars:           {price: 45, extra: [0.00, 0.10, 0.25], fall: 0.08, on_sale: 2022, suits: [0.75, 0.97], kwh: 1.8, upkeep: 0.03, saving: 0.40, charger: 2, power: light, turnover: 6, pay: 5, now: 0.05, credit: none, ramp: 14, buyer: transport}
@@ -451,6 +455,12 @@
     $250,000. Rigid trucks $33,000 dearer now and level by 2040 (industry study by Deloitte on CSIRO and
     AEMO prices). High end, the IEA's two to three times outside China. The think tank figures used
     before, 62% and 87%, are now inside the range and not the middle. Ramp, one in four trucks sold in China in 2025 was electric (IEA).
+    Sale years of trucks are set so that sales start near zero, as they are now. Battery trucks were 0.24%
+    of heavy, 0.4% of medium and 1.65% of light truck sales from January to November 2026 (Truck Industry
+    Council, through Fleet EV News). Farm machines. No battery tractor above 200 kW is on sale, and John
+    Deere has said batteries suit about 100 hp and less. About a third of farm fuel is taken as small
+    machines (judgement). Construction. New Zealand's energy agency has three price pairs at 71, 75 and
+    172% dearer in about 2023, so 75% is used in 2026. Mine support takes the same evidence.
     EVSE, 50 to 100% for heavy rigids. Bus Industry Confederation, $840,000 against $735,000;
     iMOVE, 36 to 39%. TYG Finance, 40 to 70% for tractors and $385,000 against $280,000 for a 20 t
     excavator; Volvo L120 loader, 30 to 45%. Market report, 20 to 40% for underground loaders. Trade
@@ -537,14 +547,14 @@
     extra_vehicles: {mine: 0.04, other: 0.01}
     large_haul: {later: 2, suits: 0.90}
     moves:
-      pit_haul:      {on_sale: 2028, suits: [0.85, 0.97]}
+      pit_haul:      {on_sale: 2027, suits: [0.85, 0.97]}
       ug_haul:       {on_sale: 2024, suits: [0.65, 0.95]}
       construction:  {on_sale: 2026, suits: [0.35, 0.80]}
       yard_handling: {on_sale: 2010, suits: [0.90, 0.97]}
-      long_freight:  {on_sale: 2025, suits: [0.80, 0.95]}
-      city_stores:   {on_sale: 2025, suits: [0.88, 0.99]}
-      local_freight: {on_sale: 2025, suits: [0.80, 0.97]}
-      waste:         {on_sale: 2025, suits: [0.75, 0.97]}
+      long_freight:  {on_sale: 2029, suits: [0.80, 0.95]}
+      city_stores:   {on_sale: 2028, suits: [0.88, 0.99]}
+      local_freight: {on_sale: 2027, suits: [0.80, 0.97]}
+      waste:         {on_sale: 2027, suits: [0.75, 0.97]}
   unit: see the notes above; suits is the share of work in 2026 and in 2045
   source: >
     Underground haul truck study by Medatech and Queen's University, swap costs 48% more than fast

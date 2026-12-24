@@ -12,6 +12,8 @@ import shapely
 from onsite.energy.fingerprint import OFFROAD
 from onsite.ingest import kiln as kiln_in
 from onsite.ingest import npi
+from onsite.outputs import companies
+from onsite.policy import transition
 from onsite.reconcile import ceiling
 from onsite.sites import locate
 
@@ -177,7 +179,7 @@ def clean(d: pd.DataFrame) -> list[dict]:
 
 
 def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
-          path_cfg: dict, year: str) -> dict[str, list | dict]:
+          path_cfg: dict, year: str, mines_cfg: dict, owners: dict) -> dict[str, list | dict]:
     proc, raw = root / paths["processed_dir"], paths["raw"]
     text = {"anzsic": str, "npi_facility_ids": str, "sa2_code": str}
     m = pd.read_csv(proc / "site_master_2024-25.csv", dtype=text)
@@ -589,7 +591,13 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
               "long_haul", "site_class", "output_2036", "split_year", "road_ml_low", "dc_role", "location_basis"]
     has = allsites[allsites["rank"].le(5) | allsites.covered_t.notna()
                    | allsites.electricity_gwh.notna() | allsites.kind.eq("Distribution centre")]
+    long = transition.servo_shares(*(pd.read_parquet(root / raw[k]) for k in ("servo_classes", "servo_years")), path_cfg)
+    ends_2050 = [float(q[1, -1]) for q in long["current"].values()]             # central case, rigid and articulated
+    facts |= {"s_long_low": min(ends_2050), "s_long_high": max(ends_2050)}
+    firms = companies.tables(companies.build(proc, root / paths["evidence"]["plans"], path_cfg, mines_cfg, owners, a,
+                                             PLANT), owners["least_ml"])
     return {
+        **{k: clean(v) for k, v in firms.items()},
         "sites": clean(allsites[keep]), "detail": clean(has[detail]),
         "vehicles": clean(veh[["site_id", "type", "type_name", "low", "central", "high",
                                "level", "basis"]]),
@@ -660,6 +668,8 @@ def path_tables(proc: Path, moves: pd.DataFrame, cfg: dict, reg: dict) -> dict:
     t = q[q.move.isin(ROAD_TRUCKS)].groupby("year")[
         ["electric", *five, "work", "electric_ml", "all_diesel_ml", "emissions_kt"]].sum()
     heavy = q[q.move.isin([*ROAD_TRUCKS, "buses"])].groupby("year")[["hydrogen", "work"]].sum()
+    wide_mt = q[q.move.isin([*ROAD_TRUCKS, "buses"])].groupby("year").emissions_kt.sum() / 1000
+    pits = q[q.move.isin(["large_haul", "mine_support", "pit_haul", "ug_haul", "ug_crew"])].groupby("year").emissions_kt.sum()
     car = q[q.move.eq("cars")].set_index("year")
     closing = pd.read_csv(proc / "site_closures.csv")
     coal = closing[closing.kind.isin(COAL) & closing["size"].gt(5)].sort_values("size", ascending=False)
@@ -683,6 +693,7 @@ def path_tables(proc: Path, moves: pd.DataFrame, cfg: dict, reg: dict) -> dict:
                            2035, 2040, 2050)},
                        "truck_fleet_2050": float(100 * t.electric[2050] / t.work[2050]),
                        "truck_mt_2050": float(t.emissions_kt[2050] / 1000),
+                       "truck_bus_mt_2040": float(wide_mt[2040]), "mines_fall_2040": float(100 * (1 - pits[2040] / pits[2026])),
                        **{f"cars_{y}": float(100 * car.electric[y] / car.work[y]) for y in (2030, 2050)},
                        "hydrogen_2050": float(100 * heavy.hydrogen[2050] / heavy.work[2050]),
                        "truck_share_2050": float(t.electric[2050] / t.work[2050]),
@@ -851,7 +862,7 @@ def mine_facts(t: dict[str, pd.DataFrame], sites: pd.DataFrame) -> dict[str, flo
         "m_days": float(t["cases"].days.iloc[0]),
         **{f"m_mean_{r}_2050": float(y["mean"][r, 2050]) for r in ("current", "tax_cap")},
         **{f"m_sites_{r}": float(y.mines[r, 2050]) for r in ("current", "tax_cap")},
-        "m_mines": len(s), "m_trucks": float(n), "m_haul_ml": float(s.haul_ml.sum()),
+        "m_dated": int(t["sites"].life_known.sum()), "m_mines": len(s), "m_trucks": float(n), "m_haul_ml": float(s.haul_ml.sum()),
         "m_over_trucks": float(s.trucks[s.over_cap].sum() / n),
         "m_groups_over": len(over), "m_groups_over_ml": float(over.ml.sum() / g.ml.sum()),
         "m_cap_saving_bn": float((over.credits_m - 35).sum() / 1000),
@@ -934,7 +945,7 @@ def by_industry(cover: pd.DataFrame, mapped: pd.DataFrame, left_out: Path) -> pd
 
 BIG = {"coal_mines", "sites", "detail", "sources", "vehicles", "areas", "premises_fleet",
        "mines_years", "mines_sites", "mines_cases",
-       "paths_groups", "site_paths"}  # stored by column order to stay small
+       "paths_groups", "site_paths", "co_assets", "co_machines"}  # stored by column order to stay small
 
 
 def plain(v):

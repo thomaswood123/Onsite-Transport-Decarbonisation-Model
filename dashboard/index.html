@@ -20,6 +20,7 @@
     <button class="ot-tab" role="tab" data-page="mines" aria-selected="false" aria-controls="mines">All large mines</button>
     <button class="ot-tab" role="tab" data-page="paths" aria-selected="false" aria-controls="paths">Paths to 2050</button>
     <button class="ot-tab" role="tab" data-page="netzero" aria-selected="false" aria-controls="netzero">Reaching net zero</button>
+    <button class="ot-tab" role="tab" data-page="firms" aria-selected="false" aria-controls="firms">By company</button>
     <button class="ot-tab" role="tab" data-page="types" aria-selected="false" aria-controls="types">Vehicle types</button>
     <button class="ot-tab" role="tab" data-page="checks" aria-selected="false" aria-controls="checks">Reconciliation</button>
     <button class="ot-tab" role="tab" data-page="evidence" aria-selected="false" aria-controls="evidence">Evidence</button>
@@ -251,7 +252,7 @@
         <div class="ot-scroll" style="max-height:560px;overflow-y:auto"><table class="ot-table" data-source="mines_sites" data-row-key="site_id">
           <thead><tr><th data-field="facility">Mine</th><th data-field="owners">Owner</th><th data-field="region">Power supply</th><th class="n" data-field="trucks">Haul trucks</th><th class="n" data-field="last_year">Likely last year</th><th class="n" data-field="open_2040">Chance open in 2040</th><th class="n" data-field="day_m">Output in a day, $ million</th><th class="n" data-field="lost_m">Lost in a conversion, $ million</th><th class="n" data-field="bear_current">Days it could bear</th><th class="n" data-field="bear_tax_cap">With cap</th><th class="n" data-field="share_current_2040">Battery share 2040</th><th class="n" data-field="share_tax_cap_2040">With cap</th><th class="n" data-field="hybrid_2040">Hybrid share 2040</th><th class="n" data-field="share_current_2050">Battery share 2050</th><th class="n" data-field="share_tax_cap_2050">With cap</th><th data-field="learn_first">Find out first</th></tr></thead>
           <tbody data-draw="mine-rows"></tbody></table></div>
-        <p class="ot-muted ot-small">Read a single mine's share as the odds that it has converted, not a forecast of a mixed fleet. Shares are for the case where the mine is still open. A dash means it almost certainly is not. Likely last year is the middle of 300 random sets of closures, and is a published date only for some mines (see Paths to 2050). Owners are from general knowledge and have not been checked against company filings.</p>
+        <p class="ot-muted ot-small">Read a single mine's share as the odds that it has converted, not a forecast of a mixed fleet. Shares are for the case where the mine is still open. A dash means it almost certainly is not. Likely last year is the middle of 300 random sets of closures, and is a published date only for some mines (see Paths to 2050). Owners were checked against company reports and the regulator's list in December 2026.</p>
       </div>
       <div class="ot-card" id="mine-method">
         <h2>How this compares, and what it leaves out</h2>
@@ -291,9 +292,9 @@
         <h2>Closures end <span data-draw="fact" data-key="c_coal_gone_2040" data-fmt="pct">—</span> of today's coal work by 2040, before most of it can convert</h2>
         <p>Weighted by fuel, <span data-draw="fact" data-key="c_coal_2040" data-fmt="pct">—</span> of today's coal mining is still running in 2040 and <span data-draw="fact" data-key="c_coal_2050" data-fmt="pct">—</span> in 2050. For thermal coal it is <span data-draw="fact" data-key="c_thermal_2040" data-fmt="pct">—</span> and <span data-draw="fact" data-key="c_thermal_2050" data-fmt="pct">—</span>. Closures cut <span data-draw="fact" data-key="x_coal_steady_change_total" data-fmt="int">—</span> Mt by 2050, more than any single policy on this tab except the renewable diesel mandate.</p>
         <div class="ot-scroll" style="max-height:460px;overflow-y:auto"><table class="ot-table" data-source="coal_mines" data-row-key="site_id">
-          <thead><tr><th data-field="facility">Coal mine</th><th data-field="kind">Coal</th><th class="n" data-field="diesel_ml">Diesel now, ML</th><th class="n" data-field="last_year">Published end date</th><th class="n" data-field="open_2030">Chance open in 2030</th><th class="n" data-field="open_2035">2035</th><th class="n" data-field="open_2040">2040</th><th class="n" data-field="open_2050">2050</th></tr></thead>
+          <thead><tr><th data-field="facility">Coal mine</th><th data-field="kind">Coal</th><th class="n" data-field="diesel_ml">Diesel now, ML</th><th class="n" data-field="last_year">End date found</th><th class="n" data-field="open_2030">Chance open in 2030</th><th class="n" data-field="open_2035">2035</th><th class="n" data-field="open_2040">2040</th><th class="n" data-field="open_2050">2050</th></tr></thead>
           <tbody data-draw="coal-rows"></tbody></table></div>
-        <p class="ot-muted ot-small">Not a forecast for any one mine. <span data-draw="fact" data-key="c_known" data-fmt="int">—</span> of <span data-draw="fact" data-key="c_mines" data-fmt="int">—</span> coal mines have a published end date. Queensland mines without one are taken to end by 2050, because their owners' plans were left off the government's list of mines running longer. Total coal output then follows a path half way between the government's emissions projections and Treasury's net zero modelling. Where dates and demand do not match, mines are closed or extended at random, because nobody has said which. The type of coal is from general knowledge.</p>
+        <p class="ot-muted ot-small">Not a forecast for any one mine. <span data-draw="fact" data-key="c_known" data-fmt="int">—</span> of <span data-draw="fact" data-key="c_mines" data-fmt="int">—</span> coal mines have an end date from an approval, the owner or reserves. Queensland mines without one are taken to end by 2050, because their owners' plans were left off the government's list of mines running longer. Total coal output then follows a path half way between the government's emissions projections and Treasury's net zero modelling. Where dates and demand do not match, mines are closed or extended at random, because nobody has said which. The type of coal is from general knowledge.</p>
       </div>
       <div class="ot-card" id="score-card" data-embeddable>
         <h2>Of the paid programs, highway chargers cut a tonne most cheaply. Vouchers mostly pay for trucks that would be bought anyway</h2>
@@ -304,7 +305,7 @@
       </div>
       <div class="ot-card" id="group-card" data-embeddable>
         <h2>On these prices, a hard-working electric truck near base already costs less to own than diesel</h2>
-        <p>A truck does most of its distance in its first years, then is sold on to lighter work. So the table shows the hardest-working third, which buys most new trucks. Supply and buyer caution hold them back, not cost. Beyond 100 km a truck saves the most fuel, but it depends on highway hubs, so its electric share comes from SERVO. SERVO has 6 to 8% of those kilometres electric by 2050 without new policy. That is far below CSIRO's work and holds the total up.</p>
+        <p>A truck does most of its distance in its first years, then is sold on to lighter work. So the table shows the hardest-working third, which buys most new trucks. Supply and buyer caution hold them back, not cost. Beyond 100 km a truck saves the most fuel, but it depends on highway hubs, so its electric share comes from SERVO. SERVO was rerun on a copy with the same truck prices as here, and with new trucks doing most of the kilometres. It now has <span data-draw="fact" data-key="s_long_low" data-fmt="pct">—</span> of articulated and <span data-draw="fact" data-key="s_long_high" data-fmt="pct">—</span> of rigid truck kilometres beyond 100 km electric by 2050 without new policy, up from 6% and 8%. Articulated trucks barely move because few highway chargers get built. That is still below CSIRO's work.</p>
         <div class="ot-scroll"><table class="ot-table" data-source="paths_costs" data-row-key="move,band">
           <thead><tr><th data-field="name">Kind of work</th><th data-field="cheapest">Cheapest in 2035</th><th class="n" data-field="battery_2035">Fixed charging against diesel, 2035</th><th class="n" data-field="swap_2035">Battery swap</th><th class="n" data-field="hybrid_2035">Plug-in hybrid</th><th class="n" data-field="hydrogen_2035">Hydrogen</th><th class="n" data-field="battery_2045">Fixed charging, 2045</th><th class="n" data-field="cheaper_from">Battery on sale and cheaper from</th><th class="n" data-field="lost_share">Lost output, share of diesel cost</th></tr></thead>
           <tbody data-draw="group-rows"></tbody></table></div>
@@ -328,7 +329,7 @@
       </div>
       <div class="ot-card" id="path-method">
         <h2>How far to trust this</h2>
-        <p>Outside views of trucks differ widely, and this model sits between them. It has <span data-draw="fact" data-key="p_truck_work_2040" data-fmt="pct">—</span> of truck work electric in 2040. The government's 2025 projections have about 4%. An Australian university model has 62% of trucks off diesel by 2050 without new policy, against <span data-draw="fact" data-key="p_truck_share_2050" data-fmt="pct">—</span> here. The next tab sets out the weak points.</p>
+        <p>Outside views of trucks differ widely, and this model sits between them. It has <span data-draw="fact" data-key="p_truck_work_2040" data-fmt="pct">—</span> of truck work electric in 2040. The government's 2025 projections have about 4%, and its December 2026 report to the United Nations assumes no electric trucks at all, so it is not a forecast of them. An Australian university model has 62% of trucks off diesel by 2050 without new policy, against <span data-draw="fact" data-key="p_truck_share_2050" data-fmt="pct">—</span> here. The next tab sets out the weak points.</p>
         <p><b>Limit test.</b> KILN's heat and power are now in the shared site table beside vehicles. At <span data-draw="fact" data-key="p_limit_sites" data-fmt="int">—</span> sites where the test is fair, <span data-draw="fact" data-key="p_limit_2026" data-fmt="int">—</span> go over their reported emissions today and <span data-draw="fact" data-key="p_limit_2050" data-fmt="int">—</span> in 2050. They are the same sites, and KILN's heat is held at today's level.</p>
         <p class="ot-muted ot-small">Prices, suited work, days of lost output and ramp-up years are low confidence and many are judgement (OT-037 to OT-052). Coal work that ends is not replaced. Work at other mines that end moves to new mines in the national total, but not on the named site. Road vehicles grow with Recon.</p>
       </div>
@@ -355,7 +356,7 @@
         <p>The largest error was giving old and new trucks the same distance. Austroads finds the oldest half of trucks does only 11.5% of the kilometres, so new electric trucks replace far more fuel than the model allowed.</p>
         <h3>2050 emissions as each input was corrected, Mt CO2-e</h3>
         <div class="ot-chart" data-draw="nz-fixes" data-source="nz_fixes" style="min-height:230px"></div>
-        <p class="ot-muted ot-small">The last bar is the least certain. It assumes buyers differ half as much by 2045 as now, set so truck sales reach CSIRO's long run range. The standard for cars and utes changes the 2030s but not 2050.</p>
+        <p class="ot-muted ot-small">Buyers agreeing more as the market matures is the least certain. It assumes buyers differ half as much by 2045 as now, set so truck sales reach CSIRO's long run range. The standard for cars and utes changes the 2030s but not 2050.</p>
       </div>
       <div class="ot-card" id="nz-steps-card" data-embeddable>
         <h2>Six steps cut emissions to <span data-draw="fact" data-key="z_left" data-fmt="d1">—</span> Mt and save money overall. Renewable diesel does the rest, at a high price</h2>
@@ -389,11 +390,13 @@
         <div class="ot-scroll"><table class="ot-table">
           <thead><tr><th>Weak point</th><th>Effect on the result</th><th>What was done</th><th>What would fix it</th></tr></thead>
           <tbody>
-            <tr><td class="ot-wide">Long trips take their electric share from SERVO, which is very low</td><td class="ot-wide">Emissions too high. With chargers wherever needed, 2050 is <span data-draw="fact" data-key="x_chargers_less_2050" data-fmt="d1">—</span> Mt lower</td><td class="ot-wide">Tested only</td><td class="ot-wide">Rerun SERVO with the new truck prices</td></tr>
-            <tr><td class="ot-wide">Truck uptake before 2040 is far above the government's projection</td><td class="ot-wide">Emissions may be too low in the 2030s</td><td class="ot-wide">Shown as a check</td><td class="ot-wide">Ask DCCEEW how its 1% in 2035 was reached; compare with new sales each quarter</td></tr>
-            <tr><td class="ot-wide">Diesel stays at $1.85 a litre to 2050</td><td class="ot-wide">Emissions too high if diesel gets dearer. At $2.50, 2050 is <span data-draw="fact" data-key="x_dear_diesel_less_2050" data-fmt="d1">—</span> Mt lower</td><td class="ot-wide">Tested only</td><td class="ot-wide">Use Treasury or AEMO oil price paths</td></tr>
+            <tr><td class="ot-wide">Long trips take their electric share from SERVO, which is still below CSIRO's work</td><td class="ot-wide">Emissions too high. With chargers wherever needed, 2050 is <span data-draw="fact" data-key="x_chargers_less_2050" data-fmt="d1">—</span> Mt lower</td><td class="ot-wide">SERVO rerun with the new truck prices and truck ages, on a copy</td><td class="ot-wide">Tom to check the rerun, then make the same change in SERVO</td></tr>
+            <tr><td class="ot-wide">Truck uptake before 2040 is far above the government's projection</td><td class="ot-wide">Emissions may be too low in the 2030s</td><td class="ot-wide">Sales start moved to match actual sales</td><td class="ot-wide">Actual sales. Electric trucks were 0.8% of new trucks from January to November 2026, and the model now starts there</td></tr>
+            <tr><td class="ot-wide">Diesel stays at $1.85 a litre to 2050</td><td class="ot-wide">This is close to the price after the 2026 shock. At 2025 prices, $1.55, 2050 is <span data-draw="fact" data-key="x_diesel_back_change_2050" data-fmt="d1">—</span> Mt higher. At $2.50 it is <span data-draw="fact" data-key="x_dear_diesel_less_2050" data-fmt="d1">—</span> Mt lower</td><td class="ot-wide">Tested only</td><td class="ot-wide">A choice between holding today's price and a fall back to 2025. The International Energy Agency's main case is nearer the second</td></tr>
             <tr><td class="ot-wide">Days of output lost at a mine is a guess, and is counted as revenue</td><td class="ot-wide">Emissions too high if ore is only sold later</td><td class="ot-wide">Tested from 5 to 60 days</td><td class="ot-wide">Ask a mine that has planned a conversion</td></tr>
-            <tr><td class="ot-wide">How much farm and mine support work a battery can do is judgement</td><td class="ot-wide">Decides <span data-draw="fact" data-key="z_why_unsuited" data-fmt="int">—</span> Mt in 2050</td><td class="ot-wide">Unchanged</td><td class="ot-wide">The Advisian mining study for DCCEEW; machine makers' release plans; peer-reviewed tractor trials</td></tr>
+            <tr><td class="ot-wide">How much farm and mine support work a battery can do is judgement</td><td class="ot-wide">Decides <span data-draw="fact" data-key="z_why_unsuited" data-fmt="int">—</span> Mt in 2050</td><td class="ot-wide">Costs raised and suited work cut in December 2026, after a search of what is on sale</td><td class="ot-wide">The Advisian mining study for DCCEEW; machine makers' release plans; peer-reviewed tractor trials</td></tr>
+            <tr><td class="ot-wide">Mine end dates</td><td class="ot-wide">The largest cause of doubt at any one mine, at <span data-draw="fact" data-key="m_site_facts" data-fmt="pct">—</span></td><td class="ot-wide">Published dates or reserves now cover <span data-draw="fact" data-key="m_dated" data-fmt="int">—</span> of <span data-draw="fact" data-key="m_mines" data-fmt="int">—</span> large mines, up from 45</td><td class="ot-wide">Rio Tinto's mine plans for Hope Downs, Tom Price, Marandoo and Paraburdoo; Jellinbah and Foxleigh closure plans</td></tr>
+            <tr><td class="ot-wide">Share of mine diesel burnt by haul trucks</td><td class="ot-wide">Moves fuel between whole-mine conversion and support machines</td><td class="ot-wide">Raised from 44% to 53%, after a government survey of 58 coal mines found 62%</td><td class="ot-wide">The Advisian mining study for DCCEEW</td></tr>
             <tr><td class="ot-wide">Old and new trucks drove the same distance</td><td class="ot-wide">Emissions were too high</td><td class="ot-wide">Fixed with Austroads data</td><td class="ot-wide">Odometer readings from state registers</td></tr>
             <tr><td class="ot-wide">Engines never get more efficient</td><td class="ot-wide">Emissions slightly too high</td><td class="ot-wide">Unchanged</td><td class="ot-wide">Fuel rates by model year from the Australian Transport Assessment guidelines</td></tr>
             <tr><td class="ot-wide">Work at named sites is held at today's level</td><td class="ot-wide">Could push either way</td><td class="ot-wide">Unchanged</td><td class="ot-wide">Resources and Energy Quarterly outlooks by commodity</td></tr>
@@ -404,6 +407,52 @@
     </div>
   </section>
 
+  <section class="ot-page" id="firms" hidden>
+    <div class="ot-body ot-stack">
+      <div>
+        <h1>What each company would need to do</h1>
+        <p>Pick a company to see each of its sites, the main step there and by when. This follows the net zero package, set beside where current settings lead. It is a model result, not the company's plan. What the company has said in public is further down.</p>
+        <label class="ot-field">Company <select class="dash-select" id="firm-pick" aria-label="Company" style="width:fit-content;max-width:100%"></select></label>
+      </div>
+      <div class="ot-kpis" style="margin:0" data-draw="firm-kpis"></div>
+      <div class="ot-card" id="firm-assets" data-embeddable>
+        <h2 data-draw="firm-title">Site by site</h2>
+        <p class="ot-muted ot-small">Largest diesel use first. Select a site to see its machines below.</p>
+        <div class="ot-scroll" style="max-height:560px;overflow-y:auto"><table class="ot-table" data-source="co_assets" data-row-key="site_id">
+          <thead><tr><th data-field="asset">Site</th><th data-field="action">Main step</th><th class="n" data-field="by">By</th><th class="n" data-field="last_year">Likely last year</th><th class="n" data-field="diesel_ml">Diesel now, ML a year</th><th class="n" data-field="machines">Machines now</th><th class="n" data-field="e2035">Electric by 2035</th><th class="n" data-field="e2050">Electric by 2050</th><th class="n" data-field="n2050">On current settings, 2050</th><th class="n" data-field="mw_peak">Extra power, MW</th><th class="n" data-field="fuel2050">Renewable diesel 2050, ML</th><th class="n" data-field="cost_m">Extra cost up front, $ million</th></tr></thead>
+          <tbody data-draw="firm-rows"></tbody></table></div>
+        <p class="ot-muted ot-small ot-after">By is the middle year of a mine's conversion, or the year from which the sales rule leaves almost no new diesel choice. Electric counts are averages over many runs, so they allow for a mine converting early or late, or closing. That is why a count can fall as sites shut. “Sourced” means the last year comes from an approval, the owner or reserves. A dash for last year means after 2055, or a site with no end date in the model. A sales rule covers only work a battery can do, so renewable diesel carries the rest. Extra cost is the added price of electric machines, chargers and site works the first time each is bought. It leaves out later replacements, power stations, wind, solar and savings on fuel. Machines that are not counted have no cost here.</p>
+      </div>
+      <div class="ot-two">
+        <div class="ot-card" id="firm-path" data-embeddable>
+          <h2>Emissions from vehicles and plant</h2>
+          <div class="ot-chart" data-draw="firm-chart" data-source="co_totals"></div>
+        </div>
+        <div class="ot-card" id="firm-machines" data-embeddable>
+          <h2 data-draw="firm-site">Machines at the chosen site</h2>
+          <p data-draw="firm-site-says"></p>
+          <div class="ot-scroll"><table class="ot-table" data-source="co_machines" data-row-key="site_id,name">
+            <thead><tr><th data-field="name">Machine</th><th class="n" data-field="central">Now</th><th class="n" data-field="z2030">Electric 2030</th><th class="n" data-field="z2035">2035</th><th class="n" data-field="z2040">2040</th><th class="n" data-field="z2050">2050</th><th class="n" data-field="c2050">2050, current settings</th></tr></thead>
+            <tbody data-draw="firm-machine-rows"></tbody></table></div>
+        </div>
+      </div>
+      <div class="ot-card" id="firm-plans" data-embeddable>
+        <h2>What the company has said</h2>
+        <p data-draw="firm-plan-says"></p>
+        <div class="ot-scroll"><table class="ot-table" data-source="co_plans">
+          <thead><tr><th data-field="topic">Topic</th><th data-field="asset">Where</th><th data-field="what">What</th><th data-field="amount">Amount</th><th data-field="year">When</th><th data-field="status">Status</th><th data-field="source_name">Source</th></tr></thead>
+          <tbody data-draw="firm-plan-rows"></tbody></table></div>
+        <p class="ot-muted ot-small ot-after">From company reports, government pages and trade press read in December 2026. Leaked documents and claims seen only as a headline are left out. Company totals can cover sites outside Australia. Check a figure against its source before quoting it.</p>
+      </div>
+      <div class="ot-card" id="firm-all" data-embeddable>
+        <h2>All companies</h2>
+        <div class="ot-scroll" style="max-height:480px;overflow-y:auto"><table class="ot-table" data-source="co_totals" data-row-key="company">
+          <thead><tr><th data-field="company">Company</th><th class="n" data-field="sites">Sites</th><th class="n" data-field="diesel_ml">Diesel now, ML a year</th><th class="n" data-field="converts">Large mines to convert</th><th class="n" data-field="machines">Machines now</th><th class="n" data-field="e2035">Electric by 2035</th><th class="n" data-field="e2050">Electric by 2050</th><th class="n" data-field="mw_peak">Extra power, MW</th><th class="n" data-field="cost_m">Extra cost up front, $ million</th><th class="n" data-field="z2035">2035 emissions, kt</th><th class="n" data-field="c2035">On current settings</th></tr></thead>
+          <tbody data-draw="firm-all-rows"></tbody></table></div>
+        <p class="ot-muted ot-small ot-after">Companies that use 5 million litres or more a year at named sites. Each site sits under its operator, with other owners shown beside it. All figures are for the whole site, not the company's share. Road fleets such as Linfox and Toll run from depots that are on no public list, so they cannot be placed by site. Of road freight, only supermarket distribution centres and a few operators that report their emissions are here.</p>
+      </div>
+    </div>
+  </section>
   <section class="ot-page" id="types" hidden>
     <div class="ot-stack">
       <div class="ot-card" id="fleet-card" data-embeddable>

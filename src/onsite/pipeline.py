@@ -387,6 +387,8 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
     grow = transition.growth(road, g.move, cfg)
     servo = transition.servo_shares(pd.read_parquet(root / where["raw"]["servo_classes"]),
                                     pd.read_parquet(root / where["raw"]["servo_years"]), cfg)
+    servo_was = transition.servo_shares(pd.read_parquet(root / where["raw"]["servo_classes_before"]),
+                                        pd.read_parquet(root / where["raw"]["servo_years_before"]), cfg)
     rng, n = np.random.default_rng(3), cfg["draws"]
     u = transition.draw(n, rng)
     at = ends.set_index("site_id").index.get_indexer(m.site_id)
@@ -407,7 +409,7 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
             one.to_numpy()[:, None], ends_here.reindex(still.site_id).fillna(1.0).to_numpy(), 1.0)
         return kept.sum(0)
 
-    def central(run, last, reg=reg, g=g, grow=grow):
+    def central(run, last, reg=reg, g=g, grow=grow, servo=servo):
         size, lasting = transition.left_open(g, s, ends, last, cfg)
         h = fleetwide.simulate(m, fleetwide.settle(m, None, reg, share, mcfg, a, last[:, at]), run, policy, mcfg,
                                support)
@@ -431,7 +433,7 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
     # Public money SERVO puts into highway chargers and trucks for long trips.
     spent = pd.read_parquet(root / where["raw"]["servo_years"]).groupby("scenario")[
         ["public", "truck_grant"]].sum().sum(axis=1)
-    nat, rng_rows, sites, money = [], [], [], []
+    nat, rng_rows, sites, money, starts = [], [], [], [], []
     steps = settings.ladder(cfg["net_zero"])
     runs = cfg["runs"] | {"net_zero": list(steps.values())[-1] | {"name": "Net zero package"}}
     for name, run in runs.items():
@@ -457,10 +459,12 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
         left = hr["burn"] / trucks[..., None]
         haul = {"sites": m.site_id.to_numpy(), "ml": m.site_id.map(big).to_numpy(),
                 "liquid": h["diesel_ml"].mean(0), "power_gwh": h["power_gwh"].mean(0),
-                "lost_m": h["lost_m"].mean(0), "low": np.percentile(left, 10, axis=0),
+                "lost_m": h["lost_m"].mean(0), "electric_ml": h["electric_own_ml"].mean(0),
+                "hybrid_work_ml": h["hybrid_own_ml"].mean(0), "low": np.percentile(left, 10, axis=0),
                 "high": np.percentile(left, 90, axis=0)}
         nat.append(one.assign(run=name))
-        still_burnt = 1 - settings.along(run["fixed_electric"], years) if "fixed_electric" in run else 1.0
+        moved = settings.along(run["fixed_electric"], years) if "fixed_electric" in run else np.zeros(len(years))
+        still_burnt = 1 - moved
         machines = transition.haul_total(hr, coal)["liquid"] + fixed_r * still_burnt
         whole = r["emissions_kt"].sum(1) + machines * (1 - green) * t
         clean = r["renewable_ml"].sum(1) + machines * green
@@ -485,7 +489,10 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
                                       "fuel_low": np.percentile(clean, 10, axis=0),
                                       "fuel_high": np.percentile(clean, 90, axis=0)}))
         sites.append(transition.by_site(s, g, size.mean(0) * grow, o, r, size_r * grow, chance, haul, green,
-                                        t, keep, aid).assign(run=name))
+                                        t, keep, aid, moved, reg["fixed_plant"]["value"]["kwh_per_litre"])
+                     .assign(run=name))
+        if name in ("current", "net_zero"):
+            starts.append(fleetwide.starts(m, h, run, mcfg).assign(run=name))
         if name == "current":
             now, z_now, why = o, z, transition.why_left(g, s, m, o, h, conv, one, run, cfg)
         del r, hr
@@ -512,7 +519,9 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
     for i, key in enumerate(["before", *(q["key"] for q in cfg["was"])]):
         then = settings.put_back(reg, undo[i:])
         g_ = transition.groups(s, moves_, then, small)
-        one = central(cfg["runs"]["current"], last_c, then, g_, transition.growth(road, g_.move, cfg))[4]
+        old = any(q.get("servo") == "before" for q in cfg["was"][i:])
+        one = central(cfg["runs"]["current"], last_c, then, g_, transition.growth(road, g_.move, cfg),
+                      servo_was if old else servo)[4]
         fixes.append(one.groupby("step", as_index=False).emissions_kt.sum().assign(run=key))
     fixes = pd.concat(fixes, ignore_index=True)
     # Emissions if no site ever shut and every vehicle kept burning what it burns today.
@@ -559,6 +568,10 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
            "power_test": ledger.power_test(table)}
     for k, v in out.items():
         v.round(5).to_csv(proc / f"{k}.csv", index=False)
+    site[site.run.isin(["current", "net_zero"])][
+        ["site_id", "move", "run", "year", *transition.SITE_KEYS, "emissions_t"]].round(5) \
+        .to_parquet(proc / "paths_site_moves.parquet", index=False)
+    pd.concat(starts).to_csv(proc / "mines_starts.csv", index=False)
     each.round(4).to_parquet(proc / "paths_sites.parquet", index=False)
     table.to_parquet(proc / "site_ledger.parquet", index=False)
     print(nat.groupby(["run", "year"]).emissions_kt.sum().unstack()[cfg["ledger_years"]].div(1000)
@@ -575,7 +588,8 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
 def dashboard(root: Path) -> dict:
     """Tables for the dashboard. Needs every other step."""
     tables = board.build(root, config("paths"), assumptions(), config("national_controls"),
-                         config("business_fleet"), config("transition"), YEAR)
+                         config("business_fleet"), config("transition"), YEAR,
+                         config("mines"), config("companies"))
     code = Path(board.__file__).read_text(encoding="utf-8")
     board.write(tables, root / config("paths")["outputs_dir"] / "dashboard", code)
     print({k: len(v) for k, v in tables.items()})

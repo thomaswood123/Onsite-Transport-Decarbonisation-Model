@@ -1,32 +1,47 @@
 # Files to download
 
-Keep the original file names. Links marked * were not opened when this list was made.
+Updated 24 December 2026. Keep the original file names. Links marked * were found in a search and have not been opened.
 
-## Priority 1: unlocks site-level results
+## Priority 1: would change results most
 
-ABS and OpenStreetMap files: done.
+| File | Why | Link | Save to |
+|---|---|---|---|
+| Advisian, mining energy study for DCCEEW | Splits mine diesel by machine. Would replace judgement on haul trucks and support machines | https://www.dcceew.gov.au/sites/default/files/documents/stationary-energy-excluding-electricity-mining-energy-technology-efficiency-opportunities-advisian.pdf * | 00_raw/government |
+| Australia's emissions projections 2026, report and data workbook | The government has mining fuel emissions falling faster than this model | https://www.dcceew.gov.au/climate-change/publications/australias-emissions-projections-2026 * | 00_raw/government |
+| Method for the 2026 projections | How it treats electric trucks and mines | https://www.dcceew.gov.au/sites/default/files/documents/methodology-for-australias-emissions-projections-2026.docx * | 00_raw/government |
+| Queensland closure plans (PRC plans) for Jellinbah, Foxleigh, Baralaba, Kestrel, Drake, Jax, Byerwen, Callide and Blair Athol | No end date found for these mines | https://apps.des.qld.gov.au/public-register/pages/prc.php?id=32 * (one entry; search each mine by name) | 00_raw/mine_life |
+| Rio Tinto Pilbara technical report, Tables 12:2 and 14:4 | Reserves and plant rate by mine | https://www.sec.gov/Archives/edgar/data/863064/000162828022003937/ex96_1xtrsxpilop.htm * | 00_raw/mine_life |
 
-| File | Link | Save to |
-|---|---|---|
-| Overture Maps places for Australia | No single-file link. Run the two commands below, or have the admin allow stac.overturemaps.org and overturemaps-us-west-2.s3.amazonaws.com | 00_raw/overture |
+## Priority 2: fleets and fuel by mine
 
-```
-pip install overturemaps
-overturemaps download --bbox=112.9,-43.8,153.7,-9.1 -f geoparquet --type=place -o australia_places.parquet
-```
+| File | Why | Link | Save to |
+|---|---|---|---|
+| Coronado Curragh technical report, Figures 13-9 and 13-11 | Truck fleet by year, printed as pictures | https://www.sec.gov/Archives/edgar/data/1770561/000156276224000028/ex961.htm | 00_raw/fleet_documents |
+| Mount Pleasant noise assessment | Lists machines by type. It would not open here | https://machenergyaustralia.com.au/wp-content/uploads/27.-Appendix-A-Noise-and-Blasting-Assessment.pdf | 00_raw/fleet_documents |
+| Moolarben 2025 annual review | Checks the 33 trucks found | https://www.yancoal.com.au/wp-content/uploads/2026/07/MCO_2025-Annual-Review_Final_V1-_Signed-1.pdf * | 00_raw/fleet_documents |
+| New Hope annual report 2026, pages 98 to 133 | Diesel and emissions by site | https://announcements.asx.com.au/asxpdf/20260915/pdf/07434xc906mx0p.pdf | 00_raw/company_reports |
+| BHP sustainability databook 2026 | Diesel by asset. It would not open here | https://bhp.com/ESGSD2026 | 00_raw/company_reports |
+| Newmont 2025 data tables | Energy by site | https://s24.q4cdn.com/382246808/files/doc_downloads/sustainability/2026/04/Newmont-2025-Performance-Data-Tables-locked.xlsx | 00_raw/company_reports |
+| ATO taxation statistics 2023-24, excise table 4 | Fuel tax credits by industry | https://data.gov.au/data/dataset/taxation-statistics-2023-24/resource/c12e48ca-4b65-499c-8455-a3ced570e800 | 00_raw/government |
 
-The file lands in the folder the terminal was open in. Move it to 00_raw/overture, then run `python -m onsite places`.
+## Priority 3: trucks and prices
 
-Area boundaries are no longer needed; the SERVO folder has them.
+| File | Why | Link | Save to |
+|---|---|---|---|
+| Austroads AP-R637-21, Figures 3.6 and D.1 | Distance by truck age, printed as charts | https://www.bicyclenetwork.com.au/wp-content/uploads/2021/05/AP-R637-21_Managing_Impacts_of_Aged_Heavy_Vehicles.pdf | 00_raw/transport |
+| BITRE road vehicles, January 2026 | Age and fuel type of the truck fleet | https://www.bitre.gov.au/sites/default/files/documents/bitre-road-vehicles-australia-january-2026.xlsx * | 00_raw/transport |
+| ACIL Allen for AEMO, 2025, Figures 2.1 and B.2 | Oil price path by year | https://www.aemo.com.au/-/media/files/gas/national_planning_and_forecasting/gsoo/2026/2026-acil-allen-2025-projections.pdf | 00_raw/prices |
+| CEFC Pilbara power report, Figure 23 | Power cost by technology, printed as a chart | https://www.cefc.com.au/media/jwlnajzx/common-user-transmission-and-decarbonising-pilbara-energy-demand.pdf | 00_raw/prices |
+| Aalto University thesis on haulage at a pit | Truck, trolley and charger costs. The site refused the reader | https://aaltodoc.aalto.fi/bitstreams/b97b1b8e-d134-48e0-8ca4-20864929ca09/download | 00_raw/prices |
 
-## Priority 2: checks and factors
+## Older list, still useful
 
 | File | Link | Save to |
 |---|---|---|
 | National Greenhouse Accounts Factors 2025, workbook | https://www.dcceew.gov.au/climate-change/publications/national-greenhouse-accounts-factors * | 00_raw/factors |
 | Australian Energy Statistics 2026, Table F | https://www.energy.gov.au/publications/australian-energy-update * (find the 2026 release) | 00_raw/energy_statistics |
 
-## Priority 3: documents likely to hold fleet tables
+Documents likely to hold fleet tables. Save to 00_raw/fleet_documents.
 
 | Document | Link |
 |---|---|

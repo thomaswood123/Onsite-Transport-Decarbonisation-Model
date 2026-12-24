@@ -3,7 +3,7 @@ const unpack = {description: 'Turns a table stored by column into rows.', fn: ({
   columns: answer.columns,
   data: answer.cells.map((c) => Object.fromEntries(answer.columns.map((k, i) => [k, c[i]]))),
 })};
-for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet', 'mines_years', 'mines_sites', 'mines_cases', 'paths_groups', 'site_paths', 'coal_mines']) dash.loader(id, unpack);
+for (const id of ['sites', 'detail', 'sources', 'vehicles', 'areas', 'premises_fleet', 'mines_years', 'mines_sites', 'mines_cases', 'paths_groups', 'site_paths', 'coal_mines', 'co_assets', 'co_machines']) dash.loader(id, unpack);
 
 dash.calc('ranking', {
   title: 'Sites ranked by evidence', description: 'Each site with its two best sources.',
@@ -1086,6 +1086,96 @@ table('nz-step-rows', 'nz_steps', (r) => el('tr', {'data-key': r.step}, td(r.nam
 table('state-rows', 'types_state', (r) => el('tr', {'data-key': r.type}, td(r.type_name), ...['WA', 'QLD', 'NSW', 'VIC', 'SA', 'NT', 'TAS'].map((s) => td(num(r[s]), 'n'))));
 table('trial-rows', 'trials', (r) => el('tr', {'data-key': `${enc(r.facility)},${enc(r.type)}`}, td(r.facility), td(r.name), td(F.int(r.published), 'n'), td(F.int(r.central), 'n'), td(F.int(r.low), 'n'), td(F.int(r.high), 'n'), td(F.pct(r.ratio), 'n'), td(r.test)));
 table('road-rows', 'road_wide', (r) => el('tr', {'data-key': r.type}, td(r.name), ...[2026, 2031, 2036, 2041, 2046, 2051].map((y) => td(num(r[`y${y}`]), 'n'))));
+// ---------- by company ----------
+const firmPick = document.querySelector('#firm-pick');
+let firm = null, asset = null;
+const FIRM = ['firm-kpis', 'firm-title', 'firm-rows', 'firm-chart', 'firm-plan-says', 'firm-plan-rows', 'firm-all-rows'];
+const ASSET = ['firm-rows', 'firm-site', 'firm-site-says', 'firm-machine-rows'];
+const redraw = (names) => [...new Set(names)].forEach((k) => dash.draw(k));
+const firmTotals = () => (ok('co_totals') ? dash.data('co_totals').data : []);
+const firmNow = () => firmTotals().find((r) => r.company === firm) ?? firmTotals()[0];
+const firmAssets = () => (ok('co_assets') ? dash.data('co_assets').data.filter((r) => r.company === firmNow()?.company) : []);
+const assetNow = () => { const a = firmAssets(); return a.find((r) => r.site_id === asset) ?? a.find((r) => r.converts) ?? a.find((r) => r.machines) ?? a[0]; };
+const goFirm = (name) => { firm = name; asset = null; if (firmPick) firmPick.value = name; redraw([...FIRM, ...ASSET]); };
+const count = (v) => (v === null || v === undefined ? DASH : v > 0 && v < 1 ? '<1' : F.int(v));
+const sentence = (t) => (t ? t[0].toUpperCase() + t.slice(1) : '');
+firmPick?.addEventListener('change', () => goFirm(firmPick.value));
+dash.onData(() => {
+  if (!firmPick || !ok('co_totals') || firmPick.options.length) return;
+  firmPick.replaceChildren(...firmTotals().map((r) => el('option', {value: r.company, text: r.company})));
+  firmPick.value = firmNow().company;
+});
+dash.draw('firm-kpis', (n) => {
+  const r = firmNow(); if (!r) return failed(n, 'co_totals');
+  const cell = (field, fmt = F.int) => el('span', {'data-source': 'co_totals', 'data-field': field, 'data-where': `company=${enc(r.company)}`, text: num(r[field], fmt)});
+  const kpi = (head, value, note) => { const v = say('div', ...value); v.className = 'ot-kpi'; return el('div', {class: 'ot-card'}, el('div', {class: 'ot-muted ot-small', text: head}), v, el('div', {class: 'ot-muted ot-small', text: note})); };
+  n.replaceChildren(
+    kpi('Diesel now', [cell('diesel_ml'), ' ML'], `a year, at ${plural(r.sites, 'site')}`),
+    kpi('Large mines to convert', [cell('converts')], 'each as a whole site'),
+    kpi('Electric machines by 2035', [cell('e2035')], `and ${F.int(r.e2050)} by 2050, from ${F.int(r.machines)} machines now`),
+    kpi('Extra power', [cell('mw_peak'), ' MW'], 'at the peak of each site, added up'),
+    kpi('Extra cost up front', r.cost_m >= 1000 ? ['$', cell('cost_m', (v) => F.d1(v / 1000)), ' billion'] : r.cost_m > 0 ? ['$', cell('cost_m'), ' million'] : ['Not costed'], 'before savings on fuel'),
+    kpi('Renewable diesel', [cell('fuel2050', (v) => (v < 10 ? F.d1(v) : F.int(v))), ' ML'], 'a year in 2050'));
+});
+dash.draw('firm-title', (n) => { n.textContent = firmNow() ? `${firmNow().company}, site by site` : 'Site by site'; });
+dash.draw('firm-rows', (n) => {
+  const on = assetNow()?.site_id;
+  n.replaceChildren(...firmAssets().map((r) => {
+    const own = [r.share < 1 ? `${F.pct(r.share)} share${r.others ? `, with ${r.others}` : ''}` : null, r.kind, r.state].filter(Boolean).join('. ');
+    const go = () => { asset = r.site_id; redraw(ASSET); }, seen = (v) => td(r.machines ? count(v) : DASH, 'n');
+    const last = say('td', r.last_year ? String(Math.round(r.last_year)) : DASH, ...(r.last_year && r.last_known ? [el('small', {text: 'sourced'})] : [])); last.className = 'n';
+    const tr = el('tr', {class: 'ot-pick', tabindex: '0', 'data-key': enc(r.site_id), ...(r.site_id === on ? {'aria-current': 'true'} : {})},
+      el('td', {class: 'ot-wide'}, r.asset, el('small', {text: own})), td(r.action, 'ot-wide'), td(r.by ? String(Math.round(r.by)) : DASH, 'n'), last, td(F.d1(r.diesel_ml), 'n'),
+      td(count(r.machines), 'n'), seen(r.e2035), seen(r.e2050), seen(r.n2050), td(count(r.mw_peak), 'n'), td(F.d1(r.fuel2050 ?? 0), 'n'), td(count(r.cost_m), 'n'));
+    tr.addEventListener('click', go); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+    return tr;
+  }));
+});
+dash.draw('firm-chart', (n) => {
+  const r = firmNow(); if (!r) return failed(n, 'co_totals');
+  const {svg, show, hide, w} = frame(n), h = 280, years = [2026, 2030, 2035, 2040, 2045, 2050];
+  const line = (k) => years.map((y) => ({y, v: r[`${k}${y}`] ?? 0})), runs = [['Current settings', 'var(--cds-text-secondary)', line('c')], ['Net zero package', dash.colors[0], line('z')]];
+  const x = d3.scaleLinear([2026, 2050], [52, w - 14]), y = d3.scaleLinear([0, d3.max(runs.flatMap((q) => q[2]), (d) => d.v)], [h - 28, 22]).nice(4);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', `${r.company}, emissions in thousand tonnes. ${runs.map((q) => `${q[0]}: ${q[2].map((d) => `${d.y} ${F.int(d.v)}`).join(', ')}`).join('. ')}`);
+  svg.append('text').attr('class', 'm').attr('x', 0).attr('y', 10).text('Thousand tonnes a year');
+  for (const t of y.ticks(4)) {
+    svg.append('line').attr('class', 'grid').attr('x1', 52).attr('x2', w - 14).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', 46).attr('y', y(t) + 4).attr('text-anchor', 'end').text(d3.format(',')(t));
+  }
+  years.forEach((t) => svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 8).attr('text-anchor', t === 2050 ? 'end' : 'middle').text(t));
+  for (const [, ink, d] of runs) {
+    svg.append('path').attr('d', d3.line((q) => x(q.y), (q) => y(q.v))(d)).style('fill', 'none').style('stroke', ink).style('stroke-width', 2);
+    svg.append('g').selectAll('circle').data(d).join('circle').attr('cx', (q) => x(q.y)).attr('cy', (q) => y(q.v)).attr('r', 4).style('fill', ink).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+  }
+  svg.append('rect').attr('width', w).attr('height', h).style('fill', 'transparent').on('pointermove', (e) => {
+    const t = x.invert(d3.pointer(e)[0]), i = d3.leastIndex(years, (a, b) => Math.abs(a - t) - Math.abs(b - t));
+    show(e, String(years[i]), ...runs.map((q) => `${q[0]}: ${F.int(q[2][i].v)} kt`));
+  }).on('pointerleave', hide);
+  n.append(legend(runs.map((q) => [q[0], q[1]])));
+});
+dash.draw('firm-site', (n) => { n.textContent = assetNow() ? `Machines at ${assetNow().asset}` : 'Machines at the chosen site'; });
+dash.draw('firm-site-says', (n) => {
+  const r = assetNow(); if (!r) return;
+  const shut = r.last_year ? ` The model has it closing around ${Math.round(r.last_year)}, ${r.last_known ? 'from published dates or reserves' : 'which is an estimate'}.` : '';
+  const now = r.now_chance === null ? '' : ` On current settings the chance it converts by 2050 is ${d3.format('.0%')(r.now_chance)}.`;
+  n.textContent = `${r.action}${r.by && r.converts ? `, with ${Math.round(r.by)} the middle year` : r.by && !r.last_year ? `. From ${Math.round(r.by)} that applies to all work a battery can do` : ''}.${shut}${now}`;
+});
+dash.draw('firm-machine-rows', (n) => {
+  const id = assetNow()?.site_id, rows = ok('co_machines') ? dash.data('co_machines').data.filter((r) => r.site_id === id) : [];
+  n.replaceChildren(...rows.map((r) => el('tr', {'data-key': `${enc(r.site_id)},${enc(r.name)}`}, el('td', {}, r.name, ...(r.low !== null && r.low !== r.high ? [el('small', {text: `${F.int(r.low)} to ${F.int(r.high)}`})] : [])), td(count(r.central), 'n'),
+    ...['z2030', 'z2035', 'z2040', 'z2050', 'c2050'].map((k) => td(r.central === null ? DASH : count(r[k]), 'n')))));
+});
+const firmPlans = () => (ok('co_plans') ? dash.data('co_plans').data.filter((r) => r.company === firmNow()?.company) : []);
+dash.draw('firm-plan-says', (n) => { n.textContent = firmPlans().length ? `${plural(firmPlans().length, 'statement')} found.` : 'No public statement on diesel, trucks or power has been collected for this company. The search covered the largest users first.'; });
+dash.draw('firm-plan-rows', (n) => n.replaceChildren(...firmPlans().map((r) => el('tr', {}, td(sentence(r.topic)), td(r.asset), td(r.what, 'ot-wide'), td(r.amount ?? ''), td(r.year ?? ''), td(sentence(r.status)),
+  el('td', {}, el('a', {href: r.url, target: '_blank', rel: 'noopener', text: r.source_name ?? 'Link'}))))));
+dash.draw('firm-all-rows', (n) => n.replaceChildren(...firmTotals().map((r) => {
+  const go = () => { goFirm(r.company); document.querySelector('#firms').scrollIntoView({block: 'start'}); };
+  const tr = el('tr', {class: 'ot-pick', tabindex: '0', 'data-key': enc(r.company), ...(r.company === firmNow().company ? {'aria-current': 'true'} : {})}, td(r.company), td(F.int(r.sites), 'n'), td(F.d1(r.diesel_ml), 'n'), td(F.int(r.converts), 'n'), td(count(r.machines), 'n'), td(count(r.e2035), 'n'), td(count(r.e2050), 'n'), td(count(r.mw_peak), 'n'), td(r.cost_m > 0 ? count(r.cost_m) : DASH, 'n'), td(F.int(r.z2035), 'n'), td(F.int(r.c2035), 'n'));
+  tr.addEventListener('click', go); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  return tr;
+})));
+
 const BIZ = ['light_commercials', 'rigid_trucks', 'articulated_trucks', 'buses', 'cars', 'forklifts', 'tractors', 'construction_machines'];
 table('biz-rows', 'business_industry', (r) => el('tr', {'data-key': r.division}, td(r.name), ...BIZ.map((t) => td(num(r[t]), 'n'))));
 table('where-rows', 'business_where', (r) => el('tr', {'data-key': r.type}, td(r.name), td(F.int(r.mapped), 'n'), td(F.int(r.placed_by_area), 'n'), td(F.int(r.home_based), 'n'), td(F.int(r.not_placed), 'n'), td(F.int(r.total), 'n'), td(r.low === null ? DASH : `${F.int(r.low)} to ${F.int(r.high)}`, 'n')));
