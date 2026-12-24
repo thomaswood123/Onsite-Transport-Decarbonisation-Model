@@ -225,6 +225,7 @@
 - 27 searches covered 160 sites that burn 90% of site diesel. They added counts at ten large mines and 1,106 facts at 129 sites. The first run on 24 December stopped at the account's usage limit and was finished on the 25th.
 - Vehicles from a count or plan go from 14% to 18% of those at named sites. Large mines with any truck evidence go from 30 to 41 of 92.
 - The rule gave 61 trucks at the Super Pit before the company's figure of 63 was found.
+- Every count checked against GlobalData's national estimates moves closer: trucks 5,673 to 5,835 (against 5,994), graders 565 to 686 (868), wheel loaders 491 to 570 (747), excavators 881 to 913 (1,111).
 - Emissions in 2050 on current settings go from 41.9 to 42.2 Mt, and with five policies from 29.3 to 29.4. Batteries at large mines in 2050 go from 58% to 54% of haulage.
 - New dashboard tab, Cost of cutting. About 6 Mt a year could be cut in 2035 below the official value of a tonne, $157. Renewable diesel costs about $613 a tonne.
 - Checked against the source by a second reading: truck counts at Bulga, Warkworth, Solomon, Foxleigh and Wilpinjong. Other figures were read once, through a tool that returns extracts.

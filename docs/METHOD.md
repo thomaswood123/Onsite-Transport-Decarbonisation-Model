@@ -119,7 +119,7 @@ Lows and highs are summed across sites, so the true national range is narrower.
 |---|---|---|
 | Rio Tinto Pilbara, 10 facilities, plus 2 smaller ones | 401, plus about 26 | 454 across all mines, October 2021 |
 | BHP Pilbara, 4 facilities | 284 | 220 or 300 in the same article, October 2022 |
-| Fortescue, 5 facilities, all large machines | 653 in version 1.7 | About 800 diesel machines to be replaced, not defined |
+| Fortescue, 5 facilities | 340 | More than 300 battery replacements planned by 2030 |
 
 **Checks against new public data (December 2026).** The full list is in 01_evidence/mining_checks.csv and on the Reconciliation tab.
 
@@ -130,11 +130,11 @@ Lows and highs are summed across sites, so the true national range is narrower.
 | BHP diesel | 1,282 ML | 1,229 ML | Fuel tax credits claimed |
 | Fortescue and Yancoal diesel | 1,066 ML | 1,079 ML | Fuel tax credits claimed |
 | Rio Tinto diesel | 1,076 ML | 836 ML | Fuel tax credits claimed. The model counts joint ventures in full |
-| Trucks at surface mines, water trucks included | 5,673 | 5,994 | GlobalData, 2024 |
-| Dozers | 1,897 | 1,956 | GlobalData |
-| Excavators and shovels | 881 | 1,111 | GlobalData |
-| Graders | 565 | 868 | GlobalData. The model looks low |
-| Wheel loaders | 491 | 747 | GlobalData. The model looks low |
+| Trucks at surface mines, water trucks included | 5,835 (was 5,673) | 5,994 | GlobalData, 2024 |
+| Dozers | 1,899 | 1,956 | GlobalData |
+| Excavators and shovels | 913 (was 881) | 1,111 | GlobalData |
+| Graders | 686 (was 565) | 868 | GlobalData. The model looks low |
+| Wheel loaders | 570 (was 491) | 747 | GlobalData. The model looks low |
 
 BHP also states about 500 ML of diesel a year at its Pilbara mines and 190 ML in rail. The gas method gives 511 ML and 203 ML for 2024-25.
 
@@ -419,10 +419,10 @@ Every vehicle is placed in one of 20 transport moves, and the moves in eight arc
 
 | Archetype | Where it takes on energy | Vehicles | Fuel, ML a year | Share of fuel |
 |---|---|---|---|---|
-| 1. Heavy haul on one site | On site, during the shift | 6,324 | 4,476 | 16% |
-| 2. Machines that work in place | On site, during the shift | 342,329 | 6,785 | 24% |
-| 3. Yard and crew vehicles | At base | 150,798 | 382 | 1% |
-| 4. Trains | Along the way | 1,678 | 1,106 | 4% |
+| 1. Heavy haul on one site | On site, during the shift | 6,439 | 4,451 | 16% |
+| 2. Machines that work in place | On site, during the shift | 342,914 | 6,762 | 24% |
+| 3. Yard and crew vehicles | At base | 150,636 | 382 | 1% |
+| 4. Trains | Along the way | 1,770 | 1,106 | 4% |
 | 5. Long-haul road | Along the way | 95,082 | 3,878 | 14% |
 | 6. Return-to-base rounds | At base | 328,562 | 2,491 | 9% |
 | 7. Heavy, for a firm's own use | At base | 452,836 | 2,391 | 9% |
@@ -655,7 +655,7 @@ Costs are not discounted, and lost fuel excise is not counted. SERVO supplies th
 | Electric share of company cars in 2050 | 82.6% | 81.1% (CSIRO for AEMO, all cars) | AEMO includes plug-in hybrids |
 | Hydrogen share of trucks and buses in 2050 | 0.1% | 3% (CSIRO for AEMO, long run) | CSIRO range 1 to 5% |
 | Truck and bus emissions in 2040 | 18.3 Mt | 26 Mt (Australia's report to the UN, December 2026) | The official road model sets no electric truck uptake, so it is a view of travel, not of technology. It has 24 Mt in 2026 |
-| Fall in mining fuel emissions, 2026 to 2040 | 34.1% | 61% (Australia's report to the UN, December 2026) | Official figure is stationary energy in mining, 23 Mt in 2025 to 9 Mt in 2040, and includes gas. It counts the Safeguard Mechanism and the coal outlook |
+| Fall in mining fuel emissions, 2026 to 2040 | 33.5% | 61% (Australia's report to the UN, December 2026) | Official figure is stationary energy in mining, 23 Mt in 2025 to 9 Mt in 2040, and includes gas. It counts the Safeguard Mechanism and the coal outlook |
 
 **Limits.** Prices, suited work, lost days and ramp-up years are low confidence and many are judgement. Farm, mine support and light vehicles still use one average vehicle per group. Rail that hauls coal does not shrink with coal yet.
 
@@ -948,5 +948,5 @@ The differences that matter most are mining diesel (7,763 to about 9,600 ML, wit
 - **Published factors versus site methods.** The gas method assumes default factors. Sites using other methods will be misread.
 - **Emission factors.** The rail and heavy road split was inferred from operator data, and all four rows need checking against the official workbook.
 - **Mine life.** The largest uncertainty at a single mine. 36 of 95 coal mines have no end date here, and the two official coal outlooks differ widely.
-- **Days of output lost.** Rests on judgement alone. Without new policy, 80% of large mine haulage is electric by 2050 at 5 days, 58% at 20 and 4% at 60.
+- **Days of output lost.** Rests on judgement alone. Without new policy, 74% of large mine haulage is electric by 2050 at 5 days, 54% at 20 and 5% at 60.
 - **Mine type list.** The underground and mixed lists were set from general knowledge and need review. They now decide the fleet at 64 sites.
