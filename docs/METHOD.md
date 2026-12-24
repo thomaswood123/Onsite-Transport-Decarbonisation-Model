@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 1.8, 25 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 1.9, 25 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -573,22 +573,23 @@ Weighted by fuel, 61% of today's coal mining is still running in 2040 and 50% in
 
 | Case | Battery share 2035 | 2040 (likely range) | 2050 (likely range) | Hybrid share 2040 |
 |---|---|---|---|---|
-| Current settings | 9% | 13% (7 to 25%) | 54% (2 to 67%) | 21% |
-| Fuel tax credit cap | 17% | 56% (14 to 54%) | 88% (33 to 92%) | 13% |
-| $88 carbon price | 9% | 26% (7 to 28%) | 56% (2 to 69%) | 20% |
-| Cap and four-year ramp-up | 40% | 61% (19 to 65%) | 88% (39 to 94%) | 11% |
-| Five days lost | 9% | 30% (8 to 34%) | 74% (2 to 90%) | 17% |
-| Cap and five days lost | 22% | 74% (20 to 74%) | 97% (60 to 99%) | 9% |
-| Cap and sixty days lost | 10% | 37% (8 to 35%) | 62% (2 to 66%) | 20% |
-| No hybrids or battery swap | 9% | 23% (7 to 27%) | 57% (2 to 66%) | 0% |
-| Without Fortescue's plan | 0% | 5% (0 to 16%) | 51% (0 to 64%) | 23% |
+| Current settings | 9% | 10% (6 to 22%) | 37% (1 to 61%) | 22% |
+| Fuel tax credit cap | 13% | 49% (11 to 49%) | 83% (18 to 89%) | 14% |
+| $88 carbon price | 9% | 11% (7 to 24%) | 45% (2 to 64%) | 21% |
+| Cap and four-year ramp-up | 25% | 54% (14 to 59%) | 84% (21 to 91%) | 12% |
+| Five days lost | 9% | 13% (7 to 29%) | 60% (2 to 84%) | 18% |
+| Cap and five days lost | 20% | 68% (16 to 69%) | 97% (47 to 99%) | 9% |
+| Cap and sixty days lost | 10% | 35% (7 to 31%) | 59% (2 to 64%) | 20% |
+| No hybrids or battery swap | 9% | 10% (7 to 23%) | 45% (1 to 58%) | 0% |
+| Without Fortescue's plan | 0% | 1% (0 to 13%) | 34% (0 to 59%) | 24% |
 
-Shares are for mines still open. Battery counts fixed charging and swap. Many mines sit near break-even, so the central line is far from the average of all random runs, which is 26% in 2050 on current settings and 64% with the cap. Read the central line with care.
+Shares are for mines still open. Battery counts fixed charging and swap. Many mines sit near break-even, so the central line is far from the average of all random runs, which is 21% in 2050 on current settings and 58% with the cap. Read the central line with care.
 
-- **On current settings 11 large mines could bear 20 days of lost output** (11 coal). 27 could bear any at all. Apart from Fortescue's plan, conversions wait until the early 2040s.
-- **With the cap, 32 mines could** (22 coal, 10 iron ore). A quarter of coal mines could bear more than 90 days. The best iron ore mine could bear 27 and a typical one 9.
+- **On current settings 4 large mines could bear 20 days of lost output.** 20 could bear any at all. Apart from Fortescue's plan, conversions wait until the 2040s.
+- **With the cap, 23 mines could.** The best iron ore mine could bear 24 days and a typical one 7.
+- **The yearly fall in the battery truck price decides the 2050 result.** The model takes 1.5% a year, a judgement. CSIRO's battery path explains only 0.5 to 0.8%. At 0.7% the battery share in 2050 is 4% on current settings, not 37%. Results went from 54% to 37% in version 1.9 because support machines now pay for new batteries.
 - **Fortescue's plan loses money on these inputs.** Either its costs are lower or it counts things left out here.
-- **Hybrids still work against conversion, but less.** Without hybrids or swap, 57% of haulage would be on batteries in 2050, not 54%.
+- **Hybrids still work against conversion, but less.** Without hybrids or swap, 45% of haulage would be on batteries in 2050, not 37%.
 - **The end date is still the fact to find first.** Alone it causes 60% of the uncertainty at one mine. 72 of 92 large mines have a date from an approval, the owner or reserves. The Super Pit moved from 2034 to 2050 in version 1.8, on the company's own statement and a 25-year power contract.
 - **The cap falls on few companies.** 28 groups claim more than $35 million a year on this model's figures, and burn 82% of mine diesel.
 
@@ -608,14 +609,14 @@ Shares are for mines still open. Battery counts fixed charging and swap. Many mi
 
 | Policy | Emissions 2040, Mt | 2050, Mt | Cut 2026 to 2050, Mt | Cost |
 |---|---|---|---|---|
-| Current settings (75.8 Mt in 2026) | 56.2 | 42.2 (40 to 52) | | |
-| Fuel tax credit cap | 53.0 | 39.6 | 39 | Saves government $28 billion |
-| $88 carbon price | 55.3 | 41.9 | 5 | Small |
-| Electric truck vouchers | 55.9 | 41.9 | 4 | $3.7 billion, $846 a tonne |
-| 10% renewable diesel mandate | 48.3 | 35.4 | 136 | $62 billion to fuel users, $454 a tonne |
-| SERVO's highway program | 55.4 | 38.5 | 27 | $1.3 billion, $48 a tonne |
-| All five | 45.0 | 29.4 | 200 |  |
-| Net zero package | 22.9 | 0.1 | 595 | See below |
+| Current settings (75.8 Mt in 2026) | 57.1 | 44.7 (42 to 53) | | |
+| Fuel tax credit cap | 54.1 | 41.3 | 42 | Saves government $30 billion |
+| $88 carbon price | 56.9 | 44.3 | 5 | Small |
+| Electric truck vouchers | 56.8 | 44.5 | 4 | $3.7 billion, $846 a tonne |
+| 10% renewable diesel mandate | 49.7 | 37.5 | 137 | $63 billion to fuel users, $462 a tonne |
+| SERVO's highway program | 56.3 | 41.0 | 27 | $1.3 billion, $48 a tonne |
+| All five | 46.0 | 31.0 | 205 |  |
+| Net zero package | 23.1 | 0.1 | 615 | See below |
 
 Costs are not discounted, and lost fuel excise is not counted. SERVO supplies the cost of its program and of grants for long-trip trucks.
 
@@ -623,24 +624,24 @@ Costs are not discounted, and lost fuel excise is not counted. SERVO supplies th
 
 | Change | 2050, Mt | 2026 to 2050, Mt |
 |---|---|---|
-| Diesel falls back to 2025 prices, $1.55 a litre | +6.9 | +75 |
-| No battery swap or hybrids | +2.0 | +66 |
-| No coal mine or coal power station shuts | +1.4 | +47 |
-| Three times the days lost, so 60 at a mine | +3.3 | +33 |
-| Coal follows the official emissions projections | +0.8 | +28 |
-| Lost profit counted instead of lost revenue | -0.9 | -11 |
-| A quarter of the days lost, so 5 at a mine | -1.4 | -16 |
-| No output lost while switching | -2.1 | -24 |
-| Coal follows Treasury's net zero modelling | -0.8 | -28 |
+| Diesel falls back to 2025 prices, $1.55 a litre | +6.1 | +68 |
+| No battery swap or hybrids | +2.0 | +67 |
+| No coal mine or coal power station shuts | +2.6 | +56 |
+| Three times the days lost, so 60 at a mine | +2.3 | +23 |
+| Coal follows the official emissions projections | +1.4 | +33 |
+| Lost profit counted instead of lost revenue | -1.0 | -11 |
+| A quarter of the days lost, so 5 at a mine | -1.2 | -13 |
+| No output lost while switching | -1.9 | -20 |
+| Coal follows Treasury's net zero modelling | -1.3 | -32 |
 | Highway chargers wherever trucks need them | -8.9 | -84 |
-| Diesel at $2.50 a litre, not $1.85 | -12.3 | -164 |
+| Diesel at $2.50 a litre, not $1.85 | -12.5 | -158 |
 
 **What it shows**
-- **Growth eats up almost half of what battery vehicles cut.** Freight and travel growth adds 19 Mt by 2050. Closures take back 5, battery vehicles cut 41 and hybrids 6.
+- **Growth eats up almost half of what battery vehicles cut.** Freight and travel growth adds 19 Mt by 2050. Closures take back 5, battery vehicles cut 38 and hybrids 6.
 - **Long trips are the largest thing left.** In SERVO's rerun, 5% of articulated and 29% of rigid truck kilometres beyond 100 km are electric in 2050 without new policy. Articulated trucks barely move, because few highway chargers get built.
 - **SERVO's highway program now does more.** It cuts 27 Mt by 2050 (was 12) at $48 a tonne (was $86).
 - **Hard-working trucks near base already cost less on batteries on these prices.** Supply and buyer caution hold them back.
-- **The diesel price matters most.** A fall back to 2025 prices adds 6.9 Mt in 2050.
+- **The diesel price matters most.** A fall back to 2025 prices adds 6.1 Mt in 2050.
 - **Trolley lines** pay if they cost under $1.8 million a haul truck at a typical large mine, or $3.2 million with the cap. One trade source puts a line near US$6.5 million a kilometre, so trolley is still not in the paths.
 
 **Outside checks**
@@ -655,7 +656,7 @@ Costs are not discounted, and lost fuel excise is not counted. SERVO supplies th
 | Electric share of company cars in 2050 | 82.6% | 81.1% (CSIRO for AEMO, all cars) | AEMO includes plug-in hybrids |
 | Hydrogen share of trucks and buses in 2050 | 0.1% | 3% (CSIRO for AEMO, long run) | CSIRO range 1 to 5% |
 | Truck and bus emissions in 2040 | 18.3 Mt | 26 Mt (Australia's report to the UN, December 2026) | The official road model sets no electric truck uptake, so it is a view of travel, not of technology. It has 24 Mt in 2026 |
-| Fall in mining fuel emissions, 2026 to 2040 | 33.5% | 61% (Australia's report to the UN, December 2026) | Official figure is stationary energy in mining, 23 Mt in 2025 to 9 Mt in 2040, and includes gas. It counts the Safeguard Mechanism and the coal outlook |
+| Fall in mining fuel emissions, 2026 to 2040 | 30.5% | 61% (Australia's report to the UN, December 2026) | Official figure is stationary energy in mining, 23 Mt in 2025 to 9 Mt in 2040, and includes gas. It counts the Safeguard Mechanism and the coal outlook |
 
 **Limits.** Prices, suited work, lost days and ramp-up years are low confidence and many are judgement. Farm, mine support and light vehicles still use one average vehicle per group. Rail that hauls coal does not shrink with coal yet.
 
@@ -665,26 +666,26 @@ Emissions in 2050 on current settings, by the first reason that applies (02_proc
 
 | Reason | Mt |
 |---|---|
+| Buyers still choose diesel or a hybrid | 14.0 |
 | Long trips with no charger on the road | 11.5 |
-| Buyers still choose diesel or a hybrid | 11.4 |
-| No battery machine can do the work yet | 9.3 |
-| The mine has not converted | 4.0 |
-| Older vehicles still in use | 4.7 |
+| No battery machine can do the work yet | 9.2 |
+| The mine has not converted | 5.2 |
+| Older vehicles still in use | 3.6 |
 | Generators and pumps | 1.2 |
 
 Part of the earlier slow fall was the model. 2050 emissions after each correction, in order. Mine end dates and the haul truck share of diesel are at their new values in every row.
 
 | Correction | 2050, Mt |
 |---|---|
-| Before | 56.6 |
-| Old trucks drive far less than new ones | 50.4 |
-| Truck prices from CSIRO, AEMO and university work | 48.8 |
-| Haul truck price from Fortescue and Liebherr's contract | 46.9 |
-| The efficiency standard for cars and utes counted | 46.9 |
-| Buyers agree more as the market matures | 42.1 |
-| Electric truck sales start where they are now, under 1% | 42.3 |
-| Farm, building and mine machines cost more and fewer suit batteries | 42.8 |
-| SERVO rerun with new truck prices and truck ages | 42.2 |
+| Before | 58.9 |
+| Old trucks drive far less than new ones | 52.7 |
+| Truck prices from CSIRO, AEMO and university work | 51.1 |
+| Haul truck price from Fortescue and Liebherr's contract | 49.2 |
+| The efficiency standard for cars and utes counted | 49.2 |
+| Buyers agree more as the market matures | 44.8 |
+| Electric truck sales start where they are now, under 1% | 45.0 |
+| Farm, building and mine machines cost more and fewer suit batteries | 45.4 |
+| SERVO rerun with new truck prices and truck ages | 44.7 |
 
 Buyers agreeing more is the least certain. It assumes buyers differ half as much by 2045 as now, set so that truck sales near base reach CSIRO's long run range of 80 to 98%.
 
@@ -694,22 +695,22 @@ Seven steps, each added to the one before (config/transition.yaml, net_zero). A 
 
 | Step | 2050, Mt | Cut 2026 to 2050, Mt | Cost to the economy, $ billion |
 |---|---|---|---|
-| Fuel tax credits end by 2035, except on farms | 36.6 | 73 | -1 |
-| All new cars, utes, vans and buses electric by 2035 | 31.9 | 76 | -20 |
-| Truck sales standard of 90% in 2040, with highway charging | 22.8 | 113 | -23 |
-| Large mines convert by 2040 and new mines start electric | 21.7 | 19 | 1 |
-| Sales standards for off-road machines and trains | 18.1 | 43 | 6 |
-| Generators and pumps move to grid power, solar and batteries | 17.0 | 16 | -2 |
-| Renewable diesel replaces all diesel that is left by 2050 | 0.1 | 255 | 148 |
+| Fuel tax credits end by 2035, except on farms | 39.0 | 67 | 0 |
+| All new cars, utes, vans and buses electric by 2035 | 34.2 | 76 | -20 |
+| Truck sales standard of 90% in 2040, with highway charging | 25.1 | 113 | -23 |
+| Large mines convert by 2040 and new mines start electric | 23.9 | 21 | 2 |
+| Sales standards for off-road machines and trains | 18.1 | 64 | 16 |
+| Generators and pumps move to grid power, solar and batteries | 17.1 | 16 | -2 |
+| Renewable diesel replaces all diesel that is left by 2050 | 0.1 | 258 | 149 |
 
 - **Definition.** Tailpipe and site engine emissions. Methane and nitrous oxide from renewable diesel (0.1 Mt) and petrol in the last old cars (0.1 Mt) still need credits. Emissions from making fuel and electricity are not counted.
 - **Cost to the economy** covers vehicles, chargers, site works, energy, upkeep and lost output, without taxes or credits. Capital is spread at 7%, the central rate of the Office of Impact Analysis. Costs are not discounted. Grid upgrades beyond the charger are left out.
-- **The first six steps save $38 billion and leave 17.0 Mt.** Renewable diesel for the rest costs $148 billion, about $580 a tonne. Tom accepted this for the last step on 24 December 2026.
+- **The first six steps save $27 billion and leave 17.1 Mt.** Renewable diesel for the rest costs $149 billion, about $580 a tonne. Tom accepted this for the last step on 24 December 2026.
 - **Supply.** 5.9 billion litres a year in 2050 (5.7 to 6.1), or 49% of the 12 billion litres CSIRO thinks could be made here for every user.
-- **Later start for renewable diesel.** From 2040 instead of 2028 it costs $79 billion but emits 119 Mt more.
+- **Later start for renewable diesel.** From 2040 instead of 2028 it costs $80 billion but emits 121 Mt more.
 - **Credits instead.** Covering 17 Mt at $88 a tonne is $1.5 billion a year. The price could be much higher by then.
-- **Five years late.** 5.5 Mt is left in 2050 and 222 Mt more is emitted by then.
-- **Charging** takes 75 TWh in 2050, against 46 on current settings.
+- **Five years late.** 5.6 Mt is left in 2050 and 231 Mt more is emitted by then.
+- **Charging** takes 74 TWh in 2050, against 42 on current settings.
 
 These are settings to test, not a recommendation.
 
@@ -726,52 +727,79 @@ The dashboard tab By company turns the net zero package into a list for each sit
 
 ### What each site's cuts would cost
 
-`python -m onsite macc` works out the abatement cost of every option at every named site (src/onsite/policy/macc.py, config/macc.yaml, OT-053 to OT-055). It is on the dashboard tab Cost of cutting.
+`python -m onsite macc` works out the abatement cost of every option at every named site, for a change made in each year from 2026 to 2050 (src/onsite/policy/macc.py, config/macc.yaml, OT-053 to OT-055). It is on the dashboard tab Cost of cutting, for all companies or for one.
 
 **Method**
 
     cost per tonne = present value of extra cost / present value of tonnes avoided
 
-1. Costs and tonnes run over the shorter of the machine's life and the years the site has left. Start years are 2030, 2035 and 2040.
+1. Costs and tonnes run over the shorter of the machine's life and the years the site has left.
 2. Tonnes are what engines stop emitting, less what is emitted to make the power. Each site uses its own power supply where a source gives one (76 sites), and otherwise the grid of its state.
 3. Cost to the economy uses 7% and leaves out fuel tax and credits. Cost to the owner uses the return that owner needs and diesel after tax credits. Neither has a carbon price, because the result is what a carbon price is compared with.
 4. Options: hybrids, battery machines, converting a whole large mine (trucks, chargers, site works, trucks sold early, lost output and support machines), overhead lines, power for generators, and renewable diesel. Each electric option is tried on the site's own power and on new wind and solar.
-5. Options for the same work replace each other, so they cannot be ranked and added up. The curve keeps the cheapest way to each depth of cut and prices each further step. No step dearer than renewable diesel is kept, because that fuel can take any litre that is left.
+5. An option is left out if making its power gives back more than half of what the engine saved. It mostly moves fuel from an engine to a power station, and its cost per tonne is divided by almost nothing.
+6. Options for the same work replace each other, so they cannot be ranked and added up. If any option saves money, the first step is the one that saves the most dollars, not the most dollars a tonne (Taylor, Energy Policy, 2012). The curve then keeps the cheapest way to each deeper cut. No step dearer than renewable diesel is kept.
+7. A machine's price goes with its size. Machine numbers for costing are the site's litres over the litres a machine at that price burns, not the count at the site.
+
+**What changes from year to year.** The price of battery machines, hybrid kits and battery trucks, the emissions of each grid, and the years each site has left. Diesel, power, chargers and renewable diesel hold one price. Added prices of off-road battery machines fall 3% a year, close to CSIRO's battery path in the draft GenCost 2026-27. Battery pack prices rose 5% in 2026, so a steady fall is not certain.
 
 **Results, million tonnes a year at or below each cost**
 
 | Change made in, and cost to | $0 | $100 | $200 | $400 | Everything |
 |---|---|---|---|---|---|
-| 2030, the economy | 3.4 | 3.8 | 5.2 | 6.0 | 26.2 |
-| 2030, the owner | 2.4 | 3.6 | 4.7 | 5.6 | 26.2 |
-| 2035, the economy | 3.7 | 4.4 | 8.0 | 10.1 | 23.8 |
-| 2035, the owner | 3.0 | 4.1 | 5.6 | 9.3 | 23.9 |
-| 2040, the economy | 3.6 | 4.5 | 8.5 | 9.7 | 21.0 |
-| 2040, the owner | 2.9 | 4.1 | 5.8 | 9.0 | 21.0 |
+| 2030, the economy | 1.8 | 3.2 | 4.1 | 5.9 | 26.2 |
+| 2030, the owner | 0.9 | 2.3 | 3.4 | 4.9 | 26.2 |
+| 2035, the economy | 2.4 | 3.9 | 5.2 | 9.3 | 23.8 |
+| 2035, the owner | 1.1 | 2.8 | 3.6 | 8.3 | 24.0 |
+| 2040, the economy | 2.7 | 3.7 | 7.2 | 8.9 | 21.0 |
+| 2040, the owner | 2.0 | 2.9 | 4.3 | 8.1 | 21.1 |
 
-- **About 6.0 Mt a year in 2035 costs less than the official value of a tonne** ($157 in 2035, in 2023 dollars).
+- **About 4.1 Mt a year in 2035 costs less than the official value of a tonne** ($157 in 2035, in 2023 dollars). It was 6.0 in version 1.8.
 - **Renewable diesel is about $613 a tonne** at $3.50 a litre, and carries 11.3 Mt.
 - **Charging on today's power supply gives back 36% of the cut** at the 68 large mines that could convert in 2035. New wind and solar costs more for each MWh but less for each tonne at most of them.
-- **Large coal mines on the Queensland and NSW grids are the cheapest to convert.** Eleven cost $113 to $200 a tonne beyond the hybrid step. Iron ore mines cost $470 to $540, because a day of output is worth more and most run on gas.
-- **3.7 Mt shows a cost below zero.** Most is hybrids, trains and underground loaders. Few owners have taken these steps, so the model may be missing a cost. No plug-in hybrid haul truck or battery main line locomotive is on sale in numbers.
+- **Large coal mines on the Queensland and NSW grids are the cheapest to convert.** The eleven cheapest cost $169 to $235 a tonne beyond the hybrid step in 2035. Iron ore mines cost $506 to $563, because a day of output is worth more and most run on gas.
+- **Converting a mine gets cheaper.** Averaged over all large mines and held open, it falls from about $290 a tonne in 2035 to $170 in 2050.
+
+**Why some steps cost less than nothing**
+
+Burning 369 litres emits a tonne. At $1.85 a litre without excise those litres are worth $485. The power that replaces them costs $90 to $420. If the machine costs less than the difference, the step shows a saving. In 2035, 2.4 Mt sits below zero and saves $242 million a year.
+
+Version 1.8 had 3.7 Mt below zero, down to -$3,917 a tonne. Most of the extreme values were error:
+
+| Correction, added in order | Below zero, Mt | Saving, $ million a year | Lowest, $ a tonne | Up to $200, Mt |
+|---|---|---|---|---|
+| Before | 3.7 | 682 | -3,917 | 8.0 |
+| Price follows the size of the machine | 4.4 | 658 | -2,161 | 6.8 |
+| Trucks in small pits cost more | 4.1 | 596 | -2,161 | 6.5 |
+| New batteries paid for, and options that hardly cut anything left out | 3.3 | 407 | -340 | 5.9 |
+| Dearer battery trains, yard machines and spares | 3.0 | 363 | -299 | 5.1 |
+| Hybrids pay for a second battery, and small ones come later | 2.5 | 259 | -299 | 5.4 |
+| Backup generators stay on fuel | 2.4 | 242 | -299 | 5.2 |
+
+What is left is real on these inputs, with three cautions:
+- **It hangs on the diesel price.** At $1.55 a litre only 0.7 Mt is below zero.
+- **Some of it happens anyway.** The model has about 0.3 Mt of it happening by 2035 with no new policy.
+- **Owners may see costs the model does not:** staff time, training, scarce capital and the risk of a new machine. No plug-in hybrid haul truck is on sale.
 
 **What moves it, 2035, cost to the economy**
 
 | Input | $0 | $100 | $200 | $400 |
 |---|---|---|---|---|
-| Central settings | 3.7 | 4.4 | 8.0 | 10.1 |
-| Diesel at $1.55 a litre, not $1.85 | 2.0 | 3.2 | 5.4 | 9.4 |
-| Diesel at $2.15 a litre | 4.8 | 6.7 | 9.5 | 12.0 |
-| Discount rate of 3%, not 7% | 4.5 | 6.7 | 9.4 | 12.6 |
-| Discount rate of 10% | 3.1 | 4.2 | 5.8 | 9.4 |
-| Battery haul truck at the low price | 3.7 | 5.1 | 9.0 | 10.4 |
-| Battery haul truck at the high price | 3.7 | 4.4 | 6.1 | 9.7 |
-| No output lost in the change | 3.9 | 5.6 | 9.5 | 12.7 |
-| Power a third cheaper | 4.4 | 5.7 | 9.5 | 11.4 |
-| Power a third dearer | 3.0 | 3.4 | 5.6 | 9.4 |
+| Central settings | 2.4 | 3.9 | 5.2 | 9.3 |
+| Diesel at $1.55 a litre, not $1.85 | 0.7 | 2.0 | 3.5 | 8.2 |
+| Diesel at $2.15 a litre | 4.0 | 6.4 | 8.5 | 10.8 |
+| Discount rate of 3%, not 7% | 3.7 | 5.2 | 8.5 | 12.2 |
+| Discount rate of 10% | 1.3 | 3.0 | 3.8 | 8.5 |
+| Battery haul truck at the low price | 2.4 | 3.9 | 7.8 | 9.7 |
+| Battery haul truck at the high price | 2.4 | 3.9 | 5.1 | 8.6 |
+| No output lost in the change | 2.5 | 4.1 | 8.0 | 12.1 |
+| Power a third cheaper | 3.5 | 5.1 | 8.4 | 10.3 |
+| Power a third dearer | 1.7 | 2.8 | 4.0 | 8.5 |
 
 **Limits**
 - A cost curve is not a timetable. Slow and costly steps may have to start before cheap ones (Vogt-Schilb and others, 2018).
+- The curve starts from today's work, all on diesel. It is not set against what current settings would do.
+- A company's curve holds the sites it operates, in full, whatever share it owns.
 - Lost output is counted as revenue, as Tom asked. That is right for an owner and high for the economy, because much of the ore or coal is only sold later. The test with no lost output shows the effect.
 - Emissions from making renewable diesel, building machines or supplying gas are left out.
 - Supply limits on trucks, fuel and grid connections are not in the curve. They are in the paths.
@@ -797,7 +825,7 @@ KILN's electricity looks too low at several sites: Iron Bridge, Gruyere (0 GWh, 
 
 ### Known weaknesses, in order of effect
 
-1. Diesel is held near today's price, $1.85 a litre. At 2025 prices, $1.55, 2050 is 7 Mt higher. At $2.50 it is 12 Mt lower. SERVO holds the same price, so both should move together.
+1. Diesel is held near today's price, $1.85 a litre. At 2025 prices, $1.55, 2050 is 6 Mt higher. At $2.50 it is 13 Mt lower. SERVO holds the same price, so both should move together.
 2. Long trips take their share from SERVO, still below CSIRO's work for the Climate Change Authority. With chargers wherever needed, 2050 is 9 Mt lower. The rerun is on a copy and Tom has not reviewed it.
 3. Work that suits a battery on farms and among mine support machines is judgement. The Advisian study for DCCEEW should replace part of it.
 4. Days of output lost at a mine is judgement and counted as revenue.
@@ -895,7 +923,7 @@ Metal mines are not a fair test, because their diesel was worked out from the sa
 
 **By year.** The test now runs to 2050 on the shared table, for the 143 fair sites with rows from the models (02_processed/limit_test.csv). The same 17 sites are over in every year and no new one goes over. They stay over because KILN's heat is held flat.
 
-**Power.** At 17 of 144 sites with a KILN figure, charging in 2040 would use more power than the whole site does now. By 2050 it is 40 of 152 (02_processed/power_test.csv, low confidence).
+**Power.** At 5 of 90 sites with a KILN figure and over 1 GWh of charging, charging in 2040 would use more power than the whole site does now. By 2050 it is 15 of 91 (02_processed/power_test.csv, low confidence).
 
 **Electricity.** Replacing off-road diesel at the 92 open-cut mines with batteries would need about 20 to 33 TWh a year, against 7.7 TWh of current use in KILN, or up to 4.3 times (OT-016, low confidence). The high figure takes diesel engines as 40% efficient; the low figure uses 24%, measured from tank to wheel.
 
@@ -948,5 +976,5 @@ The differences that matter most are mining diesel (7,763 to about 9,600 ML, wit
 - **Published factors versus site methods.** The gas method assumes default factors. Sites using other methods will be misread.
 - **Emission factors.** The rail and heavy road split was inferred from operator data, and all four rows need checking against the official workbook.
 - **Mine life.** The largest uncertainty at a single mine. 36 of 95 coal mines have no end date here, and the two official coal outlooks differ widely.
-- **Days of output lost.** Rests on judgement alone. Without new policy, 74% of large mine haulage is electric by 2050 at 5 days, 54% at 20 and 5% at 60.
+- **Days of output lost.** Rests on judgement alone. Without new policy, 60% of large mine haulage is electric by 2050 at 5 days, 37% at 20 and 3% at 60.
 - **Mine type list.** The underground and mixed lists were set from general knowledge and need review. They now decide the fleet at 64 sites.

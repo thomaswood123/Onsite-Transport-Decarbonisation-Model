@@ -91,7 +91,7 @@ def first_cost(moves: pd.DataFrame, count: pd.DataFrame, starts: pd.DataFrame, a
                 total += m * (extra + a["haul_charging"]["central"])
             elif move in v:                                          # generators and pumps have no price here
                 c = v[move]
-                total += m * (c["price"] * c["extra"][1] * (1 - c["fall"]) ** max(t, 0) + c["charger"]) / 1000
+                total += m * (c["price"] * c.get("extra_named", c["extra"])[1] * (1 - c["fall"]) ** max(t, 0) + c["charger"]) / 1000
         out[site, move] = total
     cost = pd.Series(out).groupby(level=0).sum()
     s = starts[starts.run.eq("net_zero")].set_index("site_id")

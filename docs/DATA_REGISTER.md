@@ -58,7 +58,9 @@ Updated 25 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-50 | Power supply at each site, in brief | 01_evidence/site_power.csv | 76 sites. Wind and solar shares marked as judgement in the notes are Claude's |
 | D-51 | Diesel burnt in generators | 01_evidence/fixed_diesel.csv | Five sites |
 | D-52 | Haul truck payload | 01_evidence/truck_size.csv | 17 large mines |
-| D-53 | Abatement cost by site and option | 02_processed/macc_options.csv, macc_steps.csv, macc_power.csv, macc_tests.csv | Model output |
+| D-53 | Abatement cost by site and option | 02_processed/macc_options.csv, macc_steps.csv, macc_power.csv, macc_tests.csv | Model output for 2030, 2035 and 2040 at $1.85 a litre |
+| D-54 | Abatement cost for every year | 02_processed/macc_steps.parquet, macc_ways.parquet, macc_outlook.csv, macc_company.csv | Model output, 2026 to 2050, two diesel prices, with the company that runs each site |
+| D-55 | What each cost correction did | 01_evidence/macc_changes.csv | Seven rows, version 1.8 to 1.9 |
 
 ## Evidence used
 
@@ -119,6 +121,12 @@ Updated 25 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | E-53 | Clean Energy Regulator list of accredited power stations: https://cer.gov.au/document/historical-accredited-power-stations-and-projects | Wind, solar and mine gas stations at sites |
 | E-54 | National Greenhouse Accounts Factors 2026, and DCCEEW emissions projections 2025 as quoted by Santos for Roma phase 8B | Emissions from grid power |
 | E-55 | Energy ministers' value of emissions reduction, through the Australian Energy Market Commission | Line on the cost curve |
+| E-56 | California Air Resources Board, cargo handling technology assessment, September 2026: https://ww2.arb.ca.gov/sites/default/files/2026-09/FINAL%202025%20CHE%20TECHNOLOGY%20ASSESSMENT.pdf | Electric against diesel prices for loaders, forklifts, reach stackers and yard tractors (Tables 16 to 22) |
+| E-57 | CSIRO, draft GenCost 2026-27, December 2026: https://www.csiro.au/-/media/Energy/GenCost-2026-27-Draft/GenCost2026-27ConsultationDraft_202612.txt | Battery price path to 2050 (Tables B.4 to B.6) |
+| E-58 | BloombergNEF battery price survey, December 2026, through trade press | Pack prices up 5% in 2026; US$207 a kWh for heavy vehicles outside China |
+| E-59 | Fortescue, battery locomotives, February 2026: https://www.fortescue.com/articles/fortescue-marks-real-zero-milestone-with-battery-electric-locomotives-commissioning | 14.5 MWh a locomotive |
+| E-60 | BluVein, lessons report to ARENA, March 2026: https://arena.gov.au/assets/2026/03/20260317-BlueVein-Electric-Heavy-Haulage-Lessons-Learnt-Report.pdf | Check on hybrid saving (about 17%) and diesel price ($1.18 to $1.20 a litre). A vendor's own figures |
+| E-61 | Taylor, Energy Policy, 2012: https://doi.org/10.1016/j.enpol.2012.05.071 | Why negative costs a tonne cannot be ranked |
 
 ## Needed
 
@@ -166,6 +174,8 @@ Updated 25 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-44 | Electricity at Iron Bridge, Gruyere, Pilgangoora, Gudai-Darri, Ravensworth, Boddington, Weipa, Gove and Groote Eylandt | KILN looks too low | KILN owner | To ask |
 | R-45 | Grid emission factors by state to 2040, Appendix D of the emissions projections | Four grids rest on judgement | https://www.dcceew.gov.au/sites/default/files/documents/australias-emissions-projections-2025.pdf | To get |
 | R-46 | Price of electric excavators, battery loaders and battery locomotives against diesel | No price was found, so the curve uses judgement | Dealer quotes | To ask |
+| R-47 | Prices of electric cargo machines, battery locomotives and underground trucks, full tables | Set the added price of battery machines | docs/DOWNLOADS.md, first section | To get |
+| R-48 | How fast battery haul trucks will get cheaper | Decides whether large mines convert by themselves | Maker quotes for later delivery | To ask |
 | R-21 | Fleet counts at factories, waste sites and feedlots | None held, so those rules are untested | Company sources | To find |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.

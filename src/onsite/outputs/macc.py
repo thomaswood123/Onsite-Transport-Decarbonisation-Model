@@ -15,6 +15,12 @@ WORK = {"large_mine": "Haul trucks and support machines", "pit_haul": "Haul truc
 SUPPLY = {"gas": "Gas station", "diesel": "Diesel station", "unknown": "Coal and gas plant", "nsw": "State grid", "qld": "State grid",
           "vic": "State grid", "sa": "State grid", "tas": "State grid", "nt": "Territory grid", "wa_south": "South west WA grid",
           "wa_north": "Pilbara grid"}
+WAYS = {"convert": "Convert the whole mine", "trolley": "Overhead lines on the ramps", "grid": "Power for generators and pumps",
+        "renewable_diesel": "Renewable diesel", "hybrid_large_mine": "Hybrid haul trucks at large mines", "hybrid_pit_haul": "Hybrid trucks in small pits",
+        "hybrid_mine_support": "Hybrid support machines", "hybrid_underground": "Hybrid machines underground", "hybrid_trains": "Hybrid trains",
+        "hybrid_long_freight": "Hybrid road trains", "battery_pit_haul": "Battery trucks in small pits", "battery_mine_support": "Battery support machines in small pits",
+        "battery_underground": "Battery machines underground", "battery_trains": "Battery trains", "battery_yard_handling": "Electric yard machines",
+        "battery_long_freight": "Battery road trains"}
 TOPICS = {
     "power_source": "Power supply", "grid_connection": "Grid connection", "electricity_use": "Electricity use",
     "max_demand": "Highest demand", "gas_generation": "Gas station", "diesel_generation": "Diesel station",
@@ -83,6 +89,61 @@ def by_site(steps: pd.DataFrame, work: pd.DataFrame, year: int, at: list[float])
     return out.fillna({f"kt_{int(k)}": 0.0 for k in at} | {"kt_all": 0.0, "machines_kt": 0.0, "capital_m": 0.0}).reset_index()
 
 
+def listed(values) -> str:
+    """A list as text, because the dashboard host does not keep lists inside a row. A gap is an empty place."""
+    return ",".join("" if v is None or np.isnan(v) else f"{v:g}" for v in values)
+
+
+def series(steps: pd.DataFrame, ids: dict, years: list[int]) -> list[dict]:
+    """The curve in every year, one row for each site, kind of work and option. kt, per_t and capital_m hold one
+    number a year, starting in year y0. A year with no step for that option holds a zero cut."""
+    s = steps[steps.site_id.isin(ids) & steps.step_kt.gt(0.05)]
+    out = []
+    for (site, move, option), g in s.groupby(["site_id", "move", "option"], sort=False):
+        g = g.set_index("year").reindex(range(int(g.year.min()), int(g.year.max()) + 1))
+        kt = g.step_kt.fillna(0.0)
+        out.append({"site": ids[site], "move": move, "option": option, "y0": int(g.index[0]),
+                    "kt": listed(float(f"{q:.3g}") for q in kt), "per_t": listed(g.step_per_t.round()),
+                    "capital_m": listed(float(f"{q:.3g}") for q in g.capital_m)})
+    return sorted(out, key=lambda r: (r["site"], r["move"], r["option"]))
+
+
+def ways(w: pd.DataFrame, firms: list[str], years: list[int]) -> list[dict]:
+    """Average cost a tonne of each way of cutting, by company and year, with every site held open."""
+    w = w[w.company.isin([*firms, "All companies"])]
+    t = w.pivot_table(index=["company", "way", "view", "at_price"], columns="year", values="per_t").reindex(columns=years)
+    return [dict(zip(t.index.names, k)) | {"per_t": listed(np.round(row.astype(float)))}
+            for k, row in zip(t.index, t.to_numpy())]
+
+
+def parts(every: pd.DataFrame) -> pd.DataFrame:
+    """What makes up the cost of each option, A$ for each tonne engines stop emitting, averaged over sites."""
+    e = every.assign(pv=(-every.gain / every.cost_yearly_m).where(every.cost_yearly_m.abs() > 1e-9)).dropna(subset=["pv"])
+    rows = []
+    for (move, option), g in e.groupby(["move", "option"]):
+        kt = g.tail_kt.sum()
+        one = {k: float((-g[k] / g.pv).sum() / kt * 1000) for k in PARTS}
+        rows.append({"move": move, "option": option, "sites": len(g), "engine_kt": kt, "fuel": one["diesel"], "power": one["power"],
+                     "machines": one["machines"] + one["chargers"], "works": one["site_works"] + one["early"],
+                     "lost": one["lost_output"], "upkeep": one["upkeep"], "total": g.cost_yearly_m.sum() / kt * 1000,
+                     "kept": g.net_kt.sum() / kt, "per_t": g.cost_yearly_m.sum() / g.net_kt.sum() * 1000})
+    return pd.DataFrame(rows)
+
+
+def anyway(steps: pd.DataFrame, paths: pd.DataFrame, year: int) -> float:
+    """Thousand tonnes of the steps below zero that the model already has happening on current settings by then."""
+    p = paths[paths.run.eq("current")]
+    now = p[p.year.eq(2026)].set_index(["site_id", "move"])
+    now = now.fossil_ml + now.renewable_ml + now.electric_ml
+    then = p[p.year.eq(year)].set_index(["site_id", "move"])
+    s = steps[steps.step_per_t.lt(0)]
+    at = pd.MultiIndex.from_arrays([s.site_id, s.move.replace("large_mine", "large_haul")])
+    share = {k: (then[c] / now.where(now > 1e-9)).fillna(0).clip(0, 1).reindex(at).fillna(0).to_numpy()
+             for k, c in (("electric", "electric_ml"), ("hybrid", "hybrid_work_ml"))}
+    done = np.where(s.option.eq("hybrid"), np.minimum(1, share["electric"] + share["hybrid"]), share["electric"])
+    return float((s.step_kt * done).sum())
+
+
 def trucks_found(ev: pd.DataFrame, fleet: pd.DataFrame, model: pd.Series) -> pd.DataFrame:
     """Haul trucks at each large mine with a source: the count, and what the rule alone would give."""
     e = ev[ev.type.eq("haul_trucks") & ev.basis.ne("company_table")].drop_duplicates("facility").set_index("facility")
@@ -105,14 +166,15 @@ def tables(root: Path, paths: dict, cfg: dict, reg: dict, cal: pd.DataFrame, sha
     sites = by_site(steps, work, year, cfg["at"])
     sites = sites[sites.ml.ge(cfg["show_ml"])].sort_values(["kt_all", "ml"], ascending=False)
     sites.insert(1, "asset", sites.site_id.map(names))
+    sites.insert(2, "company", sites.site_id.map(pd.read_csv(proc / "macc_company.csv").set_index("site_id").company))
     p = macc.set_index("site_id")
     sites["supply"], sites["ef"], sites["price"] = sites.site_id.map(p.supply).map(SUPPLY), sites.site_id.map(p[f"ef_{year}"]), sites.site_id.map(p.price)
     sites["found"] = sites.site_id.map(p.found)
     ids = {k: i for i, k in enumerate(sites.site_id)}
-    keep = steps[steps.site_id.isin(ids) & steps.step_kt.gt(0.05)]
-    curve = pd.DataFrame({"site": keep.site_id.map(ids), "move": keep.move, "option": keep.option, "year": keep.year, "view": keep["view"],
-                          "kt": keep.step_kt.round(2), "per_t": keep.step_per_t.round(0), "cost_m": keep.step_cost_m.round(2),
-                          "capital_m": keep.capital_m.round(1), "ml": keep.ml.round(2), "gwh": keep.gwh.round(1)})
+    long, span = pd.read_parquet(proc / "macc_steps.parquet"), list(range(cfg["years"]["first"], cfg["years"]["last"] + 1))
+    curves = {"macc_curve" + ("" if v == "economy" else "_owner") + ("" if d == "base" else f"_{d}"):
+              series(long[long["view"].eq(v) & long.at_price.eq(d)], ids, span) for v in ("economy", "owner") for d in cfg["diesel"]}
+    firms = list(sites.company.dropna().unique())
     o = every[every.site_id.isin(ids) & every.year.eq(year) & every["view"].eq("economy")]
     o = o[o.site_id.isin(sites.site_id[sites.ml.ge(cfg["show_options_ml"])])]
     opts = pd.DataFrame({"site": o.site_id.map(ids), "move": o.move, "option": o.option, "per_t": o.per_t.round(0), "net_kt": o.net_kt.round(2),
@@ -124,7 +186,8 @@ def tables(root: Path, paths: dict, cfg: dict, reg: dict, cal: pd.DataFrame, sha
     found = trucks_found(ev, fleet, rule)
     pw = power(known, macc, e)
     ve = reg["value_of_emissions"]
-    names_ = [{"kind": "option", "key": k, "name": v} for k, v in NAMES.items()] + [{"kind": "move", "key": k, "name": v} for k, v in WORK.items()]
+    names_ = [{"kind": "option", "key": k, "name": v} for k, v in NAMES.items()] + [{"kind": "move", "key": k, "name": v} for k, v in WORK.items()] \
+        + [{"kind": "way", "key": k, "name": v} for k, v in WAYS.items()]
     h = fleet[fleet.type.eq("haul_trucks")]
     level = h.evidence_level.str
     whole = every[every.year.eq(year) & every["view"].eq("economy") & every.option.eq("convert")]
@@ -145,7 +208,15 @@ def tables(root: Path, paths: dict, cfg: dict, reg: dict, cal: pd.DataFrame, sha
         "e_wind_solar_sites": int((pw[["solar", "wind"]].fillna(0).sum(axis=1) > 0).sum()),
         "f_mines": len(h), "f_counts": int((level.startswith("A") | level.startswith("B")).sum()), "f_floors": int(h.evidence_level.str.contains("minimum").sum()),
         "f_rule": cal.ml.sum() / cal["count"].sum(), "f_rule_low": cal.ml_per_truck.min(), "f_rule_high": cal.ml_per_truck.max(), "f_rule_mines": len(cal),
+        "k_neg_sites": int(every_step.site_id[every_step.step_per_t < 0].nunique()),
+        "k_neg_money": -every_step.step_cost_m[every_step.step_per_t < 0].sum(), "k_lowest": -every_step.step_per_t.min(),
+        "k_neg_low_diesel": float(tests.set_index("test").upto_0["diesel_low"]) / 1000,
+        "k_anyway_mt": anyway(every_step, pd.read_parquet(proc / "paths_site_moves.parquet"), year) / 1000,
+        "k_fuel_worth": (reg["diesel_price"]["central"] - reg["transition_extras"]["excise"]) / 2.71 * 1000,
         "f_rio_trucks": float(rio["haul_trucks"])}
-    return {"macc_curve": clean(curve), "macc_sites": clean(sites), "macc_options": clean(opts), "macc_power": clean(pw),
+    shown = parts(every[every.year.eq(year) & every["view"].eq("economy") & every.option.ne("renewable_diesel")])
+    return {**curves, "macc_ways": ways(pd.read_parquet(proc / "macc_ways.parquet"), firms, span),
+            "macc_outlook": clean(pd.read_csv(proc / "macc_outlook.csv")), "macc_parts": clean(shown),
+            "macc_changes": clean(pd.read_csv(root / evid["macc_changes"])), "macc_sites": clean(sites), "macc_options": clean(opts), "macc_power": clean(pw),
             "macc_tests": clean(tests), "macc_names": names_, "site_facts": clean(facts(e, sites.set_index("site_id").asset)),
             "trucks_found": clean(found)}, {k: (float(v) if isinstance(v, (float, np.floating)) else int(v)) for k, v in first.items()}

@@ -2,6 +2,21 @@
 
 Updated 25 December 2026. Keep the original file names. Links marked * were found in a search and have not been opened.
 
+## Newest: machine prices, to firm up the cost curves
+
+Save to 00_raw/machine_prices. Listed by how much each could change the curves.
+
+| File | Why | Look for | Link |
+|---|---|---|---|
+| IGO, Perenti and ABB, Cosmos underground electrification study | The only Australian study with costs for a whole battery fleet underground. It needs your name and email | Capital, running cost, battery changes, ventilation | https://campaign-pa.abb.com/perenti-partnership * |
+| US national laboratory report on battery trains, November 2025 | Battery trains rest on a pack price, not a locomotive price | Locomotive and battery cost, battery life | https://www.osti.gov/servlets/purl/3011883 * |
+| California cargo handling review, September 2026 | Prices for electric yard machines. Read in part here | Tables 14 to 24, pages 90 to 105 | https://ww2.arb.ca.gov/sites/default/files/2026-09/FINAL%202025%20CHE%20TECHNOLOGY%20ASSESSMENT.pdf |
+| Electrification options for open pit haulage, 2023 (peer reviewed) | Tables 1 and 2 are pictures and could not be read | Costs of trolley, battery and conveyor | https://www.mdpi.com/2673-6489/3/1/1 |
+| Battery electric underground haulage, METU thesis | Running cost and price of underground trucks | Tables 4.2 and 4.9 | https://open.metu.edu.tr/bitstream/handle/11511/118508/THESIS%20-GIRISHYA.pdf |
+| Electric loaders underground, Varaschin thesis, Queen's University | Ventilation saving, which carries most of the gain underground | Ventilation and cost chapters | https://queensu.scholaris.ca/server/api/core/bitstreams/8ca5af92-04bc-45b9-bb6f-051019a9d729/content |
+
+No public price was found for a hybrid haul truck kit, a battery haul truck to be delivered after 2030, or a battery locomotive. A quote from Cummins, Liebherr, Caterpillar or Wabtec would do more than any document.
+
 ## New on 25 December: fleet tables and power facts
 
 These are the documents most likely to replace a modelled fleet with a real one. Largest diesel use first. Save to 00_raw/fleet_documents unless shown.

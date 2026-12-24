@@ -36,6 +36,7 @@ evidence:
   plans: "01_evidence/company_plans.csv"
   fixed_diesel: "01_evidence/fixed_diesel.csv"
   truck_size: "01_evidence/truck_size.csv"
+  macc_changes: "01_evidence/macc_changes.csv"
   site_energy: "01_evidence/site_energy_evidence.csv"
   site_power: "01_evidence/site_power.csv"
   mine_life: "01_evidence/mine_life_evidence.csv"

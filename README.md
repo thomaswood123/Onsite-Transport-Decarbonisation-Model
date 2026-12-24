@@ -25,7 +25,7 @@ python -m onsite business   # vehicles at every business premises
 python -m onsite archetypes # transport moves and the groups they fall into
 python -m onsite mines      # whole-site choice at every large open-cut mine, and which facts to find next
 python -m onsite paths      # yearly path to 2050 for every vehicle group and site, and the table SERVO and KILN read
-python -m onsite macc       # abatement cost of every option at every named site, and the cost curve
+python -m onsite macc       # abatement cost of every option at every named site, and a cost curve for each year
 python -m onsite dashboard  # tables behind the dashboard page in dashboard/
 pytest
 ```

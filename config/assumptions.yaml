@@ -243,7 +243,12 @@
   value: {low: 0.005, central: 0.015, high: 0.03}
   helps_battery: high
   unit: share a year, real
-  source: Judgement. The battery is 30 to 40% of the price and packs keep getting cheaper
+  source: >
+    Judgement, and the input the large mines hang on. It makes a battery truck cost the same as a diesel one by about
+    2045. CSIRO's draft GenCost 2026-27 (December 2026) has batteries 28 to 40% cheaper by 2050 on current policies,
+    and the battery is 30 to 40% of the price, so the battery alone explains 0.5 to 0.8% a year. The rest
+    has to come from building more trucks. At 0.7% a year, large mines reach 4% battery haulage in 2050 on current
+    settings, not about half.
   confidence: low
   owner: Claude
   date: 2026-12-22
@@ -443,15 +448,18 @@
   # yearly maintenance as a share of price. saving: maintenance saved. charger: A$ thousand a vehicle.
   # power: price group in OT-038. turnover: years a vehicle stays in this fleet. pay: years the buyer
   # counts costs over. now: share already electric. credit: fuel tax credit. ramp: years to full supply.
+  # spare: extra battery machines for the same work, where it is not the usual 3% (OT-041).
+  # extra_named: added price at named sites, where yard machines are heavy container and loading plant.
+  # now_named: share of those already electric.
   value:
-    pit_haul:       {price: 1800, extra: [0.40, 0.60, 0.90], fall: 0.05, on_sale: 2027, suits: [0.80, 0.95], kwh: 3.8, upkeep: 0.08, saving: 0.30, charger: 250, power: site, turnover: 12, pay: 12, now: 0.0, credit: off_road, ramp: 12, buyer: contractor}
-    ug_haul:        {price: 2000, extra: [0.20, 0.35, 0.60], fall: 0.05, on_sale: 2024, suits: [0.50, 0.90], kwh: 3.3, upkeep: 0.10, saving: 0.25, charger: 200, power: site, turnover: 8, pay: 8, now: 0.01, credit: off_road, ramp: 14, buyer: contractor}
-    mine_support:   {price: 4000, extra: [0.40, 0.70, 1.20], fall: 0.05, on_sale: 2030, suits: [0.45, 0.80], kwh: 3.5, upkeep: 0.08, saving: 0.25, charger: 300, power: site, turnover: 12, pay: 12, now: 0.0, credit: off_road, ramp: 14, buyer: major}
-    farm_machines:  {price: 180, extra: [0.60, 1.00, 2.00], fall: 0.05, on_sale: 2030, suits: [0.20, 0.50], kwh: 3.3, upkeep: 0.04, saving: 0.35, charger: 35, power: farm, turnover: 25, pay: 10, now: 0.0, credit: off_road, ramp: 16, buyer: transport}
-    construction:   {price: 280, extra: [0.55, 0.75, 1.40], fall: 0.05, on_sale: 2024, suits: [0.35, 0.75], kwh: 3.3, upkeep: 0.05, saving: 0.40, charger: 30, power: depot, turnover: 12, pay: 7, now: 0.005, credit: off_road, ramp: 16, buyer: transport}
-    yard_handling:  {price: 60, extra: [0.00, 0.15, 0.30], fall: 0.05, on_sale: 2010, suits: [0.85, 0.95], kwh: 3.0, upkeep: 0.05, saving: 0.35, charger: 6, power: depot, turnover: 12, pay: 7, now: 0.40, credit: off_road, ramp: 12, buyer: transport}
-    ug_crew:        {price: 120, extra: [0.25, 0.40, 0.70], fall: 0.05, on_sale: 2024, suits: [0.60, 0.95], kwh: 2.8, upkeep: 0.10, saving: 0.30, charger: 20, power: site, turnover: 7, pay: 7, now: 0.01, credit: off_road, ramp: 12, buyer: contractor}
-    trains:         {price: 4500, extra: [0.35, 0.50, 0.80], fall: 0.04, on_sale: 2032, suits: [0.25, 0.60], kwh: 4.0, upkeep: 0.05, saving: 0.25, charger: 800, power: site, turnover: 28, pay: 20, now: 0.0, credit: off_road, ramp: 16, buyer: major}
+    pit_haul:       {price: 3300, extra: [0.40, 0.60, 0.90], fall: 0.03, on_sale: 2027, suits: [0.80, 0.95], kwh: 3.8, upkeep: 0.08, saving: 0.30, charger: 600, power: site, turnover: 12, pay: 12, now: 0.0, credit: off_road, ramp: 12, buyer: contractor, spare: 0.13}
+    ug_haul:        {price: 2000, extra: [0.20, 0.35, 0.60], fall: 0.03, on_sale: 2024, suits: [0.50, 0.90], kwh: 3.3, upkeep: 0.10, saving: 0.25, charger: 200, power: site, turnover: 8, pay: 8, now: 0.01, credit: off_road, ramp: 14, buyer: contractor, spare: 0.13}
+    mine_support:   {price: 4000, extra: [0.40, 0.70, 1.20], fall: 0.03, on_sale: 2030, suits: [0.45, 0.80], kwh: 3.5, upkeep: 0.08, saving: 0.25, charger: 300, power: site, turnover: 12, pay: 12, now: 0.0, credit: off_road, ramp: 14, buyer: major}
+    farm_machines:  {price: 180, extra: [0.60, 1.00, 2.00], fall: 0.03, on_sale: 2030, suits: [0.20, 0.50], kwh: 3.3, upkeep: 0.04, saving: 0.35, charger: 35, power: farm, turnover: 25, pay: 10, now: 0.0, credit: off_road, ramp: 16, buyer: transport}
+    construction:   {price: 280, extra: [0.55, 0.75, 1.40], fall: 0.03, on_sale: 2024, suits: [0.35, 0.75], kwh: 3.3, upkeep: 0.05, saving: 0.40, charger: 30, power: depot, turnover: 12, pay: 7, now: 0.005, credit: off_road, ramp: 16, buyer: transport}
+    yard_handling:  {price: 60, extra: [0.00, 0.15, 0.30], extra_named: [0.05, 0.20, 0.75], now_named: 0.10, fall: 0.03, on_sale: 2010, suits: [0.85, 0.95], kwh: 3.0, upkeep: 0.05, saving: 0.35, charger: 6, power: depot, turnover: 12, pay: 7, now: 0.40, credit: off_road, ramp: 12, buyer: transport}
+    ug_crew:        {price: 120, extra: [0.25, 0.40, 0.70], fall: 0.03, on_sale: 2024, suits: [0.60, 0.95], kwh: 2.8, upkeep: 0.10, saving: 0.30, charger: 20, power: site, turnover: 7, pay: 7, now: 0.01, credit: off_road, ramp: 12, buyer: contractor}
+    trains:         {price: 4500, extra: [0.60, 1.00, 1.50], fall: 0.03, on_sale: 2032, suits: [0.25, 0.60], kwh: 4.0, upkeep: 0.05, saving: 0.25, charger: 800, power: site, turnover: 28, pay: 20, now: 0.0, credit: off_road, ramp: 16, buyer: major}
     long_freight:   {price: 265, extra: [0.40, 0.60, 1.00], fall: 0.08, on_sale: 2029, suits: [0.30, 0.85], kwh: 3.0, upkeep: 0.09, saving: 0.30, charger: 150, power: road, turnover: 20, pay: 7, now: 0.001, credit: on_road, ramp: 13, buyer: transport}
     country_stores: {price: 265, extra: [0.40, 0.60, 1.00], fall: 0.08, on_sale: 2029, suits: [0.05, 0.60], kwh: 3.0, upkeep: 0.15, saving: 0.30, charger: 200, power: road, turnover: 8, pay: 7, now: 0.0, credit: on_road, ramp: 13, buyer: transport}
     city_stores:    {price: 265, extra: [0.40, 0.55, 0.90], fall: 0.08, on_sale: 2028, suits: [0.80, 0.98], kwh: 3.0, upkeep: 0.13, saving: 0.30, charger: 150, power: depot, turnover: 8, pay: 7, now: 0.01, credit: on_road, ramp: 10, buyer: transport}
@@ -481,7 +489,19 @@
     EVSE, 50 to 100% for heavy rigids. Bus Industry Confederation, $840,000 against $735,000;
     iMOVE, 36 to 39%. TYG Finance, 40 to 70% for tractors and $385,000 against $280,000 for a 20 t
     excavator; Volvo L120 loader, 30 to 45%. Market report, 20 to 40% for underground loaders. Trade
-    press, $3.5 to 4.5 million against $2.5 to 3.0 million for a locomotive. KGM Musso ute, about
+    press, $3.5 to 4.5 million against $2.5 to 3.0 million for a small locomotive. Heavy haul. Fortescue's
+    battery locomotives hold 14.5 MWh each. At US$207 a kWh, the average for heavy vehicle packs outside China in
+    2026 (BloombergNEF), the pack alone is about A$4.5 million, so the added price is 100% (was 50%). Yard
+    machines at named sites. California's review of cargo machines (September 2026) has electric loaders and large
+    forklifts about 75% dearer, reach stackers about 140% and yard tractors about 160%, while a Chinese electric reach
+    stacker sold in New Zealand for about the US diesel price. APM Terminals and DP World put lifetime cost
+    15% above diesel in 2023 and level in about five years. An added price of 20% (was 15%, on the price of a small
+    forklift) puts it 6% above in 2026. About 15% of the
+    world's reach stackers are electric (trade press, October 2026), so 10% is used here, against 40% for all forklifts. Yearly fall for
+    off-road machines, 3% (was 4 to 5%), from the battery path in CSIRO's draft GenCost 2026-27, and pack prices rose
+    5% in 2026. Spare machines underground and in small pits as OT-028. Trucks in
+    small pits burn about 430,000 litres a year each, half of a 240 tonne truck, so their price and charger are half of OT-020 and
+    OT-026 (were $1.8 million and $250,000, which suit a truck of about 90 tonnes). KGM Musso ute, about
     $5,000. Fleet already electric. IndexBox, 35 to 50% of forklift sales. AEMO, 2.9% of cars in
     2026. Turnover of trucks is in OT-046. Prices for large mine machines, suited
     share, upkeep, charger cost and ramp years are judgement.
@@ -534,10 +554,12 @@
   date: 2026-12-23
 - id: OT-041
   name: transition_extras
-  value: {ventilation_per_litre: 0.30, petrol: 1.75, spare_battery_vehicles: 0.03, load_factor: 0.40, excise: 0.537}
-  unit: A$ of ventilation saved per litre taken out underground; A$ per litre of petrol without GST; share; average to peak charging; fuel excise, A$ a litre
+  value: {ventilation_per_litre: 0.30, petrol: 1.75, spare_battery_vehicles: 0.03, load_factor: 0.40, excise: 0.537, wear_moves: [pit_haul, ug_haul, mine_support, ug_crew, yard_handling, trains]}
+  unit: A$ of ventilation saved per litre taken out underground; A$ per litre of petrol without GST; share; average to peak charging; fuel excise, A$ a litre; kinds of work that pay for replacement batteries at the rate in OT-024
   source: >
     Ventilation. Studies give 40 to 58% lower ventilation energy; the value per litre is judgement.
+    Replacement batteries. California's review has forklift packs lasting five to seven years and costing
+    US$60,000 to 130,000. Only haul trucks at large mines paid for them before version 1.9.
     Others are judgement.
   confidence: low
   owner: Claude
@@ -592,15 +614,15 @@
     cut_range: {low: 0.6, central: 1.0, high: 1.35}
     extra_fall: 0.03
     charger: 0.3
-    large_haul: {kit: {low: 1.0, central: 1.6, high: 2.5}, cut: 0.25, plug: 0.10, on_sale: 2029, ramp: 8}
+    large_haul: {kit: {low: 1.2, central: 2.0, high: 3.1}, cut: 0.25, plug: 0.10, on_sale: 2029, ramp: 8}
     moves:
-      pit_haul:       {extra: 0.20, cut: 0.25, plug: 0.10, on_sale: 2029, suits: 0.90}
-      ug_haul:        {extra: 0.15, cut: 0.25, plug: 0.10, on_sale: 2028, suits: 0.90}
+      pit_haul:       {extra: 0.25, cut: 0.25, plug: 0.10, on_sale: 2032, suits: 0.90}
+      ug_haul:        {extra: 0.19, cut: 0.25, plug: 0.10, on_sale: 2028, suits: 0.90}
       mine_support:   {extra: 0.15, cut: 0.20, plug: 0.00, on_sale: 2024, suits: 0.80}
       farm_machines:  {extra: 0.20, cut: 0.15, plug: 0.05, on_sale: 2028, suits: 0.80}
       construction:   {extra: 0.18, cut: 0.22, plug: 0.05, on_sale: 2024, suits: 0.85}
-      ug_crew:        {extra: 0.20, cut: 0.35, plug: 0.25, on_sale: 2026, suits: 0.90}
-      trains:         {extra: 0.20, cut: 0.15, plug: 0.05, on_sale: 2030, suits: 0.80}
+      ug_crew:        {extra: 0.25, cut: 0.35, plug: 0.25, on_sale: 2026, suits: 0.90}
+      trains:         {extra: 0.25, cut: 0.15, plug: 0.05, on_sale: 2030, suits: 0.80}
       long_freight:   {extra: 0.35, cut: 0.25, plug: 0.18, on_sale: 2027, suits: 0.95}
       country_stores: {extra: 0.35, cut: 0.12, plug: 0.07, on_sale: 2027, suits: 0.95}
       city_stores:    {extra: 0.35, cut: 0.35, plug: 0.27, on_sale: 2027, suits: 0.95}
@@ -617,7 +639,10 @@
   source: >
     Haul trucks. Cummins, about 20% in the first 500 hours at Caserones and 10 to 25% on its
     specification sheet; those kits do not plug in, so a plug-in part of 10% of fuel is added by
-    judgement. No kit price is public. Machines. Cat D7E, 10 to 30%; hybrid excavators and loaders, 20 to
+    judgement. A second test truck in China saved 15 to 20% over 2,500 hours. No kit price is public. Prices
+    for mine machines and locomotives now include one new battery, taken as 40% of the added price in year
+    seven, so a haul truck kit goes from $1.6 to $2.0 million. The kits on sale fit only the largest
+    trucks, so smaller pits wait until 2032 (was 2029, judgement). Machines. Cat D7E, 10 to 30%; hybrid excavators and loaders, 20 to
     30%. Road trucks. Trade guide, 25 to 50% dearer; 15 to 30% saved in stop and go work without
     plugging in. Light vehicles. Grattan, plug-in hybrids burn 0.50 of a ute's fuel and 0.53 of a car's.
     Locomotives, sale years and suited work are judgement.
@@ -798,11 +823,12 @@
   date: 2026-12-24
 - id: OT-052
   name: fixed_plant
-  value: {kwh_per_litre: 3.9, capital: 2.6, life: 20, power: 200}
-  unit: kWh of power that replaces a litre burnt in a generator or pump; A$ million of solar, storage, lines and motors for each ML a year replaced; years; A$ per MWh for the power itself
+  value: {kwh_per_litre: 3.9, capital: 2.6, life: 20, power: 200, share: 0.8}
+  unit: kWh of power that replaces a litre burnt in a generator or pump; A$ million of solar, storage, lines and motors for each ML a year replaced; years; A$ per MWh for the power itself; share that can move, used in the cost curve
   source: >
     Diesel holds about 10.7 kWh a litre (CER energy content, 38.6 MJ) and a generator turns about 36%
-    into power. Capital is judgement.
+    into power. Capital is judgement. Backup and portable sets are taken to keep a fifth of the fuel
+    (judgement).
   confidence: low
   owner: Claude
   date: 2026-12-24

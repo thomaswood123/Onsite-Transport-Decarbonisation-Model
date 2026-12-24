@@ -62,7 +62,8 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
         return mid if u is None or name not in u else tri(lo, mid, hi, u[name])
     dist = reg["truck_distance"]["value"]
     by_band = np.array([dist["price"].get(b, 1.0) for b in band])
-    extra = pick(np.array([k["extra"] for k in kind]).T * by_band, "extra")
+    named = c.named.to_numpy(bool) if "named" in c else np.zeros(len(c), bool)
+    extra = pick(np.array([k.get("extra_named", k["extra"]) if n else k["extra"] for k, n in zip(kind, named)]).T * by_band, "extra")
     ramp = pick([x["ramp"] * f for f in (0.6, 1.0, 1.5)], "ramp")
     hurdle = reg["hurdle_rate"]["value"]
     rate = pick([[hurdle[k["buyer"]][q] for k in kind] for q in ("low", "central", "high")], "hurdle")
@@ -70,6 +71,9 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
     plug_at = {"near": "depot", "far": "road"}
     power = np.array([pp[plug_at.get(b, k["power"])] for b, k in zip(band, kind)])[None] \
         * pick(pp["range"], "power")
+    # Replacement batteries are paid for by the kWh, on top of the power.
+    power = power + 1000 * reg["haul_battery_wear"]["value"]["central"] * c.move.isin(
+        reg["transition_extras"]["value"]["wear_moves"]).to_numpy()[None]
     more, petrol = reg["transition_extras"]["value"], c.move.isin(cfg["petrol"]).to_numpy()
     d = pick(reg["diesel_price"]["value"], "diesel_price")
     fuel = np.where(petrol[None], d * more["petrol"] / reg["diesel_price"]["value"]["central"], d)
@@ -115,7 +119,8 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
     con = reg["site_conversion"]["value"]["small"]
     whole = np.array([con[m]["works"] + con[m]["written_off"] * v[m]["price"] if m in con else 0.0
                       for m in c.move])[None, :, None]
-    spare = 1 + more["spare_battery_vehicles"]
+    spare = np.array([1 + k.get("spare", more["spare_battery_vehicles"]) for k in kind])[None, :, None]
+    idle = np.array([1 + swap["extra_vehicles"]["mine" if "spare" in k else "other"] for k in kind])[None, :, None]
     station = (x["charger"] * annuity(rate, 15))[..., None]
     drive = kl * x["kwh"][None, :, None] * power[..., None] / 1000
     keep = upkeep * (1 - x["saving"][None, :, None])
@@ -125,7 +130,7 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
     never = np.full((1, len(c), years), 1e9)
     has = np.array([m in swap["moves"] for m in c.move])
     out["swap"] = np.where(
-        has[None, :, None], (1 + swap["extra_vehicles"]["other"]) * p
+        has[None, :, None], idle * p
         * (1 + gap * pick(swap["added_price"], "swap")[..., None]) * own + keep + drive * swap["power"]
         - kl * air + station * swap["station"] + (stop["swap"] + whole) * own, never)
     hy = [hyb["moves"].get(m) for m in c.move]
@@ -174,7 +179,7 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
     rd_share = np.where(petrol[None, :, None], 0.0, rd_share)
     rd_share = np.maximum(rd_share, mix[None, :, :years])
     buy = {"diesel": p * np.ones_like(gap[:1]), "battery": spare * p * (1 + gap),
-           "swap": (1 + swap["extra_vehicles"]["other"]) * p * (1 + gap * pick(swap["added_price"], "swap")[..., None]),
+           "swap": idle * p * (1 + gap * pick(swap["added_price"], "swap")[..., None]),
            "hybrid": p * (1 + hz["extra"][None, :, None] * (1 - hyb["extra_fall"]) ** y), "hydrogen": p * (1 + cell)}
     plugs = {"battery": 1.0, "swap": swap["station"], "hybrid": hyb["charger"]}
     each = {"buy": buy, "charger": {k: q * x["charger"][None, :, None] for k, q in plugs.items()},
@@ -203,7 +208,8 @@ def simulate(c: pd.DataFrame, size: np.ndarray, reg: dict, run: dict, policy: di
             cost[k][:, g] = cost[k][:, g] - gain
     v = reg["vehicle_costs"]["value"]
     far = (c.band.eq("far") if "band" in c else pd.Series(False, c.index)).to_numpy()
-    now = np.where(far, 0.0, [v[m]["now"] for m in c.move])
+    named = c.named if "named" in c else [False] * len(c)
+    now = np.where(far, 0.0, [v[m].get("now_named", v[m]["now"]) if n else v[m]["now"] for m, n in zip(c.move, named)])
     years = np.arange(cfg["start"], cfg["end"] + 1)
     floor = settings.least_electric(run, reg["purchase_rules"]["value"], c.move, years)[None]
     pick = reg["choice"]["value"]
@@ -429,7 +435,7 @@ def groups(sites: pd.DataFrame, moves: pd.DataFrame, reg: dict, haul_kl: float) 
     v = reg["vehicle_costs"]["value"]
     kl = m.fuel_ml * 1000 / m.vehicles
     kl["pit_haul"] = haul_kl
-    now = out.move.map(lambda k: v[k]["now"])
+    now = pd.Series([v[k].get("now_named", v[k]["now"]) if n else v[k]["now"] for k, n in zip(out.move, out.named)], out.index)
     out["kl_each"] = out.move.map(kl) / (1 - now)
     out["vehicles"] = out.ml * 1000 / out.move.map(kl)
     out["band"], out["use"] = "", 1.0

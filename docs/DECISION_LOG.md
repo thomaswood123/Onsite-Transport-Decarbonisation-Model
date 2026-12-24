@@ -93,6 +93,10 @@
 | OD-87 | 25 Dec 2026 | The Super Pit runs to about 2050 (was 2034), on the company's statement of August 2026 and a 25-year power contract. It has 63 trucks | Proposed |
 | OD-88 | 25 Dec 2026 | Abatement cost is worked out for every option at every named site, for the economy and for the owner, net of emissions from the power used. No carbon price is in either | Proposed |
 | OD-89 | 25 Dec 2026 | Contracts that match today's power use with wind and solar do not lower the emission rate of new charging load | Proposed |
+| OD-90 | 25 Dec 2026 | A machine's price follows the fuel it burns, so a few large machines are not costed as small ones. Trucks in small pits cost $3.3 million, not $1.8 million | Proposed |
+| OD-91 | 25 Dec 2026 | Battery machines at mines, yards and railways pay for replacement batteries. Battery trains cost twice a diesel locomotive in 2026 (was 1.5 times). Added prices fall 3% a year (was 4 to 5%), close to CSIRO | Proposed |
+| OD-92 | 25 Dec 2026 | On the cost curve, the first step at a site is the one that saves the most dollars. Options that give back more than half of their cut through power are left out | Proposed |
+| OD-93 | 25 Dec 2026 | The battery haul truck price keeps falling at 1.5% a year. CSIRO's battery path supports about half of that, and at 0.7% almost no large mine converts by itself by 2050 | Tom to choose |
 
 ## Session log
 
@@ -233,3 +237,13 @@
 - Not found: any contract price, and fleet lists at most Rio Tinto, BHP and Queensland coal mines.
 - MinRes budgeted $1.25 a litre for diesel and paid about $1.60 in September 2026. Whether that is after the tax credit is not stated, so the $1.85 question stays open.
 - Next: Tom to download the listed documents and choose a diesel price; the KILN owner to check the nine sites.
+
+### Session 19, 25 Dec 2026
+- Tom asked for the cost curve by company and by year, and questioned the large negative costs.
+- He was right. Most of the extreme values were errors in the model. The lowest cost goes from -$3,917 to -$299 a tonne, and the cut below zero in 2035 from 3.7 to 2.4 Mt a year.
+- The rest comes from the diesel price. At $1.55 a litre only 0.7 Mt is below zero.
+- The dashboard tab Cost of cutting now has a company list, a year slider from 2026 to 2050, a choice of diesel price, tonnes on offer by year, the cost of each way of cutting by year, and what makes up each cost.
+- The corrected prices also run through the paths. Emissions in 2050 on current settings go from 42.2 to 44.7 Mt and with five policies from 29.4 to 31.0. Batteries at large mines in 2050 go from 54% to 37% of haulage.
+- Sources added: California's review of cargo machines (September 2026), CSIRO's draft GenCost 2026-27, BloombergNEF's 2026 battery price survey, Fortescue's battery locomotives, and a lessons report to ARENA by BluVein.
+- The documents Tom downloaded were not in the model folder or in Downloads on this computer, so none has been read.
+- Next: the downloaded documents, the diesel price, and the yearly fall in the battery truck price.

@@ -948,7 +948,8 @@ def by_industry(cover: pd.DataFrame, mapped: pd.DataFrame, left_out: Path) -> pd
 
 BIG = {"coal_mines", "sites", "detail", "sources", "vehicles", "areas", "premises_fleet",
        "mines_years", "mines_sites", "mines_cases",
-       "paths_groups", "site_paths", "co_assets", "co_machines", "macc_curve", "macc_sites", "macc_options", "site_facts"}  # stored by column order to stay small
+       "paths_groups", "site_paths", "co_assets", "co_machines", "macc_curve", "macc_curve_owner", "macc_curve_low",
+       "macc_curve_owner_low", "macc_ways", "macc_sites", "macc_options", "site_facts"}  # stored by column order to stay small
 
 
 def plain(v):

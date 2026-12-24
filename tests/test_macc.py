@@ -89,3 +89,40 @@ def test_fixed_fuel_is_kept_apart():
     m = pd.DataFrame({"site_id": ["a"], "mine_type": ["open_cut"], "diesel_ml": [100.0], "anzsic": ["080"], "road_rail_ml": [0.0]})
     c = pd.DataFrame({"site_id": ["a"], "site_class": [np.nan]})
     assert site_fuel(m, c, pd.Series({"a": 0.1}))["surface"] == pytest.approx(90)
+
+
+def test_first_step_saves_the_most_dollars():
+    # The small cut saves more for each tonne and the large one saves more money. The money wins.
+    got = macc.envelope([step(0.1, -0.2), step(5, -1.0), step(7, 0.4)], 1e9)
+    assert [g["option"] for g in got] == ["5", "7"]
+    assert got[0]["step_per_t"] == pytest.approx(-200)
+
+
+def test_an_option_that_moves_fuel_to_a_power_station_is_left_out(x):
+    dirty = {"price": 100.0, "ef": {2026: 0.67}, "supply": "unknown"}
+    w = {"move": "pit_haul", "ml": 10.0, "n": 23, "left": 30.0}
+    steps = macc.curve(x, "economy", w, 2035, dirty)[1]
+    assert "battery" not in [s["option"] for s in steps]
+    assert all(s["net_kt"] >= 0.5 * s["tail_kt"] for s in steps)
+
+
+def test_no_step_saves_more_than_its_fuel_is_worth(x):
+    worth = x.diesel("economy", False) / x.tonnes * 1000
+    for move, n in (("mine_support", 25), ("yard_handling", 4700), ("trains", 16), ("ug_haul", 34)):
+        for y in (2026, 2035, 2050):
+            for s in macc.curve(x, "economy", {"move": move, "ml": 10.0, "n": n, "left": 30.0}, y, GAS)[1]:
+                assert s["cost_yearly_m"] / s["tail_kt"] * 1000 > -worth - x.v["transition_extras"]["ventilation_per_litre"] / x.tonnes * 1000
+
+
+def test_machines_pay_for_new_batteries(x):
+    a = macc.machine_option(x, "economy", "trains", "battery", 16, 10.0, 2035, 30.0, GAS)
+    cheap = a["gwh"] * GAS["price"] / 1000 * macc.factor(0.07, a["years"])
+    assert -a["power"] / cheap == pytest.approx(1 + 1000 * x.wear("trains") / GAS["price"])
+
+
+def test_machine_numbers_follow_fuel_not_the_count():
+    s = pd.DataFrame({"site_id": ["a", "b"], "move": ["yard_handling"] * 2, "ml": [1.0, 2.0], "kind": ""})
+    m = pd.DataFrame({"site_id": []})
+    got = macc.work(s, m, pd.Series({"a": 2040.0}), {}, {"no_trolley": [], "open_until": 2070}, pd.Series({"yard_handling": 2.0}))
+    assert got.n.tolist() == [500, 1000]
+    assert got.last_year.tolist() == [2040, 2070]

@@ -12,6 +12,7 @@ from onsite.fleet import convert, estimate
 from onsite.ingest import kiln, npi, overture
 from onsite.ingest.safeguard import load
 from onsite.outputs import archetypes as moves
+from onsite.outputs import companies
 from onsite.outputs import dashboard as board
 from onsite.policy import macc as abatement
 from onsite.policy import mines as fleetwide
@@ -604,7 +605,6 @@ def macc(root: Path) -> dict[str, pd.DataFrame]:
     proc, reg, policy = root / where["processed_dir"], {i["name"]: i for i in config("assumptions")}, config("policy")
     acfg, mcfg, tcfg = config("archetypes"), config("mines"), config("transition")
     other = pd.read_csv(proc / "site_vehicles_other_2024-25.csv")
-    fleet = pd.read_csv(proc / "site_fleet_2024-25.csv")
     master, ends, lives, many = closures(proc, tcfg["start"])
     cap = policy["runs"]["tax_cap"]["mining_credit_cap_m"]
     m, owners = fleetwide.load(proc, mcfg, policy["credit"]["off_road"], cap, ends, fixed_share(root), truck_size(root))
@@ -613,19 +613,36 @@ def macc(root: Path) -> dict[str, pd.DataFrame]:
                                set(owners.group[owners.over_cap]), ends, fixed_share(root))
     last = pd.Series(np.median(lives(many, np.random.default_rng(5)), 0), ends.site_id)
     known = pd.read_csv(root / where["evidence"]["site_power"])
-    work = abatement.work(s, m, fleet, other, last, reg, cfg)
+    moves_ = pd.read_csv(proc / "transport_moves_2026.csv").set_index("move")
+    usual = moves_.fuel_ml * 1000 / moves_.vehicles
+    usual["pit_haul"] = s[s.move.eq("pit_haul")].ml.sum() * 1000 / other[other.type.eq("haul_trucks")].central.sum()
+    work = abatement.work(s, m, last, reg, cfg, usual)
     x = abatement.Inputs(reg, policy)
     wa = {r.site_id: fleetwide.power_region(r, mcfg) for r in master.itertuples() if r.state == "WA"
           or r.site_id in set(m.site_id)}
     sites = master[master.site_id.isin(work.site_id)]
     supply = abatement.site_supply(sites, known, x, wa)
-    every, steps = abatement.table(work, supply, x, cfg["years"])
+    years = list(range(cfg["years"]["first"], cfg["years"]["last"] + 1))
+    # A second pass holds every site open, so that the average cost of each way of cutting moves only with prices and grids.
+    got, still_open = [], []
+    for name, price in cfg["diesel"].items():
+        y = x if price is None else abatement.Inputs(
+            abatement.changed(reg, {"set": {"diesel_price": {"central": price}}}), policy)
+        got.append([t.assign(at_price=name) for t in abatement.table(work, supply, y, years, least=cfg["least_net"])])
+        still_open.append(abatement.table(work.assign(last_year=9999), supply, y, years, least=cfg["least_net"])[0].assign(at_price=name))
+    all_every, all_steps = (pd.concat(t, ignore_index=True) for t in zip(*got))
+    all_steps.to_parquet(proc / "macc_steps.parquet", index=False)
+    names = config("companies")
+    who = {r.site_id: next(iter(companies.company(r.responsible_emitter, r.site_id, mcfg, names))) for r in sites.itertuples()}
+    abatement.by_way(pd.concat(still_open), pd.Series(who), cfg["least_net"]).to_parquet(proc / "macc_ways.parquet", index=False)
+    every, steps = (t[t.at_price.eq("base") & t.year.isin(cfg["table_years"])].drop(columns="at_price") for t in (all_every, all_steps))
     tests = abatement.tests(work, sites, known, wa, reg, policy, cfg)
     power = pd.DataFrame([{"site_id": k, **{q: v[q] for q in ("supply", "price", "found")},
                            **{f"ef_{y}": abatement.between(v["ef"], y) for y in (2026, 2030, 2035, 2040)}}
                           for k, v in supply.items()])
     out = {"macc_options": every, "macc_steps": abatement.stacked_all(steps), "macc_work": work,
-           "macc_power": power, "macc_tests": tests}
+           "macc_power": power, "macc_tests": tests, "macc_outlook": abatement.outlook(x, years),
+           "macc_company": pd.DataFrame(who.items(), columns=["site_id", "company"])}
     for name, t in out.items():
         t.round(4).to_csv(proc / f"{name}.csv", index=False)
     q = steps[steps.year.eq(cfg["main_year"])]

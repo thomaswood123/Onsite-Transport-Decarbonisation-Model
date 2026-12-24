@@ -1,16 +1,9 @@
 # Settings for the abatement cost of each option at each site.
-years: [2030, 2035, 2040]      # start years worked out
+years: {first: 2026, last: 2050}   # start years worked out, one curve each
+table_years: [2030, 2035, 2040]    # years in the csv files; the parquet files hold them all
+diesel: {base: null, low: 1.55}    # diesel prices the curves are drawn at, A$ a litre; null is the register's price
+least_net: 0.5                     # an option must keep this share of its engine cut after the emissions of its power
 main_year: 2035
-# Machine types that make up each kind of work. Counts come from the vehicle tables.
-counts:
-  pit_haul: [haul_trucks]
-  mine_support: [dozers, excavators, wheel_loaders, graders, drills, water_carts, service_trucks]
-  ug_haul: [ug_trucks, ug_loaders]
-  ug_crew: [ug_support, ug_coal, ug_drills]
-  yard_handling: [forklifts, yard_trucks, wheel_loaders, tractors, straddle_carriers, airport_equipment]
-  trains: [locomotives, passenger_trains]
-  long_freight: [road_trains]
-surface_work: [pit_haul, mine_support]     # shares the wheel loaders in class order
 # Mines whose owners have ruled overhead lines out in public documents.
 no_trolley: [Bengalla Operations, Roy Hill Mine, Isaac Plains Complex]
 open_until: 2070               # last year used for a site with no known end
@@ -26,7 +19,5 @@ tests:
   power_low:    {name: "Power a third cheaper", power: 0.67}
   power_high:   {name: "Power a third dearer", power: 1.33}
 at: [0, 100, 200, 400]         # costs per tonne at which tonnes are added up
-# Thousand litres a year for one machine, used only where a site has fuel for a kind of work and no count.
-litres_each: {pit_haul: 250, mine_support: 100, ug_haul: 250, ug_crew: 20, yard_handling: 20, trains: 1000, long_freight: 100}
 show_ml: 1.0                   # sites on the dashboard burn at least this many ML a year
 show_options_ml: 5.0           # sites whose every option is listed there
