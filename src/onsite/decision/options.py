@@ -3,7 +3,7 @@ draws x groups x years.
 
 Each year some vehicles reach the end of their time in a fleet, and growth adds more. Those purchases
 are split by yearly cost. Each option can only take work it suits, and no more than supply allows, along
-the same S-curve as the haul truck engine. Buyers held back by supply take their next best option. A
+an S-curve. Buyers held back by supply take their next best option. A
 purchase rule can set a floor."""
 from __future__ import annotations
 
@@ -57,7 +57,17 @@ def fill(w: dict, limits: dict) -> dict:
     return {k: v / over for k, v in share.items()}
 
 
-def split(cost: dict, suits: dict, limits: dict, spread: float, floor=0.0) -> dict:
+def at_least(shares: dict, floor) -> dict:
+    """Lift purchases with no tailpipe emissions to a floor. Fixed charging fills the gap, and diesel and
+    hybrids give way in proportion."""
+    clean = sum(shares[k] for k in ("battery", "swap", "hydrogen") if k in shares)
+    gap = np.maximum(0.0, floor - clean)
+    left = 1 - gap / np.maximum(1 - clean, 1e-12)
+    out = {k: v * left if k in ("diesel", "hybrid") else v for k, v in shares.items()}
+    return out | {"battery": shares["battery"] + gap}
+
+
+def split(cost: dict, suits: dict, limits: dict, spread: float) -> dict:
     """Share of purchases by option. suits is the share of the work each option can do. The hardest
     work is hard for every option, so the work is cut into slices with their own list of options."""
     names = [k for k in cost if k != "diesel"]
@@ -71,10 +81,6 @@ def split(cost: dict, suits: dict, limits: dict, spread: float, floor=0.0) -> di
         can = {k: s[i] >= edge[j + 1] - 1e-12 for i, k in enumerate(names)}
         got = fill(weigh(cost, can, spread), limits)
         out = {k: out[k] + width * got[k] for k in names}
-    if np.any(floor):
-        out["battery"] = np.maximum(out["battery"], floor)
-        over = np.maximum(1.0, sum(out.values()))
-        out = {k: v / over for k, v in out.items()}
     return out | {"diesel": 1 - sum(out.values())}
 
 
@@ -99,9 +105,12 @@ def roll(now: np.ndarray, turnover: np.ndarray, size: np.ndarray, shares: dict) 
         stock[k] += v
     out = {k: np.zeros((draws, groups, years)) for k in names}
     out["bought"] = np.zeros((draws, groups, years))
+    out["leaving"] = {k: np.zeros((draws, groups, years)) for k in names}      # sold on or scrapped
     at = np.arange(groups)
     for y in range(years):
         if y:
+            for k in names:
+                out["leaving"][k][..., y] = due[k][..., y]
             stock = {k: stock[k] - due[k][..., y] for k in names}
             kept = sum(stock.values())
             f = np.minimum(1.0, size[..., y] / np.maximum(kept, 1e-12))

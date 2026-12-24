@@ -782,7 +782,7 @@ dash.draw('mine-rows', (n) => {
 });
 
 // ---------- paths to 2050 ----------
-const PLANS = {current: 'Current settings', tax_cap: 'Fuel tax credit cap', carbon: '$88 carbon price', voucher: 'Electric truck vouchers', clean_fuel: '10% renewable diesel mandate', network: 'SERVO highway program', all: 'All five together'};
+const PLANS = {current: 'Current settings', tax_cap: 'Fuel tax credit cap', carbon: '$88 carbon price', voucher: 'Electric truck vouchers', clean_fuel: '10% renewable diesel mandate', network: 'SERVO highway program', all: 'All five together', net_zero: 'Net zero package'};
 const planPick = document.querySelector('#path-run');
 planPick?.addEventListener('change', () => { dash.draw('path-chart'); dash.draw('left-chart'); dash.draw('mix-chart'); });
 dash.draw('path-chart', (n) => {
@@ -875,7 +875,7 @@ dash.draw('group-rows', (n) => {
   const gap = (v) => (v === null || v === undefined ? DASH : Math.abs(v) < 0.005 ? 'Equal' : d3.format('+.0%')(v)), z = (v) => (v < 0.005 ? '<1%' : d3.format('.0%')(v));
   const rows = ok('paths_costs') ? [...dash.data('paths_costs').data].sort((a, b) => a.battery_2035 - b.battery_2035) : [];
   n.replaceChildren(...rows.map((r) => el('tr', {'data-key': `${r.move},${r.band}`}, td(r.name), td(r.cheapest), ...['battery_2035', 'swap_2035', 'hybrid_2035', 'hydrogen_2035', 'battery_2045'].map((k) => td(gap(r[k]), 'n')),
-    td(when(r.cheaper_from ?? 9999), 'n'), td(r.cheaper_from_hard ? when(r.cheaper_from_hard) : DASH, 'n'), td(z(r.lost_share), 'n'))));
+    td(when(r.cheaper_from ?? 9999), 'n'), td(z(r.lost_share), 'n'))));
 });
 dash.draw('site-path', (n) => {
   if (!ok('site_paths', 'sites')) return failed(n, 'site_paths');
@@ -1004,9 +1004,85 @@ dash.draw('curve', (n) => {
   }).on('pointerleave', () => { hide(); if (half) put(half); });
 });
 
+// ---------- reaching net zero ----------
+// Rows of a running total. Each row is {name, from, to, total, note}.
+const steps = (n, rows, label) => {
+  const {svg, show, hide, w} = frame(n), row = 36, h = rows.length * row + 6, f = (v) => (Math.abs(v) < 0.05 ? '0.0' : `${v < 0 ? '\u2212' : '+'}${F.d1(Math.abs(v))}`);
+  const left = Math.min(w * 0.5, widest(svg, rows.map((r) => r.name)) + 14), x = d3.scaleLinear([0, d3.max(rows, (r) => Math.max(r.from, r.to))], [left, w - 52]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', `${label}: ${rows.map((r) => `${r.name} ${r.total ? F.d1(r.to) : f(r.to - r.from)}`).join(', ')}`);
+  svg.append('line').attr('x1', left).attr('x2', left).attr('y1', 0).attr('y2', h).style('stroke', 'var(--cds-chart-axis)');
+  rows.forEach((r, i) => {
+    const y = i * row + 4, a = x(Math.min(r.from, r.to)), b = x(Math.max(r.from, r.to)), up = r.to > r.from;
+    svg.append('text').attr('x', left - 10).attr('y', y + 18).attr('text-anchor', 'end').style('font-weight', r.total ? 'var(--cds-font-weight-medium)' : null).text(r.name)
+      .each(function () { let s = r.name; while (this.getComputedTextLength() > left - 12 && s.length > 4) { s = s.slice(0, -2); this.textContent = `${s}\u2026`; } });
+    svg.append('rect').attr('x', a).attr('width', Math.max(1.5, b - a)).attr('y', y + 3).attr('height', 22).attr('rx', 3).style('fill', r.total ? 'var(--cds-chart-muted)' : up ? dash.colors[1] : dash.colors[0]);
+    svg.append('text').attr('x', b + 6).attr('y', y + 18).style('font-weight', r.total ? 'var(--cds-font-weight-medium)' : null).text(r.total ? F.d1(r.to) : f(r.to - r.from));
+    svg.append('rect').attr('width', w).attr('height', row).attr('y', y - 2).style('fill', 'transparent').on('pointermove', (e) => show(e, r.name, r.total ? `${F.d1(r.to)} Mt` : `${f(r.to - r.from)} Mt, to ${F.d1(r.to)} Mt`, ...(r.note ? [r.note] : []))).on('pointerleave', hide);
+  });
+  if (rows.some((r) => !r.total)) n.append(legend([['Cuts emissions', dash.colors[0]], ...(rows.some((r) => !r.total && r.to > r.from) ? [['Adds emissions', dash.colors[1]]] : [])]));
+};
+dash.draw('nz-change', (n) => {
+  if (!ok('nz_change')) return failed(n, 'nz_change');
+  let at = 0;
+  steps(n, dash.data('nz_change').data.map((r) => { const from = r.kind === 'total' ? 0 : at; at = r.kind === 'total' ? r.mt : at + r.mt; return {name: r.part, from, to: at, total: r.kind === 'total'}; }), 'Change in emissions from 2026 to 2050');
+});
+dash.draw('nz-fixes', (n) => {
+  if (!ok('nz_fixes')) return failed(n, 'nz_fixes');
+  const d = dash.data('nz_fixes').data;
+  steps(n, [...d.map((r, i) => ({name: r.part, from: i ? d[i - 1].mt : 0, to: r.mt, total: !i})), {name: 'Now', from: 0, to: d.at(-1).mt, total: true}], 'Emissions in 2050 as inputs were corrected');
+});
+dash.draw('nz-steps', (n) => {
+  if (!ok('nz_steps')) return failed(n, 'nz_steps');
+  const d = dash.data('nz_steps').data;
+  steps(n, [{name: 'Current settings', from: 0, to: d[0].mt_2050 + d[0].cut_2050, total: true}, ...d.map((r) => ({name: r.name, from: r.mt_2050 + r.cut_2050, to: r.mt_2050}))], 'Emissions in 2050 as each step is added');
+});
+const REASONS = [['long', 'Long trips with no charger on the road'], ['cost', 'Buyers still choose diesel or a hybrid'], ['unsuited', 'No battery machine can do the work yet'], ['site', 'The mine has not converted'], ['old', 'Older vehicles still in use'], ['fixed', 'Generators and pumps']];
+dash.draw('nz-why', (n) => {
+  if (!ok('nz_why')) return failed(n, 'nz_why');
+  const {svg, show, hide, w} = frame(n), all = [...dash.data('nz_why').data].sort((a, b) => b.mt - a.mt), row = 32, ink = (i) => dash.colors[i] ?? 'var(--cds-chart-muted)';
+  const rest = all.slice(12), rows = [...all.slice(0, 12), {name: 'All other work', mt: d3.sum(rest, (r) => r.mt), ...Object.fromEntries(REASONS.map(([k]) => [k, d3.sum(rest, (r) => r[k])]))}];
+  const left = Math.min(w * 0.46, widest(svg, rows.map((r) => r.name)) + 14), h = rows.length * row + 6, x = d3.scaleLinear([0, d3.max(rows, (r) => r.mt)], [left, w - 40]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', `Emissions left in 2050 by kind of work: ${rows.map((r) => `${r.name} ${F.d1(r.mt)}`).join(', ')} Mt`);
+  rows.forEach((r, i) => {
+    const y = i * row + 3; let at = 0;
+    svg.append('text').attr('x', left - 10).attr('y', y + 16).attr('text-anchor', 'end').text(r.name)
+      .each(function () { let s = r.name; while (this.getComputedTextLength() > left - 12 && s.length > 4) { s = s.slice(0, -2); this.textContent = `${s}\u2026`; } });
+    REASONS.forEach(([k], j) => {
+      if (r[k] > 0.005) svg.append('rect').attr('x', x(at)).attr('y', y + 2).attr('height', 20).attr('width', Math.max(1, x(at + r[k]) - x(at) - 2)).attr('rx', 2).style('fill', ink(j));
+      at += r[k];
+    });
+    svg.append('text').attr('class', 'm').attr('x', x(r.mt) + 6).attr('y', y + 16).text(F.d1(r.mt));
+    svg.append('rect').attr('width', w).attr('height', row).attr('y', y - 1).style('fill', 'transparent').on('pointermove', (e) => show(e, `${r.name}: ${F.d1(r.mt)} Mt`, ...REASONS.filter(([k]) => r[k] > 0.05).map(([k, t]) => `${t}: ${F.d1(r[k])}`))).on('pointerleave', hide);
+  });
+  n.append(legend(REASONS.map(([k, t], j) => [`${t}, ${F.d1(d3.sum(all, (r) => r[k]))} Mt`, ink(j)])));
+});
+dash.draw('nz-fuel', (n) => {
+  if (!ok('nz_years')) return failed(n, 'nz_years');
+  const {svg, show, hide, w} = frame(n), h = 300, d = dash.data('nz_years').data, f = Object.fromEntries(dash.data('facts').data.map((r) => [r.key, r.value]));
+  const x = d3.scaleLinear([2026, 2050], [34, w - 14]), y = d3.scaleLinear([0, 13], [h - 28, 10]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', `Renewable diesel needed rises to ${F.d1(d.at(-1).fuel_bl)} billion litres in 2050`);
+  for (const t of [0, 4, 8, 12].slice(0, 3)) {
+    svg.append('line').attr('class', 'grid').attr('x1', 34).attr('x2', w - 14).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', 28).attr('y', y(t) + 4).attr('text-anchor', 'end').text(t);
+  }
+  svg.append('text').attr('class', 'm').attr('x', 28).attr('y', y(12) + 4).attr('text-anchor', 'end').text(12);
+  for (const t of [2030, 2035, 2040, 2045, 2050]) svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 8).attr('text-anchor', 'middle').text(t);
+  for (const [v, t] of [[f.z_supply, 'All clean fuel that could be made here by 2050'], [f.z_ours, 'A third of it']]) {
+    svg.append('line').attr('class', 'ref').attr('x1', 34).attr('x2', w - 14).attr('y1', y(v)).attr('y2', y(v));
+    svg.append('text').attr('class', 'm').attr('x', 40).attr('y', y(v) - 6).text(t);
+  }
+  svg.append('path').attr('d', d3.line((r) => x(r.year), (r) => y(r.fuel_bl))(d)).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 3);
+  svg.append('text').attr('x', w - 14).attr('y', y(d.at(-1).fuel_bl) - 10).attr('text-anchor', 'end').style('font-weight', 'var(--cds-font-weight-medium)').text(`${F.d1(d.at(-1).fuel_bl)} needed`);
+  svg.append('rect').attr('width', w).attr('height', h).style('fill', 'transparent').on('pointermove', (e) => {
+    const r = d[Math.max(0, Math.min(24, Math.round(x.invert(d3.pointer(e)[0])) - 2026))];
+    show(e, String(r.year), `${F.d1(r.fuel_bl)} billion litres`, `Charging: ${F.int(r.twh)} TWh`);
+  }).on('pointerleave', hide);
+});
+
 // ---------- tables ----------
 const table = (name, source, make) => dash.draw(name, (n) => n.replaceChildren(...(ok(source) ? dash.data(source).data.map(make) : [])));
 const td = (text, cls = '') => el('td', {class: cls, text: text ?? DASH});
+table('nz-step-rows', 'nz_steps', (r) => el('tr', {'data-key': r.step}, td(r.name, 'ot-wide'), td(r.why, 'ot-wide'), td(F.int(r.cut_total), 'n'), td(`${r.cost_bn < 0 ? '-' : ''}${F.int(Math.abs(r.cost_bn))}`, 'n'), td(num(r.fuel_without, F.d1), 'n')));
 table('state-rows', 'types_state', (r) => el('tr', {'data-key': r.type}, td(r.type_name), ...['WA', 'QLD', 'NSW', 'VIC', 'SA', 'NT', 'TAS'].map((s) => td(num(r[s]), 'n'))));
 table('trial-rows', 'trials', (r) => el('tr', {'data-key': `${enc(r.facility)},${enc(r.type)}`}, td(r.facility), td(r.name), td(F.int(r.published), 'n'), td(F.int(r.central), 'n'), td(F.int(r.low), 'n'), td(F.int(r.high), 'n'), td(F.pct(r.ratio), 'n'), td(r.test)));
 table('road-rows', 'road_wide', (r) => el('tr', {'data-key': r.type}, td(r.name), ...[2026, 2031, 2036, 2041, 2046, 2051].map((y) => td(num(r[`y${y}`]), 'n'))));
@@ -1023,18 +1099,18 @@ table('archetype-rows', 'archetypes', (r) => el('tr', {'data-key': r.archetype},
 table('move-rows', 'moves', (r) => el('tr', {'data-key': r.move}, td(r.name), td(r.archetype_name), td(F.int(r.vehicles), 'n'), td(F.int(r.km_day), 'n'), td(`${F.int(r.km_low)} to ${F.int(r.km_high)}`, 'n'), td(r.km_basis),
   td(r.weight_t < 10 ? F.d1(r.weight_t) : F.int(r.weight_t), 'n'), td(F.int(r.days), 'n'), td(r.litres_day < 10 ? F.d1(r.litres_day) : F.int(r.litres_day), 'n'), td(F.int(r.fuel_ml), 'n')));
 table('status-rows', 'input_status', (r) => el('tr', {'data-key': r.status}, td(r.status), td(r.meaning), td(F.int(r.inputs), 'n'), td(F.int(r.high), 'n')));
-const inputFilter = document.querySelector('#input-filter');
+const inputFilter = document.querySelector('#input-filter'), kindFilter = document.querySelector('#kind-filter');
 const cited = (name, value, url) => {
   const c = el('td'); if (!name) { c.textContent = DASH; return c; }
   c.append(url ? el('a', {href: url, target: '_blank', rel: 'noopener', text: name}) : name); if (value) c.append(el('small', {text: value})); return c;
 };
 dash.draw('input-rows', (n) => {
   const rank = {High: 0, Medium: 1, Low: 2};
-  const rows = ok('input_register') ? dash.data('input_register').data.filter((r) => !inputFilter.value || r.status === inputFilter.value) : [];
+  const rows = ok('input_register') ? dash.data('input_register').data.filter((r) => (!inputFilter.value || r.status === inputFilter.value) && (!kindFilter.value || r.kind === kindFilter.value)) : [];
   n.replaceChildren(...[...rows].sort((a, b) => rank[a.effect] - rank[b.effect]).map((r) => el('tr', {'data-key': r.id}, td(r.input), td(r.used),
-    cited(r.source_1, r.value_1, r.url_1), cited(r.source_2, r.value_2, r.url_2), td(r.status), td(r.effect), td(r.note ?? '', 'ot-wide'))));
+    cited(r.source_1, r.value_1, r.url_1), cited(r.source_2, r.value_2, r.url_2), td(r.kind), td(r.status), td(r.effect), td(r.note ?? '', 'ot-wide'))));
 });
-inputFilter?.addEventListener('change', () => dash.draw('input-rows'));
+[inputFilter, kindFilter].forEach((f) => f?.addEventListener('change', () => dash.draw('input-rows')));
 table('scheme-rows', 'source_use', (r) => el('tr', {'data-key': r.source}, td(r.source), td(F.int(r.sets), 'n'), td(F.int(r.checks), 'n')));
 
 let sort = {key: 'rank', up: true}, limit = 50;

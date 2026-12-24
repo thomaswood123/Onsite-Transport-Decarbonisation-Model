@@ -20,9 +20,55 @@ tests:
   long:           {name: "Three times the days lost, so 60 at a mine", days_times: 3}
   no_lost:        {name: No output lost while switching, lost: none}
   lost_profit:    {name: Lost profit counted instead of lost revenue, lost: profit}
+  dear_diesel:    {name: "Diesel at $2.50 a litre, not $1.85", set: {diesel_price: {low: 2.2, central: 2.5, high: 2.8}}}
+  chargers:       {name: Highway chargers wherever trucks need them, servo: own}
   coal_slow:      {name: Coal follows the official emissions projections, coal: slow}
   coal_fast:      {name: Coal follows Treasury's net zero modelling, coal: fast}
   coal_steady:    {name: No coal mine or coal power station shuts, coal: steady}
+# A package that reaches net zero. Each step adds to the one before. "standards" is the least share of new
+# vehicles with no tailpipe emissions, up to the share of work a battery can do.
+net_zero:
+  - key: credits
+    name: Fuel tax credits end by 2035, except on farms
+    why: Diesel at mines costs 54 cents a litre more, so electric trucks pay back sooner.
+    credit_end: {from: 2028, to: 2035, except: [farm_machines, farm_trucks]}
+  - key: light
+    name: All new cars, utes, vans and buses electric by 2035
+    why: Utes are the second largest source and last about 12 years, so sales must change by the mid 2030s.
+    standards: {cars: {2030: 0.5, 2035: 1.0}, utes: {2030: 0.3, 2035: 1.0}, couriers: {2030: 0.4, 2035: 1.0}, minibuses: {2030: 0.2, 2035: 1.0}, buses: {2030: 0.7, 2035: 1.0}}
+  - key: trucks
+    name: Truck sales standard of 90% in 2040, with highway charging
+    why: Long trips stay on diesel unless there is a charger on the road and a rule on the truck.
+    standards: {long_freight: {2028: 0.05, 2032: 0.35, 2040: 0.9, 2045: 1.0}, country_stores: {2028: 0.05, 2032: 0.35, 2040: 0.9, 2045: 1.0}, city_stores: {2028: 0.1, 2032: 0.5, 2040: 1.0}, local_freight: {2028: 0.1, 2032: 0.5, 2040: 1.0}, own_goods: {2028: 0.1, 2032: 0.5, 2040: 1.0}, waste: {2028: 0.1, 2032: 0.5, 2040: 1.0}, farm_trucks: {2030: 0.05, 2035: 0.4, 2045: 1.0}}
+    servo: own
+  - key: mines
+    name: Large mines convert by 2040 and new mines start electric
+    why: A mine changes as a whole site. A date, and help with site works, stops it waiting.
+    mine_rule: {convert_by: 2040, new_mines: 2032}
+    works_paid: 0.3
+  - key: machines
+    name: Sales standards for off-road machines and trains
+    why: Loaders, dozers, excavators, tractors and trains have no rule today.
+    standards: {mine_support: {2032: 0.2, 2040: 1.0}, pit_haul: {2032: 0.2, 2040: 1.0}, ug_haul: {2030: 0.3, 2038: 1.0}, ug_crew: {2030: 0.5, 2036: 1.0}, construction: {2030: 0.1, 2040: 1.0}, yard_handling: {2028: 0.6, 2032: 1.0}, farm_machines: {2032: 0.05, 2045: 1.0}, trains: {2032: 0.1, 2042: 1.0}}
+  - key: fixed
+    name: Generators and pumps move to grid power, solar and batteries
+    why: These burn diesel in place, so they need no vehicle battery.
+    fixed_electric: {2027: 0.0, 2045: 0.9}
+  - key: clean_fuel
+    name: Renewable diesel replaces all diesel that is left by 2050
+    why: Some farm, mine, rail and long distance work has no battery option in this model.
+    mandate: {path: {2027: 0.0, 2030: 0.03, 2035: 0.12, 2040: 0.35, 2045: 0.70, 2050: 1.0}}
+# The same package with renewable diesel held back until electric options have run their course.
+fuel_late: {path: {2039: 0.0, 2050: 1.0}}
+# The inputs used until December 2026, put back one after another to show what each correction did.
+was:
+  - {key: age, name: Old trucks drive far less than new ones, set: {truck_distance: {sold_on: []}}}
+  - key: truck_price
+    name: Truck prices from CSIRO, AEMO and university work
+    set: {vehicle_costs: {long_freight: {extra: [0.55, 0.87, 1.1], fall: 0.06, ramp: 16}, country_stores: {extra: [0.55, 0.87, 1.1], fall: 0.06, ramp: 16}, city_stores: {extra: [0.55, 0.8, 1.0], fall: 0.06, ramp: 12}, local_freight: {extra: [0.35, 0.62, 0.85], fall: 0.06, ramp: 14}, waste: {extra: [0.4, 0.6, 0.85], fall: 0.06, ramp: 14}, farm_trucks: {extra: [0.35, 0.62, 0.85], fall: 0.06, ramp: 16}, own_goods: {extra: [0.35, 0.62, 0.85], fall: 0.06, ramp: 14}}}
+  - {key: mine_price, name: Haul truck price from Fortescue and Liebherr's contract, set: {haul_truck_price_battery: {low: 8.5, central: 10.5, high: 12.5}}}
+  - {key: rules, name: The efficiency standard for cars and utes counted, set: {purchase_rules: {cars: {2026: 0.0}, utes: {2026: 0.0}, couriers: {2026: 0.0}, minibuses: {2026: 0.0}}}}
+  - {key: choice, name: Buyers agree more as the market matures, set: {choice: {spread_later: 0.08}}}
 # SERVO scenarios that set the electric share of trips beyond 100 km of base: low, central, high.
 servo:
   current: ["plug|market|delivery|low", "plug|market|delivery|central", "plug|market|delivery|high"]

@@ -9,6 +9,7 @@ import pandas as pd
 
 from onsite.decision import site as whole
 from onsite.energy.fingerprint import OFFROAD
+from onsite.policy import settings
 
 # Drawn inputs: label, assumption, key. The rest are drawn mine by mine.
 SHARED = {
@@ -192,7 +193,9 @@ def settle(m: pd.DataFrame, u: dict | None, register: dict, share: dict, cfg: di
     x["profit"] = m.mineral.map(lost["profit"]).to_numpy()[None]
     x["works"] = con["works_fixed"] + con["works_per_ml"] * m.diesel_ml.to_numpy()[None]
     x |= {"days": lost["site_days"], "swap": register["battery_swap"]["value"], "con": con,
-          "hybrid": hyb | hyb["large_haul"], "hydrogen": register["hydrogen"]["value"]}
+          "hybrid": hyb | hyb["large_haul"], "hydrogen": register["hydrogen"]["value"],
+          "renewable": register["renewable_diesel"]["value"]["price"],
+          "social_rate": register["social_rate"]["value"], "replaced": ~m.mineral.eq("coal").to_numpy()}
     rng, n = np.random.default_rng(17), len(x["last_year"])
     x["drawn"] = u
     for name in HIDDEN:
@@ -230,9 +233,10 @@ def prices(m: pd.DataFrame, x: dict, run: dict, policy: dict, cfg: dict, support
     market = np.minimum(x["carbon_cap"], x["carbon_start"] * (1 + x["growth"]) ** (long - 2026.0))
     market = np.where(long >= (run["from"] if run.get("carbon_at_cap") else 9999), x["carbon_cap"], market)
     lit, rate = wide(x["litres"]) / 1e6, wide(x["rate"])
-    credit = policy["credit"]["off_road"] * (long[None] < cap_from[:, None])
-    burn = lit[..., None] * (wide(x["diesel_price"])[..., None] - credit[None]
-                             + x["t_per_litre"] * np.broadcast_to(market, (shape[0], LONG))[:, None])
+    credit = policy["credit"]["off_road"] * (long[None] < cap_from[:, None]) * settings.credit_kept(run, long)
+    mix, diesel = settings.blend(run, long), wide(x["diesel_price"])[..., None]
+    burn = lit[..., None] * (diesel - credit[None] + mix * np.maximum(0, x["renewable"] - diesel)
+                             + (1 - mix) * x["t_per_litre"] * np.broadcast_to(market, (shape[0], LONG))[:, None])
     upkeep = lit * 1e6 / x["litres_per_hour"] * x["per_hour"] / 1e6
     h, w, g, con = x["hybrid"], x["swap"], x["hydrogen"], x["con"]
     kwh, power = lit * wide(x["kwh_per_litre"]), wide(x["power"]) / 1000
@@ -283,12 +287,13 @@ def prices(m: pd.DataFrame, x: dict, run: dict, policy: dict, cfg: dict, support
                                upkeep + lit * g["kg_per_litre"] * gas], -1),
             "e_price": np.stack([n1[..., None] * batt, n2 * dear, cell], 2) * pay[..., None, None],
             "e_charger": np.stack([n1 * charger, n2 * charger * w["station"], con["hydrogen_station"] * charger], -1),
-            "works": wide(x["works_range"] * x["works"]),
+            "works": wide(x["works_range"] * x["works"]) * (1 - run.get("works_paid", 0.0)),
             "day": wide(x["lost_range"] * x["day_value"] * fee) / 1000,
             "days": np.array([x["days"][k] for k in whole.OPTIONS], float),
             "support": support(run, x["drawn"]) if support else np.zeros((1, len(m), LONG)),
             "forced": plan, "plan_share": share, "window": window.astype(float), "cut": cut,
-            "lit": lit, "kwh": wide(x["kwh_per_litre"])}
+            "lit": lit, "kwh": wide(x["kwh_per_litre"]), "upkeep": upkeep, "diesel_net": diesel[..., 0]
+            - policy["credit"]["off_road"], "hybrid_run": upkeep + h["plug"] * kwh * (power + wear) + small}
 
 
 def simulate(m: pd.DataFrame, x: dict, run: dict, policy: dict, cfg: dict,
@@ -300,18 +305,21 @@ def simulate(m: pd.DataFrame, x: dict, run: dict, policy: dict, cfg: dict,
              "hybrid_from", "e_run", "e_price", "e_charger", "works", "day", "days", "support", "forced",
              "plan_share", "window")
     show = cfg["end"] - cfg["start"] + 1
+    rule = run.get("mine_rule", {})
     if any(z[k].shape[-1] != LONG for k in ("r_d", "r_h", "a_h", "e_price", "support")):
         raise ValueError("every yearly input must cover the same long span")    # compiled code does not check
     start, which, best, parts, bear, stock, fresh, fresh_h, bear_year = whole.solve(
         *(z[k] for k in names), con["hold"], con["hold_cost"], con["resale"], con["spread"], x["life"],
         con["charger_life"], con["support_life"], con["new_mine"]["works"], con["new_mine"]["years"],
-        con["wait"], show)
+        con["wait"], rule.get("convert_by", cfg["start"] - 1) - cfg["start"], con["grace"],
+        rule.get("new_mines", 9999) - cfg["start"], show)
     out = {k: stock[:, :, i] for i, k in enumerate(("diesel", "battery", "swap", "hydrogen", "hybrid"))}
     out["electric"] = out["battery"] + out["swap"]
     out["work"] = out["electric"] + out["diesel"] + out["hybrid"] + out["hydrogen"]
     lit, cut, plug = z["lit"][..., None], z["cut"][..., None], x["hybrid"]["plug"]
     out["burn"] = out["diesel"] + out["hybrid"] * (1 - cut)
     out["diesel_ml"] = out["burn"] * lit
+    out["hybrid_ml"] = out["hybrid"] * cut * lit
     out["power_gwh"] = (out["electric"] + plug * out["hybrid"]) * lit * z["kwh"][..., None]
     size = z["trucks"]
     out["new_electric"], out["new_hybrid"] = fresh * size[..., None], fresh_h * size[..., None]
@@ -319,6 +327,10 @@ def simulate(m: pd.DataFrame, x: dict, run: dict, policy: dict, cfg: dict,
     out["new_work"] = size[..., None] * (out["work"] <= 0)
     out["new_ml"] = (left + out["new_hybrid"] * (1 - cut)) * lit
     out["new_gwh"] = (out["new_electric"] + plug * out["new_hybrid"]) * lit * z["kwh"][..., None]
+    keep = x["replaced"][None, :, None]
+    out["hybrid_ml"] = out["hybrid_ml"] + out["new_hybrid"] * cut * lit * keep
+    out["all_diesel_ml"] = (out["work"] + out["new_work"] * keep) * lit
+    out["electric_ml"] = (out["electric"] + out["new_electric"] * keep) * lit
     done = start >= 0
     years = np.arange(show)
     out["converted"] = np.where(done[..., None], np.clip((years - start[..., None] + 1) / z["window"][None, :, None],
@@ -338,8 +350,41 @@ def simulate(m: pd.DataFrame, x: dict, run: dict, policy: dict, cfg: dict,
     out["due"] = np.broadcast_to(z["due"][..., :show], out["work"].shape) * size[..., None] * (out["work"] > 0)
     late = cfg["start"] + years >= (np.where(m.over_cap, run.get("from", 9999), 9999) if run.get(
         "mining_credit_cap_m") else np.full(len(m), 9999))[:, None]
-    out["credits_m"] = out["diesel_ml"] * policy["credit"]["off_road"] * ~late[None]
+    out["credits_m"] = out["diesel_ml"] * policy["credit"]["off_road"] * ~late[None] \
+        * settings.credit_kept(run, cfg["start"] + years)
+    # Public share of site works, and the whole cost to the economy by year, A$ million. Taxes are left out.
+    share = run.get("works_paid", 0.0)
+    once = np.where(hit & done[..., None], (z["works"] / max(1 - share, 1e-9))[..., None], 0.0)
+    out["works_paid_m"] = once * share
+    out["cost_m"] = resources(out, z, x, once, cfg)
     return out
+
+
+def resources(o: dict, z: dict, x: dict, works: np.ndarray, cfg: dict) -> np.ndarray:
+    """Yearly cost of haulage to the economy: trucks and chargers spread over their lives, energy without
+    excise, upkeep, site works and lost output. New mines are included, as diesel, hybrid or battery."""
+    years, r = np.arange(o["work"].shape[-1]), x["social_rate"]
+
+    def spread(n):
+        return r / (1 - (1 + r) ** -n)
+    life, con, own = x["life"], x["con"], z["rate"] / (1 - (1 + z["rate"]) ** -x["life"])
+    capital = {"diesel": (z["a_d"] / own)[..., None], "hybrid": z["a_h"][..., years] / own[..., None]}
+    capital |= {k: z["e_price"][:, :, i][..., years] / own[..., None] for i, k in enumerate(whole.OPTIONS)}
+    lit, up = z["lit"][..., None], z["upkeep"][..., None]
+    fuel = lit * z["diesel_net"][..., None]
+    run = {"diesel": fuel + up, "hybrid": fuel * (1 - z["cut"][..., None]) + z["hybrid_run"][..., None]}
+    run |= {k: z["e_run"][:, :, i][..., None] for i, k in enumerate(whole.OPTIONS)}
+    charge = {k: z["e_charger"][:, :, i][..., None] * spread(con["charger_life"])
+              for i, k in enumerate(whole.OPTIONS)}
+    fresh = {"battery": o["new_electric"], "hybrid": o["new_hybrid"]}
+    fresh["diesel"] = o["new_work"] - fresh["battery"] - fresh["hybrid"]
+    keep = x["replaced"][None, :, None]
+    total = 0.0
+    for k in ("diesel", "hybrid", *whole.OPTIONS):
+        n = o[k] + fresh.get(k, 0.0) * keep
+        total = total + n * (capital[k] * spread(life) + run[k] + charge.get(k, 0.0))
+    works = works.cumsum(-1) * (o["work"] > 0) * spread(con["new_mine"]["years"])
+    return total + works + o["lost_m"]
 
 
 def national(o: dict, k: str = "electric") -> np.ndarray:

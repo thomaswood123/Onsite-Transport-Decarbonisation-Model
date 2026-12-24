@@ -210,13 +210,14 @@
   date: 2026-12-22
 - id: OT-021
   name: haul_truck_price_battery
-  value: {low: 8.5, central: 10.5, high: 12.5}
+  value: {low: 8.0, central: 9.3, high: 11.8}
   helps_battery: low
   unit: A$ million, 240 t class with first battery, 2026 dollars
   source: >
-    ITK estimates US$6 to 8m, and a premium of about A$3m over diesel. Trade guide US$5 to 8m.
-    ITK works out US$7.8m a truck from Fortescue's order, which also covers other machines. Chinese
-    trucks are put at US$3 to 4.5m. The authors call these guesses.
+    Liebherr and Fortescue releases, September 2024: US$2.8 billion for 360 battery trucks, 55 electric
+    excavators and 60 battery dozers, power systems included. With excavators at US$8m and dozers at US$3m
+    (judgement) a truck is US$6.1m, or A$9.3m. The high end puts the whole order on the trucks. Replaces
+    A$10.5m from a consultant who called it a guess.
   confidence: low
   owner: Claude
   date: 2026-12-22
@@ -361,21 +362,25 @@
   name: choice
   value:
     spread: 0.08
+    spread_later: 0.04
     rollout_years: {low: 4, central: 10, high: 16}
     min_years_left: 7
     early_share: 0.10
   helps_battery: low
   unit: >
-    share of diesel cost that splits buyers; years on sale before battery trucks can take every
+    share of diesel cost that splits buyers in 2026 and from 2045; years on sale before battery trucks can take every
     purchase, along an S-curve; years of mine life needed; share of fleet that can be replaced early
   source: >
     Grattan (2026) uses an S-curve of about 16 years for mines. Four years was this model's first
-    judgement. The middle is used. The other three values are judgement.
+    judgement. The middle is used. The later spread is set so that electric sales of the hardest working
+    trucks near base in 2050 sit in CSIRO's long run range for trucks, 80 to 98% (2026 projections for
+    AEMO). The other three values are judgement.
   confidence: low
   owner: Claude
   date: 2026-12-22
 - id: OT-035
   name: road_truck_price
+  used: false       # from the retired test cases; kept for reference
   value:
     diesel: 0.265
     premium: {low: 0.12, central: 0.20, high: 0.23}
@@ -390,6 +395,7 @@
   date: 2026-12-22
 - id: OT-036
   name: road_truck_running
+  used: false       # from the retired test cases; kept for reference
   value:
     kwh_per_km: {low: 1.3, central: 1.6, high: 1.8}
     maintenance_per_km: 0.36
@@ -425,14 +431,14 @@
     yard_handling:  {price: 60, extra: [0.00, 0.15, 0.30], fall: 0.05, on_sale: 2010, suits: [0.85, 0.95], kwh: 3.0, upkeep: 0.05, saving: 0.35, charger: 6, power: depot, turnover: 12, pay: 7, now: 0.40, credit: off_road, ramp: 12, buyer: transport}
     ug_crew:        {price: 120, extra: [0.25, 0.40, 0.70], fall: 0.05, on_sale: 2024, suits: [0.60, 0.95], kwh: 2.8, upkeep: 0.10, saving: 0.30, charger: 20, power: site, turnover: 7, pay: 7, now: 0.01, credit: off_road, ramp: 12, buyer: contractor}
     trains:         {price: 4500, extra: [0.35, 0.50, 0.80], fall: 0.04, on_sale: 2030, suits: [0.20, 0.60], kwh: 4.0, upkeep: 0.05, saving: 0.25, charger: 800, power: site, turnover: 28, pay: 20, now: 0.0, credit: off_road, ramp: 16, buyer: major}
-    long_freight:   {price: 265, extra: [0.55, 0.87, 1.10], fall: 0.06, on_sale: 2025, suits: [0.30, 0.85], kwh: 3.0, upkeep: 0.09, saving: 0.30, charger: 150, power: road, turnover: 20, pay: 7, now: 0.001, credit: on_road, ramp: 16, buyer: transport}
-    country_stores: {price: 265, extra: [0.55, 0.87, 1.10], fall: 0.06, on_sale: 2025, suits: [0.05, 0.60], kwh: 3.0, upkeep: 0.15, saving: 0.30, charger: 200, power: road, turnover: 8, pay: 7, now: 0.0, credit: on_road, ramp: 16, buyer: transport}
-    city_stores:    {price: 265, extra: [0.55, 0.80, 1.00], fall: 0.06, on_sale: 2025, suits: [0.80, 0.98], kwh: 3.0, upkeep: 0.13, saving: 0.30, charger: 150, power: depot, turnover: 8, pay: 7, now: 0.01, credit: on_road, ramp: 12, buyer: transport}
-    local_freight:  {price: 120, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 22, pay: 7, now: 0.004, credit: on_road, ramp: 14, buyer: transport}
-    waste:          {price: 450, extra: [0.40, 0.60, 0.85], fall: 0.06, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.6, upkeep: 0.07, saving: 0.35, charger: 60, power: depot, turnover: 12, pay: 8, now: 0.005, credit: on_road, ramp: 14, buyer: transport}
+    long_freight:   {price: 265, extra: [0.40, 0.60, 1.00], fall: 0.08, on_sale: 2025, suits: [0.30, 0.85], kwh: 3.0, upkeep: 0.09, saving: 0.30, charger: 150, power: road, turnover: 20, pay: 7, now: 0.001, credit: on_road, ramp: 13, buyer: transport}
+    country_stores: {price: 265, extra: [0.40, 0.60, 1.00], fall: 0.08, on_sale: 2025, suits: [0.05, 0.60], kwh: 3.0, upkeep: 0.15, saving: 0.30, charger: 200, power: road, turnover: 8, pay: 7, now: 0.0, credit: on_road, ramp: 13, buyer: transport}
+    city_stores:    {price: 265, extra: [0.40, 0.55, 0.90], fall: 0.08, on_sale: 2025, suits: [0.80, 0.98], kwh: 3.0, upkeep: 0.13, saving: 0.30, charger: 150, power: depot, turnover: 8, pay: 7, now: 0.01, credit: on_road, ramp: 10, buyer: transport}
+    local_freight:  {price: 120, extra: [0.25, 0.40, 0.75], fall: 0.10, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 22, pay: 7, now: 0.004, credit: on_road, ramp: 12, buyer: transport}
+    waste:          {price: 450, extra: [0.25, 0.45, 0.75], fall: 0.10, on_sale: 2024, suits: [0.65, 0.95], kwh: 2.6, upkeep: 0.07, saving: 0.35, charger: 60, power: depot, turnover: 12, pay: 8, now: 0.005, credit: on_road, ramp: 12, buyer: transport}
     buses:          {price: 600, extra: [0.14, 0.30, 0.50], fall: 0.05, on_sale: 2022, suits: [0.70, 0.95], kwh: 3.5, upkeep: 0.05, saving: 0.30, charger: 80, power: depot, turnover: 20, pay: 15, now: 0.03, credit: on_road, ramp: 10, buyer: major}
-    farm_trucks:    {price: 130, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2025, suits: [0.20, 0.70], kwh: 2.9, upkeep: 0.03, saving: 0.35, charger: 30, power: farm, turnover: 28, pay: 10, now: 0.0, credit: on_road, ramp: 16, buyer: transport}
-    own_goods:      {price: 120, extra: [0.35, 0.62, 0.85], fall: 0.06, on_sale: 2024, suits: [0.60, 0.92], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 23, pay: 7, now: 0.002, credit: on_road, ramp: 14, buyer: transport}
+    farm_trucks:    {price: 130, extra: [0.25, 0.40, 0.75], fall: 0.10, on_sale: 2025, suits: [0.20, 0.70], kwh: 2.9, upkeep: 0.03, saving: 0.35, charger: 30, power: farm, turnover: 28, pay: 10, now: 0.0, credit: on_road, ramp: 14, buyer: transport}
+    own_goods:      {price: 120, extra: [0.25, 0.40, 0.75], fall: 0.10, on_sale: 2024, suits: [0.60, 0.92], kwh: 2.8, upkeep: 0.05, saving: 0.35, charger: 25, power: depot, turnover: 23, pay: 7, now: 0.002, credit: on_road, ramp: 12, buyer: transport}
     utes:           {price: 58, extra: [0.05, 0.15, 0.35], fall: 0.08, on_sale: 2025, suits: [0.35, 0.92], kwh: 2.0, upkeep: 0.03, saving: 0.40, charger: 2, power: light, turnover: 12, pay: 5, now: 0.01, credit: none, ramp: 12, buyer: transport}
     couriers:       {price: 60, extra: [0.05, 0.15, 0.30], fall: 0.08, on_sale: 2023, suits: [0.80, 0.98], kwh: 2.0, upkeep: 0.05, saving: 0.40, charger: 4, power: depot, turnover: 8, pay: 5, now: 0.04, credit: none, ramp: 10, buyer: transport}
     cars:           {price: 45, extra: [0.00, 0.10, 0.25], fall: 0.08, on_sale: 2022, suits: [0.75, 0.97], kwh: 1.8, upkeep: 0.03, saving: 0.40, charger: 2, power: light, turnover: 6, pay: 5, now: 0.05, credit: none, ramp: 14, buyer: transport}
@@ -440,13 +446,17 @@
   helps_battery: low
   unit: see the notes above
   source: >
-    Extra price. Grattan (2026), $74,000 for a rigid truck and $230,000 for an articulated truck in
-    2027. EVSE, 50 to 100% for heavy rigids. Bus Industry Confederation, $840,000 against $735,000;
+    Extra price, trucks. Electric articulated truck about $398,000 and rigid $142,000 (Australian heavy
+    vehicle study, arXiv 2610.41042, worked back from its subsidy rates). Deepway quote, $370,000 against
+    $250,000. Rigid trucks $33,000 dearer now and level by 2040 (industry study by Deloitte on CSIRO and
+    AEMO prices). High end, the IEA's two to three times outside China. The think tank figures used
+    before, 62% and 87%, are now inside the range and not the middle. Ramp, one in four trucks sold in China in 2025 was electric (IEA).
+    EVSE, 50 to 100% for heavy rigids. Bus Industry Confederation, $840,000 against $735,000;
     iMOVE, 36 to 39%. TYG Finance, 40 to 70% for tractors and $385,000 against $280,000 for a 20 t
     excavator; Volvo L120 loader, 30 to 45%. Market report, 20 to 40% for underground loaders. Trade
     press, $3.5 to 4.5 million against $2.5 to 3.0 million for a locomotive. KGM Musso ute, about
     $5,000. Fleet already electric. IndexBox, 35 to 50% of forklift sales. AEMO, 2.9% of cars in
-    2026. Turnover. Grattan method note, mean life of 23.7 years for rigid and 21.5 for articulated trucks. Prices for large mine machines, suited
+    2026. Turnover of trucks is in OT-046. Prices for large mine machines, suited
     share, upkeep, charger cost and ramp years are judgement.
   confidence: low
   owner: Claude
@@ -497,12 +507,11 @@
   date: 2026-12-23
 - id: OT-041
   name: transition_extras
-  value: {ventilation_per_litre: 0.30, petrol: 1.75, spare_battery_vehicles: 0.03, load_factor: 0.40, bus_purchase_rule: {2026: 0.45, 2035: 0.70}}
-  unit: A$ of ventilation saved per litre taken out underground; A$ per litre of petrol without GST; share; average to peak charging; least electric share of bus purchases
+  value: {ventilation_per_litre: 0.30, petrol: 1.75, spare_battery_vehicles: 0.03, load_factor: 0.40, excise: 0.537}
+  unit: A$ of ventilation saved per litre taken out underground; A$ per litre of petrol without GST; share; average to peak charging; fuel excise, A$ a litre
   source: >
     Ventilation. Studies give 40 to 58% lower ventilation energy; the value per litre is judgement.
-    Buses. NSW and Victoria buy only zero emission public buses since July 2025; about 46% of all bus
-    deliveries in April and May 2026 were electric. Others are judgement.
+    Others are judgement.
   confidence: low
   owner: Claude
   date: 2026-12-23
@@ -638,19 +647,29 @@
   name: truck_distance
   # near: share of kilometres within 100 km of base. far_km: yearly distance of a truck working beyond
   # that, against one near base. use: yearly distance of light, middle and heavy users against the mean,
-  # a third of trucks each. price: added price of the battery version by band.
+  # a third of trucks each. sold_on: fleets where a truck starts with the hardest working third and is then
+  # sold on, with yearly distance and years spent in each third from lightest to hardest. whole_life: years
+  # over which its price is spread in the cost to the economy. suits_far: share of long trips a battery can
+  # do in 2026 and 2045, used only where long trips are decided here and not by SERVO.
+  # price: added price of the battery version by band.
   value:
     near: {rigid: 0.705, articulated: 0.247, waste: 0.95, city_stores: 1.0, country_stores: 0.0}
     far_km: {rigid: 1.8, articulated: 2.2}
     use: [0.35, 0.85, 1.80]
+    use_sold_on: [0.12, 0.53, 2.35]
+    years_sold_on: [18, 9, 9]
+    whole_life: 27
+    sold_on: [long_freight, local_freight, own_goods, farm_trucks]
     price: {near: 0.85, far: 1.10}
     suits: {rigid: [0.80, 0.98], articulated: [0.70, 0.95]}
+    suits_far: {rigid: [0.30, 0.90], articulated: [0.15, 0.85]}
     types: {long_freight: articulated, country_stores: articulated, city_stores: articulated, local_freight: rigid, waste: rigid, farm_trucks: rigid, own_goods: rigid}
   unit: see the notes above
   source: >
-    Near base. ABS vehicle use survey 2019-20, table 27, as set out in Grattan's method note (table 2.4).
-    Average distance by band, spread between users and price by band are judgement. Work beyond 100 km
-    takes its electric share from SERVO.
+    Near base. ABS Survey of Motor Vehicle Use 2019-20, table 27. Sold on. Austroads report AP-R637-21
+    (2021): the oldest half of trucks does 11.5% of the kilometres, trucks over about 21 years old do 4%,
+    and the average age is 14.8 years. These settings give 13%, 4% and 15 years. Distance by band, price by
+    band and suited long trips are judgement. Work beyond 100 km takes its electric share from SERVO.
   confidence: low
   owner: Claude
   date: 2026-12-23
@@ -665,7 +684,8 @@
   # truck's price written off and site works for each truck, A$ thousand.
   # charger_life and support_life: years chargers last, and years to renew all support machines onto batteries
   # once a site has converted. plan_window: years for a planned conversion. wait: years
-  # past 2050 a mine may put off converting. new_mine: share of site works a new
+  # past 2050 a mine may put off converting. grace: a mine with fewer years than this left after a
+  # conversion deadline is let off. new_mine: share of site works a new
   # mine still pays, and years it looks ahead. hydrogen_later: years after other hydrogen trucks that haul
   # trucks go on sale. hydrogen_station: cost of fuelling equipment against a charger.
   value:
@@ -681,6 +701,7 @@
     support_life: 12
     plan_window: 3
     wait: 10
+    grace: 4
     new_mine: {works: 0.5, years: 25}
     hydrogen_later: 5
     hydrogen_station: 0.5
@@ -695,3 +716,64 @@
   confidence: low
   owner: Claude
   date: 2026-12-23
+- id: OT-048
+  name: purchase_rules
+  # least share of new vehicles with no tailpipe emissions under rules already in force
+  value:
+    buses: {2026: 0.45, 2035: 0.70}
+    cars: {2026: 0.20, 2029: 0.40}
+    utes: {2026: 0.03, 2029: 0.20}
+    couriers: {2026: 0.05, 2029: 0.20}
+    minibuses: {2026: 0.03, 2029: 0.10}
+  unit: share of purchases, straight line between years and flat after the last
+  source: >
+    Buses. NSW and Victoria buy only zero emission public buses since July 2025. Cars, utes and vans. The
+    New Vehicle Efficiency Standard covers cars and light commercials but not trucks (CSIRO for AEMO,
+    2026). It cuts average emissions of new light commercials by about half and new cars by about 60%
+    between 2025 and 2029. Hybrids and better engines can do part of that, so the electric share is
+    judgement. Electric cars were about 26% of new car sales in the first half of 2026 (DCCEEW). No target is set
+    after 2029, so the share is held.
+  confidence: low
+  owner: Claude
+  date: 2026-12-24
+- id: OT-049
+  name: social_rate
+  value: 0.07
+  unit: yearly real rate used to spread capital in the cost to the economy
+  source: Office of Impact Analysis, central rate for government cost benefit analysis
+  confidence: high
+  owner: Claude
+  date: 2026-12-24
+- id: OT-050
+  name: clean_fuel_supply
+  # billion litres a year by 2050. all: every low carbon liquid fuel. now_feedstock: from crops and wastes
+  # already produced. other_users: jet fuel and other uses that compete for it.
+  value: {all: 12.0, now_feedstock: 8.0, share_for_vehicles: 0.33}
+  unit: billion litres a year; share that these vehicles could draw on
+  source: >
+    CSIRO, Opportunities and priorities for a low carbon liquid fuel industry (2025): over 12 billion
+    litres a year by 2050 with new crops, 8 billion from existing feedstock. The share left for vehicles
+    after aviation is judgement.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-24
+- id: OT-051
+  name: removals
+  value: {price: 88, never_zero: 0.007}
+  unit: A$ a tonne for land credits that cover what is left; share of a litre's warming that renewable diesel still emits as methane and nitrous oxide
+  source: >
+    Safeguard cost containment price, 2026-27. Methane and nitrous oxide are
+    about 0.7% of the warming from diesel in heavy vehicles under the national emission factors; recalled, not rechecked
+  confidence: medium
+  owner: Claude
+  date: 2026-12-24
+- id: OT-052
+  name: fixed_plant
+  value: {kwh_per_litre: 3.9, capital: 2.6, life: 20, power: 200}
+  unit: kWh of power that replaces a litre burnt in a generator or pump; A$ million of solar, storage, lines and motors for each ML a year replaced; years; A$ per MWh for the power itself
+  source: >
+    Diesel holds about 10.7 kWh a litre (CER energy content, 38.6 MJ) and a generator turns about 36%
+    into power. Capital is judgement.
+  confidence: low
+  owner: Claude
+  date: 2026-12-24

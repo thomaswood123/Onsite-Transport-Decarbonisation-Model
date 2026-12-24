@@ -29,7 +29,8 @@ def sim(run="current", m=None, u=None, **more):
 RATE, N = 0.10, 60
 
 
-def solve(due_at, start=-1, last=24.0, works=40.0, day=0.1, support=0.0, taste=0.0, hybrid=False, trucks=50.0):
+def solve(due_at, start=-1, last=24.0, works=40.0, day=0.1, support=0.0, taste=0.0, hybrid=False, trucks=50.0,
+          deadline=-1, new_rule=9999):
     """One mine, one draw, round numbers. Diesel runs at 3 and is worth 1 a year, battery 1.5 and 1.4."""
     due = np.zeros((1, 1, N))
     due[0, 0, due_at] = 1.0
@@ -41,7 +42,7 @@ def solve(due_at, start=-1, last=24.0, works=40.0, day=0.1, support=0.0, taste=0
         one(1), flat(1.2), np.array([[2 if hybrid else 9999]]), np.full((1, 1, 3), 1.5), price,
         np.full((1, 1, 3), 2.0), one(works), one(day), np.array([20.0, 20.0, 20.0]),
         np.full((1, 1, N), float(support)), np.array([start]), np.array([1.0]), np.array([2.0]),
-        4, 0.35, 0.30, 0.04, 14, 20, 12, 0.5, 25, 10, 25)
+        4, 0.35, 0.30, 0.04, 14, 20, 12, 0.5, 25, 10, deadline, 4, new_rule, 25)
 
 
 def worth(a, b):
@@ -164,3 +165,14 @@ def test_index_finds_the_input_that_drives_the_answer():
 def test_every_input_says_how_to_pin_it_down():
     assert set(CFG["refine"]) == set(mn.INPUTS)
     assert {n for v in CFG["facts"].values() for n in v} <= set(mn.INPUTS)
+
+
+def test_a_deadline_makes_a_losing_mine_convert_but_spares_one_about_to_close():
+    assert solve(5, works=4000.0)[0][0, 0] == -1
+    assert 4 <= solve(5, works=4000.0, deadline=14)[0][0, 0] <= 14
+    assert solve(5, works=4000.0, deadline=14, last=16.0)[0][0, 0] == -1
+
+
+def test_a_rule_for_new_mines_makes_them_electric():
+    assert solve(5, last=9.0, works=4000.0)[6][0, 0, 15] == 0
+    assert solve(5, last=9.0, works=4000.0, new_rule=8)[6][0, 0, 15] == 1

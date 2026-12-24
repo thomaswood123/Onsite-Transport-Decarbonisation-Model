@@ -50,7 +50,8 @@ def baseline(n, r_d, r_h, a_d, a_h, life, hybrid_from, like_h, rate, spread):
 @nb.njit(cache=True, parallel=True)
 def solve(trucks, due, last, earliest, taste, like_h, rate, r_d, r_h, a_d, a_h, hybrid_from, e_run, e_price,
           e_charger, works, day, days, support, forced, plan_share, window, hold_years, hold_cost, resale, spread,
-          life, charger_life, support_life, new_works, new_years, wait, show):
+          life, charger_life, support_life, new_works, new_years, wait, deadline, grace,
+          new_rule, show):
     """trucks, last, taste, like_h, rate, a_d, works, day: draws x mines. due: draws x mines x years (share of
     the fleet first due). earliest: draws x mines x options, index of the first year allowed. r_d, r_h, a_h:
     draws x mines x long years. e_run, e_charger: draws x mines x options, per truck. e_price: draws x mines x
@@ -58,7 +59,9 @@ def solve(trucks, due, last, earliest, taste, like_h, rate, r_d, r_h, a_d, a_h, 
     mines x long years, saving if the site has converted. forced: mines, index of a planned start or -1. new_works:
     share of site works a new mine pays. new_years: years a new mine looks ahead. wait: how far past the last year
     shown a mine may put off converting. Without it, mines that gain by waiting would all convert in the last
-    year. show: years kept.
+    year. deadline: index of the year by which a rule makes every mine convert, or -1. Mines with fewer than
+    grace years left after it are let off. new_rule: index from which a new mine must be electric, or a large
+    number. show: years kept.
 
     Returns the start year index (-1 for never), option, gain by part at the best year, the most days of
     lost output it could bear in any year shown, stocks by year, and the year of that most."""
@@ -107,9 +110,15 @@ def solve(trucks, due, last, earliest, taste, like_h, rate, r_d, r_h, a_d, a_h, 
             help_ = np.zeros(n + 2)
             top, top_y, top_o, most, most_y = -1e18, -1, 0, -1e18, -1
             keep = np.zeros(7)
+            must = forced[j] < 0 and deadline >= 0 and end >= deadline + grace
             for o in range(opts if forced[j] < 0 else 1):      # a planned start uses fixed charging
-                for y in range(max(0, earliest[i, j, o]) if forced[j] < 0 else forced[j],
-                               show + wait if forced[j] < 0 else forced[j] + 1):
+                if forced[j] >= 0:
+                    y0, y1 = forced[j], forced[j] + 1
+                elif must:
+                    y0, y1 = max(0, min(earliest[i, j, o], deadline)), deadline + 1
+                else:
+                    y0, y1 = max(0, earliest[i, j, o]), show + wait
+                for y in range(y0, y1):
                     if y > end:
                         break
                     left = end - y + 1
@@ -156,7 +165,7 @@ def solve(trucks, due, last, earliest, taste, like_h, rate, r_d, r_h, a_d, a_h, 
                 parts[i, j] = keep
                 best_year[i, j] = top_y
                 which[i, j] = top_o
-                if forced[j] >= 0 or top + spread * taste[i, j] * scale > 0:
+                if forced[j] >= 0 or must or top + spread * taste[i, j] * scale > 0:
                     start[i, j] = top_y
             # Stocks.
             y = start[i, j]
@@ -177,7 +186,7 @@ def solve(trucks, due, last, earliest, taste, like_h, rate, r_d, r_h, a_d, a_h, 
                             g -= d * size * e_charger[i, j, o] * annuity(r, charger_life)
                         g -= new_works * works[i, j]            # a new mine needs power supply in any case
                         gain_new = max(gain_new, g)
-                    yes = gain_new + spread * taste[i, j] * scale > 0 and gain_new > -1e17
+                    yes = c >= new_rule or (gain_new + spread * taste[i, j] * scale > 0 and gain_new > -1e17)
                     fresh[i, j, t] = 1.0 if yes else 0.0
                     fresh_hybrid[i, j, t] = 1.0 if (pick[c] and not yes) else 0.0
                     continue

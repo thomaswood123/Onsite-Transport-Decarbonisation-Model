@@ -4,6 +4,7 @@ import pytest
 
 from onsite.decision import options
 from onsite.pipeline import config
+from onsite.policy import settings
 from onsite.policy import transition as tr
 from onsite.reconcile import ledger
 
@@ -21,6 +22,10 @@ def sim(run="current", g=None, size=None):
     g = groups() if g is None else g
     size = np.ones((len(g), 25)) if size is None else size
     return tr.simulate(g, size, REG, CFG["runs"][run], POL, CFG)
+
+
+def simulate_with(run, g):
+    return tr.simulate(g, np.ones((len(g), 25)), REG, run, POL, CFG)
 
 
 def test_every_move_has_costs_and_every_growth_name_exists():
@@ -233,3 +238,54 @@ def test_kiln_rows_fall_as_a_site_shuts():
     h = t[t.activity.eq("process_heat")].set_index("calendar_year")
     assert h.energy_tj.to_dict() == pytest.approx({2026: 100.0, 2027: 50.0})
     assert list(t.columns) == ledger.FIELDS
+
+
+def test_every_purchase_adds_up_when_a_rule_sets_a_floor():
+    s = {"diesel": np.array([[[0.6]]]), "hybrid": np.array([[[0.2]]]), "battery": np.array([[[0.1]]]),
+         "swap": np.array([[[0.1]]]), "hydrogen": np.array([[[0.0]]])}
+    out = options.at_least(s, 0.6)
+    assert sum(out.values())[0, 0, 0] == pytest.approx(1)
+    assert out["battery"][0, 0, 0] == pytest.approx(0.5)                 # 0.4 more, taken from the rest
+    assert out["diesel"][0, 0, 0] == pytest.approx(0.3) and out["hybrid"][0, 0, 0] == pytest.approx(0.1)
+    assert options.at_least(s, 0.1)["battery"][0, 0, 0] == pytest.approx(0.1)
+
+
+def test_old_trucks_match_austroads():
+    """Oldest half of trucks, about 11.5% of distance. Over 21 years old, about 4%. Average age, 14.8."""
+    d = REG["truck_distance"]["value"]
+    light, middle, hard = d["use_sold_on"]                       # a third of trucks each
+    y0, y1, y2 = d["years_sold_on"]
+    assert (light + middle / 2) / 3 == pytest.approx(0.115, abs=0.02)
+    assert light / 3 * (y0 + y1 + y2 - 21) / y0 == pytest.approx(0.04, abs=0.01)
+    assert (y2 / 2 + (y2 + y1 / 2) + (y2 + y1 + y0 / 2)) / 3 == pytest.approx(14.8, abs=0.5)
+    assert light + middle + hard == pytest.approx(3)
+
+
+def test_steps_build_on_each_other_and_can_run_late():
+    steps = [{"key": "a", "name": "A", "why": "", "standards": {"cars": {2030: 0.5}}},
+             {"key": "b", "name": "B", "why": "", "standards": {"utes": {2031: 1.0}}, "works_paid": 0.3}]
+    last = settings.ladder(steps)["b"]
+    assert set(last["standards"]) == {"cars", "utes"} and last["works_paid"] == 0.3
+    assert settings.later(last, 5)["standards"]["utes"] == {2036: 1.0}
+    assert last["standards"]["utes"] == {2031: 1.0}
+
+
+def test_credit_ends_except_on_farms():
+    run, years = {"credit_end": {"from": 2028, "to": 2030, "except": ["farm_machines"]}}, np.arange(2026, 2032)
+    assert settings.credit_kept(run, years).tolist() == pytest.approx([1, 1, 2 / 3, 1 / 3, 0, 0])
+    assert settings.credit_kept(run, years, "farm_machines").min() == 1
+
+
+def test_package_leaves_no_diesel_burnt():
+    last = list(settings.ladder(CFG["net_zero"]).values())[-1]
+    o = simulate_with(last, groups(["trains", "own_goods", "farm_machines"]))
+    assert o["fossil_ml"][0, :, -1] == pytest.approx(0, abs=1e-9)
+    assert o["renewable_ml"][0, :, -1].min() > 0
+
+
+def test_a_rule_never_asks_more_than_a_battery_can_do():
+    last = list(settings.ladder(CFG["net_zero"]).values())[-1]
+    o = simulate_with(last, groups(["farm_machines"]))
+    clean = sum(o["sales"][k] for k in ("battery", "swap", "hydrogen"))[0, 0]
+    top = REG["vehicle_costs"]["value"]["farm_machines"]["suits"][1]
+    assert clean[-1] <= max(top, REG["hydrogen"]["value"]["suits"]) and o["sales"]["battery"][0, 0, -1] <= top + 1e-9

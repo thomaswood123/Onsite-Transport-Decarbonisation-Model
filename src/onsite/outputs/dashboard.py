@@ -177,7 +177,7 @@ def clean(d: pd.DataFrame) -> list[dict]:
 
 
 def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
-          year: str) -> dict[str, list | dict]:
+          path_cfg: dict, year: str) -> dict[str, list | dict]:
     proc, raw = root / paths["processed_dir"], paths["raw"]
     text = {"anzsic": str, "npi_facility_ids": str, "sa2_code": str}
     m = pd.read_csv(proc / "site_master_2024-25.csv", dtype=text)
@@ -377,7 +377,7 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
               "%" if c.unit == "share" else c.unit, c.test, f"{c.source}, {c.period}",
               c.note.removeprefix("New. ").replace("New", ""))
 
-    pt = path_tables(proc, moves)
+    pt = path_tables(proc, moves, path_cfg, a)
     for c in pd.read_csv(root / paths["evidence"]["paths"]).itertuples():
         check("Paths to 2050", c.item, pt["checks"][c.key], c.published, c.unit, c.test, c.source, c.note)
 
@@ -545,7 +545,10 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "mine_fuel_share": float(moves[mine].fuel_share.sum()),
         "light_vehicle_share": float(moves[light].vehicle_share.sum()),
         "light_fuel_share": float(moves[light].fuel_share.sum()),
-        "inputs": len(register), "inputs_confirmed": int(register.status.eq("Confirmed").sum()),
+        "inputs": len(register), "inputs_tank": int(register.kind.str.startswith("Think").sum()),
+        "inputs_tank_high": int((register.kind.str.startswith("Think") & register.effect.eq("High")).sum()),
+        "inputs_official": int(register.kind.str.startswith("Government").sum()),
+        "inputs_judged": int(register.kind.eq("Judgement").sum()), "inputs_confirmed": int(register.status.eq("Confirmed").sum()),
         **mine_facts(fleetwide, allsites), **path_facts(pt), "abs_excess": abs_mining / float(new.published[0]) - 1,
         "coal_2051": float(coal[2051] / coal[2026]),
         "coal_drop_2026": float(1 - coal[2026] / coal[2025]),
@@ -597,7 +600,8 @@ def build(root: Path, paths: dict, a: dict, controls: dict, biz_cfg: dict,
         "machines": clean(machines[["sector", "machine", "count"]]), "basemap": bm["states"],
         "road": clean(road_total), "premises": clean(prem), **biz,
         "input_register": clean(register), "moves": clean(moves), "archetypes": clean(archetypes),
-        **{k: clean(pt[k]) for k in ("paths_groups", "paths_total", "paths_policy", "paths_costs", "paths_tests", "coal_mines",
+        **{k: clean(pt[k]) for k in ("paths_groups", "paths_total", "paths_policy", "paths_costs", "paths_tests", "nz_change", "nz_why", "nz_fixes", "nz_steps",
+                                     "nz_years", "coal_mines",
                                      "site_paths")},
         "mines_years": clean(fleetwide["years"][["run", "year", "share", "p10", "p90", "swap", "hybrid",
                                                  "mines", "lost_m"]].round(4)),
@@ -620,12 +624,12 @@ OPTION_NAMES = {"diesel": "Diesel", "battery": "Fixed charging", "swap": "Batter
 COAL = ["thermal", "metallurgical"]
 
 
-def path_tables(proc: Path, moves: pd.DataFrame) -> dict:
+def path_tables(proc: Path, moves: pd.DataFrame, cfg: dict, reg: dict) -> dict:
     """Tables for the yearly paths, and the model's side of the outside checks."""
     n, r = pd.read_csv(proc / "paths_national.csv"), pd.read_csv(proc / "paths_ranges.csv")
     name = {**moves.set_index("move")["name"], **PATH_NAMES}
     total = r.merge(n.groupby(["run", "year"], as_index=False)[["emissions_kt", "power_gwh"]].sum())
-    total = total.drop(columns="median").assign(
+    total = total.drop(columns=["median", "fuel_low", "fuel_high"]).assign(
         **{k: total[c] / 1000 for k, c in (("mt", "emissions_kt"), ("low", "low"), ("high", "high"),
                                            ("twh", "power_gwh"))})[
         ["run", "year", "mt", "low", "high", "twh"]]
@@ -643,7 +647,8 @@ def path_tables(proc: Path, moves: pd.DataFrame) -> dict:
     cost["cheapest"] = cost.cheapest_2035.map(OPTION_NAMES)
     s = pd.read_parquet(proc / "paths_sites.parquet")
     wide = [s[s.run.eq(run)].pivot(index="site_id", columns="year", values="emissions_t")
-            .rename(columns=lambda y, p=p: f"{p}{y}") for run, p in (("current", "c"), ("all", "a"))]
+            .rename(columns=lambda y, p=p: f"{p}{y}") for run, p in (
+                ("current", "c"), ("all", "a"), ("net_zero", "z"))]
     now = s[s.run.eq("current")]
     gwh = now.pivot(index="site_id", columns="year", values="power_gwh")
     open_ = now.pivot(index="site_id", columns="year", values="open")
@@ -652,7 +657,8 @@ def path_tables(proc: Path, moves: pd.DataFrame) -> dict:
                       open_[[2035, 2050]].rename(columns=lambda y: f"o{y}"), lost], axis=1) \
         .reindex(wide[0].index).reset_index()
     q = n[n.run.eq("current")]
-    t = q[q.move.isin(ROAD_TRUCKS)].groupby("year")[["electric", *five, "work"]].sum()
+    t = q[q.move.isin(ROAD_TRUCKS)].groupby("year")[
+        ["electric", *five, "work", "electric_ml", "all_diesel_ml", "emissions_kt"]].sum()
     heavy = q[q.move.isin([*ROAD_TRUCKS, "buses"])].groupby("year")[["hydrogen", "work"]].sum()
     car = q[q.move.eq("cars")].set_index("year")
     closing = pd.read_csv(proc / "site_closures.csv")
@@ -671,11 +677,101 @@ def path_tables(proc: Path, moves: pd.DataFrame) -> dict:
             "coal_mines": coal, "national": n, "closures": closing,
             "limit": pd.read_csv(proc / "limit_test.csv"), "power": pd.read_csv(proc / "power_test.csv"),
             "trolley": pd.read_csv(proc / "paths_trolley.csv"),
+            **net_zero_tables(proc, n, name, cfg, reg),
             "checks": {**{f"trucks_{y}": float(t.electric[y]) for y in (2030, 2040, 2050)},
+                       **{f"truck_work_{y}": float(100 * t.electric_ml[y] / t.all_diesel_ml[y]) for y in (
+                           2035, 2040, 2050)},
+                       "truck_fleet_2050": float(100 * t.electric[2050] / t.work[2050]),
+                       "truck_mt_2050": float(t.emissions_kt[2050] / 1000),
                        **{f"cars_{y}": float(100 * car.electric[y] / car.work[y]) for y in (2030, 2050)},
                        "hydrogen_2050": float(100 * heavy.hydrogen[2050] / heavy.work[2050]),
                        "truck_share_2050": float(t.electric[2050] / t.work[2050]),
                        "truck_hybrid_2050": float(t.hybrid[2050] / t.work[2050])}}
+
+
+WHY = {"long": "Long trips with no charger on the road", "cost": "Buyers still choose diesel or a hybrid",
+       "unsuited": "No battery machine can do the work yet", "site": "The mine has not converted",
+       "old": "Older vehicles still in use", "fixed": "Generators and pumps"}
+
+
+def net_zero_tables(proc: Path, n: pd.DataFrame, name: dict, cfg: dict, reg: dict) -> dict:
+    """Why emissions stay high, what each correction did, and the net zero package step by step."""
+    tonnes = cfg["tonnes_per_kl"]
+
+    def mt(d, col):
+        return float((d[col] * d.move.map(lambda k: tonnes["petrol" if k == "cars" else "diesel"])).sum() / 1000)
+    q = n[n.run.eq("current")]
+    a, b = q[q.year.eq(2026)], q[q.year.eq(2050)]
+    held = pd.read_csv(proc / "paths_held.csv")
+    now, end = float(a.emissions_kt.sum() / 1000), float(b.emissions_kt.sum() / 1000)
+    clean = sum(mt(a, k) for k in ("electric_ml", "hybrid_ml", "renewable_ml"))      # already cut today
+    grow = mt(held[held.year.eq(2050)], "ml") - mt(held[held.year.eq(2026)], "ml")
+    moved = mt(b, "all_diesel_ml") - mt(a, "all_diesel_ml") - grow
+    change = [("Now, 2026", now, "total"), ("More freight and travel", grow, "change"),
+              ("Sites that shut", moved, "change"), ("Battery vehicles", clean - mt(b, "electric_ml"), "change"),
+              ("Hybrids and other fuel", -mt(b, "hybrid_ml") - mt(b, "renewable_ml"), "change"),
+              ("2050, current settings", end, "total")]
+    change = pd.DataFrame(change, columns=["part", "mt", "kind"])
+    w = pd.read_csv(proc / "paths_why.csv")
+    w["name"] = w.move.map(name)
+    w[list(WHY)] /= 1000
+    w["mt"] = w[list(WHY)].sum(axis=1)
+    fix = pd.read_csv(proc / "paths_fixes.csv")
+    f = fix[fix.year.eq(2050)].groupby("run").emissions_kt.sum() / 1000
+    labels = {q["key"]: q["name"] for q in cfg["was"]}
+    fixes, last = [{"part": "Before", "mt": f["before"], "change": 0.0}], f["before"]
+    for k, label in labels.items():
+        fixes.append({"part": label, "mt": f[k], "change": f[k] - last})
+        last = f[k]
+    climb, out = pd.read_csv(proc / "paths_net_zero.csv"), pd.read_csv(proc / "paths_without.csv")
+    t = climb.groupby("run").agg(mt=("emissions_kt", "sum"), cost=("cost_m", "sum")) / 1000
+    e = climb[climb.year.eq(2050)].groupby("run")[["emissions_kt", "renewable_ml", "power_gwh", "cost_m"]].sum() / 1000
+    o = out[out.year.eq(2050)].groupby("run")[["emissions_kt", "renewable_ml"]].sum() / 1000
+    total = out.groupby("run").cost_m.sum() / 1000
+    rows, prev = [], "current"
+    for s in cfg["net_zero"]:
+        k = s["key"]
+        rows.append({"step": k, "name": s["name"], "why": s["why"], "mt_2050": e.emissions_kt[k],
+                     "cut_2050": e.emissions_kt[prev] - e.emissions_kt[k], "cut_total": t.mt[prev] - t.mt[k],
+                     "cost_bn": t.cost[k] - t.cost[prev],
+                     "fuel_without": o.renewable_ml[k] if k != "clean_fuel" else np.nan,
+                     "mt_without": o.emissions_kt[k],
+                     "cost_without": total[k] - t.cost["clean_fuel"]})
+        prev = k
+    y = climb[climb.run.isin(["current", "fixed", "clean_fuel"])].groupby(["run", "year"])[
+        ["renewable_ml", "power_gwh", "cost_m", "emissions_kt"]].sum() / 1000
+    fuel = pd.DataFrame({"fuel_bl": y.renewable_ml["clean_fuel"], "twh": y.power_gwh["clean_fuel"],
+                         "twh_current": y.power_gwh["current"], "cost_bn": y.cost_m["clean_fuel"] - y.cost_m["current"],
+                         "cost_before_fuel_bn": y.cost_m["fixed"] - y.cost_m["current"]}).reset_index()
+    supply, rem = reg["clean_fuel_supply"], reg["removals"]
+    used = float(fuel.fuel_bl.iloc[-1])
+    trace = used * 1000 * tonnes["diesel"] * rem["never_zero"] / 1000
+    left = float(e.emissions_kt["fixed"])
+    late, last_ = out[out.run.eq("late")], out[out.run.eq("fuel_late")]
+    span = pd.read_csv(proc / "paths_ranges.csv").query("run == 'net_zero' and year == 2050").iloc[0]
+    facts = {"z_fuel_lo": float(span.fuel_low / 1000), "z_fuel_hi": float(span.fuel_high / 1000),
+             "z_held_cost": float(last_.cost_m.sum() / 1000 - t.cost["fixed"]),
+             "z_held_mt": float(last_.emissions_kt.sum() / 1000 - t.mt["clean_fuel"]),
+             "z_left": left, "z_end": float(e.emissions_kt["clean_fuel"]), "z_trace": trace,
+             "z_fuel": used, "z_supply": supply["all"], "z_supply_share": used / supply["all"],
+             "z_ours": supply["all"] * supply["share_for_vehicles"], "z_twh": float(fuel.twh.iloc[-1]),
+             "z_twh_current": float(fuel.twh_current.iloc[-1]),
+             "z_saving_bn": float(-(t.cost["fixed"] - t.cost["current"])),
+             "z_fuel_cost_bn": float(t.cost["clean_fuel"] - t.cost["fixed"]),
+             "z_cost_bn": float(t.cost["clean_fuel"] - t.cost["current"]),
+             "z_cost_2050": float(fuel.cost_bn.iloc[-1]),
+             "z_save_2050": float(-fuel.cost_before_fuel_bn.iloc[-1]),
+             "z_fuel_2050": float(fuel.cost_bn.iloc[-1] - fuel.cost_before_fuel_bn.iloc[-1]),
+             "z_removals_bn": left * rem["price"] / 1000, "z_cut_total": float(t.mt["current"] - t.mt["clean_fuel"]),
+             "z_cut_before": float(t.mt["current"] - t.mt["fixed"]),
+             "z_late_mt": float(late[late.year.eq(2050)].emissions_kt.sum() / 1000),
+             "z_late_total": float(late.emissions_kt.sum() / 1000 - t.mt["clean_fuel"]),
+             "z_per_t": float((t.cost["clean_fuel"] - t.cost["fixed"]) * 1000 / (t.mt["fixed"] - t.mt["clean_fuel"])),
+             "z_before": float(f["before"]), "z_grow": grow, "z_shut": -moved,
+             "z_battery": mt(b, "electric_ml") - clean, **{f"z_why_{k}": float(w[k].sum()) for k in WHY},
+             **{f"z_mt_{y_}": float(y.emissions_kt["clean_fuel", y_]) for y_ in (2030, 2035, 2040, 2045)}}
+    return {"nz_change": change, "nz_why": w[["move", "name", "mt", *WHY]].sort_values("mt", ascending=False),
+            "nz_fixes": pd.DataFrame(fixes), "nz_steps": pd.DataFrame(rows), "nz_years": fuel, "nz_facts": facts}
 
 
 def path_facts(pt: dict) -> dict[str, float]:
@@ -699,9 +795,12 @@ def path_facts(pt: dict) -> dict[str, float]:
     out = {f"p_{r}_{y}": float(t.mt[r, y]) for r in p.index for y in (2026, 2030, 2035, 2040, 2050)}
     out |= {f"x_{r}_{k}": float(x[k][r]) for r in x.index for k in ("change_2035", "change_2050",
                                                                     "change_total")}
+    out |= {f"x_{r}_less_2050": -out[f"x_{r}_change_2050"] for r in ("chargers", "dear_diesel")}
     out |= {f"p_{k}_{r}": float(p[c_][r]) for r in p.index if r != "current" for k, c_ in (
         ("public", "public_bn"), ("fuel", "fuel_bn"), ("cut", "cut_mt"))}
-    return out | {
+    return out | pt["nz_facts"] | {
+        "p_truck_work_2050": pt["checks"]["truck_work_2050"] / 100,
+        "p_truck_work_2040": pt["checks"]["truck_work_2040"] / 100,
         "p_low_2050": float(t.low["current", 2050]), "p_high_2050": float(t.high["current", 2050]),
         "p_fall_current": 1 - float(t.mt["current", 2050] / t.mt["current", 2026]),
         "p_fall_all": 1 - float(t.mt["all", 2050] / t.mt["all", 2026]),
