@@ -752,7 +752,7 @@ SERVO runs on calendar years and CER data on financial years. Onsite calculates 
 
 ### Shared site ledger
 
-Each model writes rows to one table. No model reads another's internals. 02_processed/site_ledger.parquet holds Onsite's rows for 1,033 sites, six years and seven policy runs, and KILN's heat and electricity for 2,397 sites. KILN's rows stay at today's level while a site is open, because KILN has not supplied a yearly path. For SERVO, 02_processed/paths_areas.parquet gives business vehicles by SA2, year and fuel.
+Each model writes rows to one table. No model reads another's internals. 02_processed/site_ledger.parquet holds Onsite's rows for 1,033 sites, six years and eight policy runs, and KILN's heat and electricity for 2,397 sites. KILN's rows stay at today's level while a site is open, because KILN has not supplied a yearly path. For SERVO, 02_processed/paths_areas.parquet gives business vehicles by SA2, year and fuel.
 
 **SERVO's part.** SERVO models trips between regions, not sites, so it has no site rows. Its electric share of truck kilometres (run of 22 December 2026) sets the share for trucks beyond 100 km of base. Without new policy that is 6 to 8% by 2050, and with its program 13 to 20%.
 
@@ -789,7 +789,7 @@ Metal mines are not a fair test, because their diesel was worked out from the sa
 
 **By year.** The test now runs to 2050 on the shared table, for the 143 fair sites with rows from the models (02_processed/limit_test.csv). The same 17 sites are over in every year and no new one goes over. They stay over because KILN's heat is held flat.
 
-**Power.** At 15 of 141 sites with a KILN figure, charging in 2040 would use more power than the whole site does now. By 2050 it is 16 of 153 (02_processed/power_test.csv, low confidence).
+**Power.** At 15 of 145 sites with a KILN figure, charging in 2040 would use more power than the whole site does now. By 2050 it is 39 of 159 (02_processed/power_test.csv, low confidence).
 
 **Electricity.** Replacing off-road diesel at the 92 open-cut mines with batteries would need about 20 to 33 TWh a year, against 7.7 TWh of current use in KILN, or up to 4.3 times (OT-016, low confidence). The high figure takes diesel engines as 40% efficient; the low figure uses 24%, measured from tank to wheel.
 
