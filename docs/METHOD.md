@@ -586,7 +586,7 @@ The rise from version 1.5 (3% in 2050 on current settings) comes from one input:
 1. Each year, vehicles that reach the end of their life, plus growth, are bought new.
 2. Buyers compare the yearly cost of every option. Near-equal costs split the choice.
 3. Each option can only take work it suits, and supply ramps up along an S-curve.
-4. Road trucks are split by distance from base (within or beyond 100 km) and into thirds by how hard they work. A truck starts in the hardest-working third and is sold on to the middle and then the lightest. New trucks therefore replace far more fuel than old ones. Settings match Austroads (AP-R637-21): the oldest half of trucks does 11.5% of the kilometres.
+4. Road trucks are split by distance from base (within or beyond 100 km) and into thirds by how hard they work. A truck starts in the hardest-working third and is sold on to the middle and then the lightest. New trucks therefore replace far more fuel than old ones. Austroads (AP-R637-21) has the oldest half of trucks doing 11.5% of the kilometres; these settings give 13%.
 5. Beyond 100 km, SERVO's electric share is used as it stands.
 6. Rules in force set a least share of electric purchases: the New Vehicle Efficiency Standard for cars, utes and vans, and state rules for buses (OT-048).
 7. Each site takes the path of its groups, times the chance that it is still open.
