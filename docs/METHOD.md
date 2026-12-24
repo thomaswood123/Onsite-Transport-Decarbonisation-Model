@@ -781,6 +781,29 @@ What is left is real on these inputs, with three cautions:
 - **Some of it happens anyway.** The model has about 0.3 Mt of it happening by 2035 with no new policy.
 - **Owners may see costs the model does not:** staff time, training, scarce capital and the risk of a new machine. No plug-in hybrid haul truck is on sale.
 
+**What renewable diesel would have to cost to justify electrifying**
+
+A site that has to stop burning ordinary diesel can buy renewable diesel or electrify. The break-even price is
+
+    diesel price + yearly extra cost of electrifying / litres it replaces
+
+The diesel price cancels out. The new load runs on new wind and solar, so both choices cut emissions by about nine tenths or more. Prices are at site before the fuel tax credit, on the same basis as $3.50. Generators, and work batteries cannot do, are left out. Results for every site and year are in 02_processed/macc_parity.csv.
+
+| Work, 2035 | Sites | Middle price, economy | Middle price, owner | If hybrids are also possible, economy |
+|---|---|---|---|---|
+| Underground trucks and loaders | 42 | $1.57 | $1.83 | $1.57 |
+| Yard machines | 31 | $1.67 | $1.96 | $1.67 |
+| Trains | 6 | $2.27 | $2.44 | $2.35 |
+| Small open pits | 213 | $2.31 | $2.69 | $2.55 |
+| Large coal mines | 34 | $2.36 | $2.59 | $2.52 |
+| Large lithium mines | 3 | $2.66 | $2.90 | $2.98 |
+| Large iron ore mines | 21 | $2.98 | $3.31 | $3.29 |
+| Large gold mines | 6 | $3.26 | $3.55 | $3.64 |
+
+- **At $3.50, electrifying is the cheaper choice at 349 of 363 sites** in 2035, with 93% of the diesel batteries could replace. For the owner it is 344. Against hybrids on renewable diesel it is 343 for the economy and 253 for the owner.
+- **The exceptions mostly shut too soon,** such as Christmas Creek ($4.53), Yandicoogina ($4.55) and West Angelas ($4.01).
+- **What moves it at large mines:** no lost output takes iron ore from $2.98 to $2.42 and coal from $2.36 to $2.20. Power a third dearer adds 17 to 22 cents.
+
 **What moves it, 2035, cost to the economy**
 
 | Input | $0 | $100 | $200 | $400 |

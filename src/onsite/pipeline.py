@@ -632,6 +632,8 @@ def macc(root: Path) -> dict[str, pd.DataFrame]:
         still_open.append(abatement.table(work.assign(last_year=9999), supply, y, years, least=cfg["least_net"])[0].assign(at_price=name))
     all_every, all_steps = (pd.concat(t, ignore_index=True) for t in zip(*got))
     all_steps.to_parquet(proc / "macc_steps.parquet", index=False)
+    base = all_every[all_every.at_price.eq("base")].drop(columns="at_price")
+    abatement.fuel_parity(base, x.v["diesel_price"]["central"]).round(4).to_csv(proc / "macc_parity.csv", index=False)
     names = config("companies")
     who = {r.site_id: next(iter(companies.company(r.responsible_emitter, r.site_id, mcfg, names))) for r in sites.itertuples()}
     abatement.by_way(pd.concat(still_open), pd.Series(who), cfg["least_net"]).to_parquet(proc / "macc_ways.parquet", index=False)

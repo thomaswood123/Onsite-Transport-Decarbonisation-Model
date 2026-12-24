@@ -247,3 +247,4 @@
 - Sources added: California's review of cargo machines (September 2026), CSIRO's draft GenCost 2026-27, BloombergNEF's 2026 battery price survey, Fortescue's battery locomotives, and a lessons report to ARENA by BluVein.
 - The documents Tom downloaded were not in the model folder or in Downloads on this computer, so none has been read.
 - Next: the downloaded documents, the diesel price, and the yearly fall in the battery truck price.
+- Tom asked what renewable diesel would have to cost at each site to justify electrifying. In 2035 the middle price is $2.36 a litre at large coal mines and $2.98 at iron ore mines. At $3.50, electrifying is the cheaper choice at 349 of 363 sites. It is on the Cost of cutting tab for every site and year.

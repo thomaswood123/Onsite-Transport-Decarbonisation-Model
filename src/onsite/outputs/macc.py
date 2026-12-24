@@ -108,6 +108,16 @@ def series(steps: pd.DataFrame, ids: dict, years: list[int]) -> list[dict]:
     return sorted(out, key=lambda r: (r["site"], r["move"], r["option"]))
 
 
+def parity(p: pd.DataFrame, ids: dict) -> list[dict]:
+    """Renewable diesel price that matches the cost of electrifying, one row for each site and view, years held as text."""
+    out = []
+    for (site, view), g in p[p.site_id.isin(ids)].groupby(["site_id", "view"]):
+        g = g.set_index("year").reindex(range(int(g.year.min()), int(g.year.max()) + 1))
+        out.append({"site": ids[site], "view": view, "y0": int(g.index[0]), "price": listed(g.price.round(2)), "own_power": listed(g.own_power.round(2)),
+                    "with_hybrids": listed(g.with_hybrids.round(2)), "ml": listed(float(f"{q:.3g}") for q in g.electric_ml)})
+    return out
+
+
 def ways(w: pd.DataFrame, firms: list[str], years: list[int]) -> list[dict]:
     """Average cost a tonne of each way of cutting, by company and year, with every site held open."""
     w = w[w.company.isin([*firms, "All companies"])]
@@ -216,7 +226,7 @@ def tables(root: Path, paths: dict, cfg: dict, reg: dict, cal: pd.DataFrame, sha
         "f_rio_trucks": float(rio["haul_trucks"])}
     shown = parts(every[every.year.eq(year) & every["view"].eq("economy") & every.option.ne("renewable_diesel")])
     return {**curves, "macc_ways": ways(pd.read_parquet(proc / "macc_ways.parquet"), firms, span),
-            "macc_outlook": clean(pd.read_csv(proc / "macc_outlook.csv")), "macc_parts": clean(shown),
+            "macc_parity": parity(pd.read_csv(proc / "macc_parity.csv"), ids), "macc_outlook": clean(pd.read_csv(proc / "macc_outlook.csv")), "macc_parts": clean(shown),
             "macc_changes": clean(pd.read_csv(root / evid["macc_changes"])), "macc_sites": clean(sites), "macc_options": clean(opts), "macc_power": clean(pw),
             "macc_tests": clean(tests), "macc_names": names_, "site_facts": clean(facts(e, sites.set_index("site_id").asset)),
             "trucks_found": clean(found)}, {k: (float(v) if isinstance(v, (float, np.floating)) else int(v)) for k, v in first.items()}

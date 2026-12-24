@@ -126,3 +126,27 @@ def test_machine_numbers_follow_fuel_not_the_count():
     got = macc.work(s, m, pd.Series({"a": 2040.0}), {}, {"no_trolley": [], "open_until": 2070}, pd.Series({"yard_handling": 2.0}))
     assert got.n.tolist() == [500, 1000]
     assert got.last_year.tolist() == [2040, 2070]
+
+
+def test_parity_price_makes_both_choices_cost_the_same(x):
+    w = {"move": "large_mine", "ml": 50.0, "n": 60, "support_ml": 40.0, "support_n": 100, "site_ml": 95.0, "mineral": "coal", "scale": 1.0,
+         "left": 30.0, "no_trolley": False}
+    every = pd.DataFrame([o | {"site_id": "a", "move": "large_mine", "year": 2035, "view": "economy"} for o in macc.options(x, "economy", w, 2035, GAS)])
+    d = x.v["diesel_price"]["central"]
+    got = macc.fuel_parity(every, d).iloc[0]
+    o = every.set_index("option")
+    assert (got.price - d) * o.ml.convert_clean == pytest.approx(o.cost_yearly_m.convert_clean)
+    left = o.ml.convert_clean - o.ml.hybrid
+    assert o.cost_yearly_m.hybrid + (got.with_hybrids - d) * left == pytest.approx(o.cost_yearly_m.convert_clean, abs=1e-6)
+    assert got.with_hybrids > got.price
+
+
+def test_parity_price_does_not_depend_on_diesel():
+    reg = {i["name"]: i for i in pipeline.config("assumptions")}
+    w = {"move": "trains", "ml": 10.0, "n": 16, "left": 30.0}
+    out = []
+    for p in (1.55, 2.5):
+        y = macc.Inputs(macc.changed(reg, {"set": {"diesel_price": {"central": p}}}), pipeline.config("policy"))
+        e = pd.DataFrame([o | {"site_id": "a", "move": "trains", "year": 2035, "view": "economy"} for o in macc.options(y, "economy", w, 2035, GAS)])
+        out.append(macc.fuel_parity(e, p).iloc[0][["price", "own_power", "with_hybrids"]].astype(float).tolist())
+    assert out[0] == pytest.approx(out[1])

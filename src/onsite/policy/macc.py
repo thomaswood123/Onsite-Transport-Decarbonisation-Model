@@ -468,3 +468,46 @@ def by_way(every: pd.DataFrame, who: pd.Series, least: float) -> pd.DataFrame:
     g = both.groupby(["company", "way", "view", "at_price", "year"])[["net_kt", "cost_yearly_m"]].sum().reset_index()
     g["per_t"] = g.cost_yearly_m / g.net_kt * 1000
     return g
+
+
+ELECTRIC = ["battery", "convert", "battery_clean", "convert_clean"]
+
+
+def fuel_parity(every: pd.DataFrame, diesel: float) -> pd.DataFrame:
+    """Price of renewable diesel at which a site spends the same on it as on electrifying the same work, A$ a litre before
+    the fuel tax credit. Generators and pumps are left out.
+
+    every: from table(), at one diesel price. An option's yearly cost is set against diesel, so cost over litres plus the
+    diesel price is the cost of electrifying for each litre replaced. The diesel price cancels out.
+
+    price: new wind and solar for the added load, so that both choices cut about nine tenths or more. own_power: the
+    site's own supply. with_hybrids: the site could also run hybrids and burn less renewable diesel."""
+    key = ["view", "year", "site_id"]
+    e = every[every.option.isin([*ELECTRIC, "hybrid"]) & every.move.ne("fixed") & every.ml.gt(1e-9)]
+    wide = e.pivot(index=[*key, "move"], columns="option", values=["cost_yearly_m", "ml"])
+    rows = pd.DataFrame(index=wide.index)
+    for new, names in {"clean": ("battery_clean", "convert_clean"), "own": ("battery", "convert"), "hybrid": ("hybrid",)}.items():
+        for part, col in (("cost_yearly_m", "cost"), ("ml", "ml")):
+            got = pd.Series(np.nan, wide.index)
+            for n in names:
+                if (part, n) in wide:
+                    got = got.fillna(wide[part, n])
+            rows[f"{new}_{col}"] = got
+    rows = rows[rows.clean_cost.notna()].reset_index()
+    g = rows.groupby(key)
+    out = g[["clean_cost", "clean_ml", "own_cost", "own_ml"]].sum()
+    out["price"] = diesel + out.clean_cost / out.clean_ml
+    out["own_power"] = diesel + out.own_cost / out.own_ml
+    # With hybrids, each kind of work takes the cheaper of renewable diesel alone or hybrids with less of it.
+    code = g.ngroup().to_numpy()
+    hc, hm = rows.hybrid_cost.fillna(1e9).to_numpy(), rows.hybrid_ml.fillna(0).to_numpy()
+    ml, want = rows.clean_ml.to_numpy(), out.clean_cost.to_numpy()
+    hm = np.minimum(hm, ml)
+    low, high = np.full(len(out), -5.0), np.full(len(out), 100.0)            # A$ a litre above diesel
+    for _ in range(60):
+        mid = (low + high) / 2
+        fuel = np.bincount(code, np.minimum(mid[code] * ml, hc + mid[code] * (ml - hm)), len(out))
+        low, high = np.where(fuel < want, mid, low), np.where(fuel < want, high, mid)
+    out["with_hybrids"] = diesel + high
+    return out.rename(columns={"clean_ml": "electric_ml"})[["price", "own_power", "with_hybrids", "electric_ml"]].reset_index()
+

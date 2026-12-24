@@ -60,6 +60,7 @@ Updated 25 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-52 | Haul truck payload | 01_evidence/truck_size.csv | 17 large mines |
 | D-53 | Abatement cost by site and option | 02_processed/macc_options.csv, macc_steps.csv, macc_power.csv, macc_tests.csv | Model output for 2030, 2035 and 2040 at $1.85 a litre |
 | D-54 | Abatement cost for every year | 02_processed/macc_steps.parquet, macc_ways.parquet, macc_outlook.csv, macc_company.csv | Model output, 2026 to 2050, two diesel prices, with the company that runs each site |
+| D-56 | Renewable diesel price that would justify electrifying | 02_processed/macc_parity.csv | Model output by site, year and whose cost |
 | D-55 | What each cost correction did | 01_evidence/macc_changes.csv | Seven rows, version 1.8 to 1.9 |
 
 ## Evidence used
