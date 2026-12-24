@@ -85,18 +85,18 @@ Support plant uses ratios from Hunter Valley Operations, Boggabri and Mt Arthur:
 
 | Open-cut Safeguard mines (92) | Low | Central | High |
 |---|---|---|---|
-| Haul trucks | 3,228 | 3,897 | 4,967 |
-| Dozers | 833 | 1,416 | 2,311 |
-| Excavators and shovels | 406 | 678 | 1,099 |
-| Graders | 244 | 410 | 670 |
-| Water carts | 237 | 389 | 650 |
-| Drills | 208 | 354 | 565 |
-| Service trucks | 171 | 297 | 486 |
-| Wheel loaders | 136 | 237 | 386 |
+| Haul trucks | 3,216 | 3,884 | 4,945 |
+| Dozers | 842 | 1,421 | 2,308 |
+| Excavators and shovels | 412 | 682 | 1,098 |
+| Graders | 246 | 411 | 669 |
+| Water carts | 238 | 389 | 648 |
+| Drills | 209 | 353 | 563 |
+| Service trucks | 170 | 297 | 484 |
+| Wheel loaders | 139 | 239 | 387 |
 
 Lows and highs are summed across sites, so the true national range is narrower.
 
-**Evidence coverage.** Of the 92 entries, 22 have direct truck evidence: 12 counts or plans and 10 stated minimums. The other 70 are modelled. Telfer changed owner, so it is two entries and its count is split by diesel use.
+**Evidence coverage.** Of the 92 entries, 30 have direct truck evidence: 14 counts or plans and 16 stated minimums. The other 62 are modelled. Telfer changed owner, so it is two entries and its count is split by diesel use.
 
 **Independent checks, not used in the calibration**
 
@@ -132,7 +132,7 @@ BHP also states about 500 ML of diesel a year at its Pilbara mines and 190 ML in
 
 ### Turning diesel into vehicles at every site
 
-Every other named site with a diesel estimate now has modelled vehicles: 20,560 at 853 sites. With open cuts and stores, the model holds 30,895 vehicles at 975 sites. About 14% come from published counts or planning documents. About 57% are **indicative**: worked out from diesel with rules that have had little testing.
+Every other named site with a diesel estimate now has modelled vehicles: 20,560 at 853 sites. With open cuts and stores, the model holds 30,893 vehicles at 975 sites. About 14% come from published counts or planning documents. About 57% are **indicative**: worked out from diesel with rules that have had little testing.
 
 | Site type | Sites | Vehicles | How diesel becomes vehicles |
 |---|---|---|---|
@@ -402,8 +402,8 @@ Every vehicle is placed in one of 20 transport moves, and the moves in eight arc
 
 | Archetype | Where it takes on energy | Vehicles | Fuel, ML a year | Share of fuel |
 |---|---|---|---|---|
-| 1. Heavy haul on one site | On site, during the shift | 6,337 | 3,749 | 13% |
-| 2. Machines that work in place | On site, during the shift | 342,318 | 7,512 | 27% |
+| 1. Heavy haul on one site | On site, during the shift | 6,324 | 4,476 | 16% |
+| 2. Machines that work in place | On site, during the shift | 342,329 | 6,785 | 24% |
 | 3. Yard and crew vehicles | At base | 150,798 | 382 | 1% |
 | 4. Trains | Along the way | 1,678 | 1,106 | 4% |
 | 5. Long-haul road | Along the way | 95,082 | 3,878 | 14% |
@@ -809,7 +809,7 @@ Metal mines are not a fair test, because their diesel was worked out from the sa
 
 **By year.** The test now runs to 2050 on the shared table, for the 143 fair sites with rows from the models (02_processed/limit_test.csv). The same 17 sites are over in every year and no new one goes over. They stay over because KILN's heat is held flat.
 
-**Power.** At 15 of 145 sites with a KILN figure, charging in 2040 would use more power than the whole site does now. By 2050 it is 39 of 159 (02_processed/power_test.csv, low confidence).
+**Power.** At 17 of 144 sites with a KILN figure, charging in 2040 would use more power than the whole site does now. By 2050 it is 40 of 152 (02_processed/power_test.csv, low confidence).
 
 **Electricity.** Replacing off-road diesel at the 92 open-cut mines with batteries would need about 20 to 33 TWh a year, against 7.7 TWh of current use in KILN, or up to 4.3 times (OT-016, low confidence). The high figure takes diesel engines as 40% efficient; the low figure uses 24%, measured from tank to wheel.
 
@@ -861,6 +861,6 @@ The differences that matter most are mining diesel (7,763 to about 9,600 ML, wit
 - **Generators inside the diesel total.** Remote sites may burn much of their diesel for power, which would overstate trucks.
 - **Published factors versus site methods.** The gas method assumes default factors. Sites using other methods will be misread.
 - **Emission factors.** The rail and heavy road split was inferred from operator data, and all four rows need checking against the official workbook.
-- **Mine life.** The largest uncertainty at a single mine. 47 of 95 coal mines have no published end date here, and the two official coal outlooks differ widely.
-- **Days of output lost.** Rests on judgement alone. Without new policy, 68% of large mine haulage is electric by 2050 at 5 days, 47% at 20 and 3% at 60.
+- **Mine life.** The largest uncertainty at a single mine. 36 of 95 coal mines have no end date here, and the two official coal outlooks differ widely.
+- **Days of output lost.** Rests on judgement alone. Without new policy, 80% of large mine haulage is electric by 2050 at 5 days, 58% at 20 and 4% at 60.
 - **Mine type list.** The underground and mixed lists were set from general knowledge and need review. They now decide the fleet at 64 sites.

@@ -50,7 +50,7 @@
 | OD-44 | 22 Dec 2026 | Buyers compare the yearly cost of the same work at their own required return. Near-equal costs split the choice | Proposed |
 | OD-45 | 22 Dec 2026 | Fuel tax credit cap tested at $35 million a corporate group, as the Grattan Institute proposes | Proposed |
 | OD-46 | 22 Dec 2026 | Results are shown with a likely range from random draws, never as one number alone | Proposed |
-| OD-47 | 22 Dec 2026 | Haul trucks burn 44% of surface mine diesel, not 50%. Grattan (44%) and Duralie mine (43%) agree. Range 35 to 60% | Proposed |
+| OD-47 | 22 Dec 2026 | Haul trucks burn 44% of surface mine diesel, not 50%. Grattan (44%) and Duralie mine (43%) agree. Range 35 to 60% | Replaced by OD-78 |
 | OD-48 | 22 Dec 2026 | Battery supply ramps up over 10 years along an S-curve, range 4 to 16. It was four years by judgement; Grattan uses about 16 | Proposed |
 | OD-49 | 22 Dec 2026 | Bengalla uses the 53 trucks in its 2023 noise plan. The truck rule moves from 1.72 to 1.69 ML | Proposed |
 | OD-50 | 22 Dec 2026 | Fortescue's plan for 300 battery trucks by 2030 is counted as delivered, with a case that leaves it out | Proposed |
