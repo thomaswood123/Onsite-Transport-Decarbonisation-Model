@@ -4,7 +4,7 @@ import pytest
 
 from onsite.decision import options
 from onsite.pipeline import config
-from onsite.policy import settings
+from onsite.policy import fuel, settings
 from onsite.policy import transition as tr
 from onsite.reconcile import ledger
 
@@ -224,9 +224,11 @@ def test_lost_output_slows_the_switch_and_counts_revenue():
     assert a["lost_m"].sum() > 0 and b["lost_m"].sum() == 0
 
 
-def test_renewable_diesel_costs_what_tom_set():
+def test_renewable_diesel_follows_the_yearly_price():
     z = tr.costs(groups(["trains"]), REG, {}, POL, CFG)[1]
-    assert z["dearer"][0, 0] == pytest.approx(3.50 - REG["diesel_price"]["value"]["central"])
+    want = fuel.from_register(REG, np.arange(2026, 2051)) - REG["diesel_price"]["value"]["central"]
+    assert z["dearer"][0, 0] == pytest.approx(want)
+    assert want[0] == pytest.approx(3.50 - 1.85, abs=0.02) and want[-1] > want[0] + 1
 
 
 def test_kiln_rows_fall_as_a_site_shuts():

@@ -543,15 +543,16 @@
   date: 2026-12-23
 - id: OT-040
   name: renewable_diesel
-  value: {price: 3.50, spread: 0.10}
-  unit: A$ per litre at site, real and flat, on the same basis as OT-029; share of diesel price that splits buyers
+  # price: fuel from fats and oils while there is plenty. OT-056 to OT-058 lift it by year. case: low, central, high or flat
+  value: {price: 3.50, spread: 0.10, case: central}
+  unit: A$ per litre at site, real, on the same basis as OT-029; share of diesel price that splits buyers
   source: >
-    Set by Tom, 23 Dec 2026. It takes the same excise and fuel tax credit as diesel, so the gap is $1.65
-    a litre against the central diesel price. Replaces $1.50 above diesel, falling 2% a year. For
-    comparison: Grattan, $2.94 average cost of clean fuel made here; NatRoad, about $2 a litre dearer.
+    $3.50 set by Tom, 23 Dec 2026. On 25 Dec 2026 he asked for it to rise as fats and oils are used up. It takes the same
+    excise and fuel tax credit as diesel. The CEFC report has fuel from fats costing $3.14 a litre to make in 2025, the
+    middle of its two cases. With excise that is $3.68 before delivery and margin, so $3.50 is a little low.
   confidence: medium
   owner: Tom
-  date: 2026-12-23
+  date: 2026-12-25
 - id: OT-041
   name: transition_extras
   value: {ventilation_per_litre: 0.30, petrol: 1.75, spare_battery_vehicles: 0.03, load_factor: 0.40, excise: 0.537, wear_moves: [pit_haul, ug_haul, mine_support, ug_crew, yard_handling, trains]}
@@ -800,14 +801,13 @@
   date: 2026-12-24
 - id: OT-050
   name: clean_fuel_supply
-  # billion litres a year by 2050. all: every low carbon liquid fuel. now_feedstock: from crops and wastes
-  # already produced. other_users: jet fuel and other uses that compete for it.
-  value: {all: 12.0, now_feedstock: 8.0, share_for_vehicles: 0.33}
-  unit: billion litres a year; share that these vehicles could draw on
+  # billion litres a year that could be made in Australia by 2050. all: every low carbon liquid fuel. now_feedstock:
+  # from crops and wastes already produced.
+  value: {all: 12.0, now_feedstock: 8.0}
+  unit: billion litres a year
   source: >
     CSIRO, Opportunities and priorities for a low carbon liquid fuel industry (2025): over 12 billion
-    litres a year by 2050 with new crops, 8 billion from existing feedstock. The share left for vehicles
-    after aviation is judgement.
+    litres a year by 2050 with new crops, 8 billion from existing feedstock.
   confidence: medium
   owner: Claude
   date: 2026-12-24
@@ -882,5 +882,63 @@
     Energy ministers' value of emissions reduction, as applied by the Australian Energy Market Commission. The ministers'
     statement ran to 30 June 2026. Infrastructure appraisal uses a higher value, $148 in 2029-30.
   confidence: medium
+  owner: Claude
+  date: 2026-12-25
+- id: OT-056
+  name: fuel_costs
+  # A$ a litre to make in 2025. low: the report's accelerated case. high: its current case. gl: billion litres a year
+  # that could be made here in 2030. fall: real fall in cost each year.
+  value:
+    hefa:
+      tallow: {low: 2.73, high: 3.77}
+      cooking_oil: {low: 2.52, high: 3.53}
+      canola: {low: 2.92, high: 4.23}
+    advanced:
+      - {name: sugarcane, source: atj, low: 3.21, high: 4.62, gl: 0.73}
+      - {name: sorghum, source: atj, low: 3.79, high: 4.90, gl: 0.12}
+      - {name: straw, source: ft, low: 4.18, high: 5.44, gl: 1.24}
+      - {name: bagasse_atj, source: atj, low: 4.19, high: 6.32, gl: 0.09}
+      - {name: straw_atj, source: atj, low: 5.11, high: 6.29, gl: 0.42}
+      - {name: rubbish, source: ft, low: 5.00, high: 6.62, gl: 0.57}
+      - {name: bagasse_ft, source: ft, low: 5.04, high: 6.95, gl: 0.48}
+      - {name: sawmill, source: ft, low: 5.45, high: 7.14, gl: 0.27}
+    fall: {atj: 0.0065, ft: 0.0023}
+  unit: A$ per litre of jet fuel at the plant gate; billion litres a year; share a year
+  source: >
+    CEFC and Deloitte, Refined Ambitions (July 2025). Costs, appendix figures B6-1 and B6-2, printed on the bars.
+    Litres, figure 32, measured off the chart and scaled to the 600 and 1,300 million litres in its text, so about 10%
+    either way. Falls, figure 33, the average of its two lines. The costs are for jet fuel; the report says renewable
+    diesel comes out lower. Wood by AtJ and fuel from hydrogen, all above $8.60, are left out.
+  confidence: medium
+  owner: Claude
+  date: 2026-12-25
+- id: OT-057
+  name: fuel_supply
+  # billion litres a year. hefa: from fats and oils, imports included. hefa_domestic: the part Australia could make.
+  value: {hefa: 5.0, hefa_domestic: 2.0, advanced_from: 2030}
+  unit: billion litres a year open to every user in Australia; first year of advanced fuel
+  source: >
+    Five billion litres set by Tom, 25 Dec 2026, with the rest made here by AtJ and FT. The CEFC report has Australia making
+    1.3 billion litres from fats and oils in 2030 and running out at about 2, so imports carry 3 or more. Advanced
+    supply grows in line from the 2030 figure in OT-056 to CSIRO's 12 billion (OT-050) less 2 billion of HEFA in 2050.
+    FT is not yet proven at scale. The start year is judgement; the CEFC report has AtJ in 2030.
+  confidence: low
+  owner: Tom
+  date: 2026-12-25
+- id: OT-058
+  name: fuel_demand
+  # billion litres a year. sites: every vehicle and generator in this model on the way to net zero, read back from the
+  # net zero run; a test fails if the two drift apart. outside: aircraft and other users.
+  value:
+    sites: {2026: 0.0, 2030: 0.76, 2035: 2.42, 2040: 4.37, 2045: 5.64, 2050: 5.60}
+    outside:
+      central: {2026: 0.05, 2030: 0.9, 2040: 3.5, 2050: 4.2}
+      high: {2026: 0.05, 2030: 0.9, 2040: 3.7, 2050: 8.0}
+  unit: billion litres a year
+  source: >
+    Outside, the CEFC report's central case: 1.05, 5.05 and 7.3 billion litres in 2030, 2040 and 2050 (figure 47), times
+    jet fuel's share of the tonnes cut (figure 49; 57% in 2050 is printed). High is its accelerated case (figures 50 and
+    52). Read off charts. Long distance trucks that SERVO covers are in the model's own figure.
+  confidence: low
   owner: Claude
   date: 2026-12-25

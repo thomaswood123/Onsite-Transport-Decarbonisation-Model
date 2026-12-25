@@ -1059,7 +1059,7 @@ dash.draw('nz-why', (n) => {
 dash.draw('nz-fuel', (n) => {
   if (!ok('nz_years')) return failed(n, 'nz_years');
   const {svg, show, hide, w} = frame(n), h = 300, d = dash.data('nz_years').data, f = Object.fromEntries(dash.data('facts').data.map((r) => [r.key, r.value]));
-  const x = d3.scaleLinear([2026, 2050], [34, w - 14]), y = d3.scaleLinear([0, 13], [h - 28, 10]);
+  const x = d3.scaleLinear([2026, 2050], [34, w - 14]), y = d3.scaleLinear([0, 16], [h - 28, 10]);
   svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', `Renewable diesel needed rises to ${F.d1(d.at(-1).fuel_bl)} billion litres in 2050`);
   for (const t of [0, 4, 8, 12].slice(0, 3)) {
     svg.append('line').attr('class', 'grid').attr('x1', 34).attr('x2', w - 14).attr('y1', y(t)).attr('y2', y(t));
@@ -1067,7 +1067,7 @@ dash.draw('nz-fuel', (n) => {
   }
   svg.append('text').attr('class', 'm').attr('x', 28).attr('y', y(12) + 4).attr('text-anchor', 'end').text(12);
   for (const t of [2030, 2035, 2040, 2045, 2050]) svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 8).attr('text-anchor', 'middle').text(t);
-  for (const [v, t] of [[f.z_supply, 'All clean fuel that could be made here by 2050'], [f.z_ours, 'A third of it']]) {
+  for (const [v, t] of [[f.z_supply, 'All clean fuel open to Australia'], [f.z_ours, 'Left after aircraft and others']]) {
     svg.append('line').attr('class', 'ref').attr('x1', 34).attr('x2', w - 14).attr('y1', y(v)).attr('y2', y(v));
     svg.append('text').attr('class', 'm').attr('x', 40).attr('y', y(v) - 6).text(t);
   }
@@ -1183,13 +1183,15 @@ dash.draw('firm-all-rows', (n) => n.replaceChildren(...firmTotals().map((r) => {
 // ---------- cost of cutting ----------
 const KINDS = [['Hybrid machines', ['hybrid']], ['Battery machines, whole mines and overhead lines', ['battery', 'battery_clean', 'convert', 'convert_clean', 'trolley', 'trolley_clean']], ['Power for generators and pumps', ['grid', 'grid_clean']], ['Renewable diesel', ['renewable_diesel']]];
 const kindOf = (o) => KINDS.findIndex(([, k]) => k.includes(o));
-const kindInk = (i) => [dash.colors[1], dash.colors[0], dash.colors[2], 'var(--cds-chart-muted)'][i];
+const kindInk = (i) => [dash.colors[1], dash.colors[0], dash.colors[2], 'var(--cds-chart-muted)', dash.colors[3]][i];
 const maccYear = document.querySelector('#macc-year'), maccView = document.querySelector('#macc-view'), maccPick = document.querySelector('#macc-pick'), maccFirm = document.querySelector('#macc-firm'), maccDiesel = document.querySelector('#macc-diesel'), maccPlay = document.querySelector('#macc-play');
 const EVERY = 'All companies', SPAN = d3.range(2026, 2051), SHOWN = [2026, 2030, 2035, 2040, 2045, 2050];
 const maccSites = () => (ok('macc_sites') ? dash.data('macc_sites').data : []);
 const maccName = (k) => dash.data('macc_names').data?.find((r) => r.key === k)?.name ?? k;
-let maccSite = 'SG25-062';
+let maccSite = null;
 const firmSites = () => maccSites().filter((r) => maccFirm.value === EVERY || r.company === maccFirm.value);
+// The host hands out fresh copies of the rows, so a site is found by its id and not by its object.
+const siteIndex = (r) => (r ? maccSites().findIndex((q) => q.site_id === r.site_id) : -1);
 const maccNow = () => firmSites().find((r) => r.site_id === maccSite) ?? firmSites()[0];
 const maccSet = () => `macc_curve${maccView.value === 'owner' ? '_owner' : ''}${maccDiesel.value === 'low' ? '_low' : ''}`;
 // The curve is stored as one row for each site, kind of work and option, with a list of years held as text.
@@ -1212,15 +1214,16 @@ const maccSteps = (site, year = +maccYear.value) => {
   }
   return out.sort((a, b) => a.per_t - b.per_t);
 };
+const cents = (v) => (v === null || v === undefined ? DASH : `$${F.d2(v)}`);
 const dollars = (v) => (v === null || v === undefined ? DASH : `${v < 0 ? '\u2212' : ''}$${F.int(Math.abs(v))}`);
-const MACC_ALL = ['macc-title', 'macc-kpis', 'macc-says', 'macc-chart', 'macc-years', 'macc-years-says', 'macc-parity-says', 'macc-parity-chart', 'macc-parity-rows', 'macc-steps-title', 'macc-step-rows', 'macc-steps-note', 'macc-list-title', 'macc-site-list'], MACC_FIRM = ['macc-ways-says', 'macc-way-rows'], MACC_SITE = ['macc-site-title', 'macc-site-says', 'macc-site-chart', 'macc-site-rows', 'macc-options-note', 'macc-option-rows', 'macc-facts-note', 'macc-fact-rows'];
-const goSite = (id, go) => { if (!firmSites().some((r) => r.site_id === id)) goMaccFirm(EVERY); maccSite = id; if (maccPick) maccPick.value = id; redraw(MACC_SITE); if (go) document.querySelector('#macc-site').scrollIntoView({block: 'start'}); };
+const MACC_ALL = ['macc-title', 'macc-kpis', 'macc-says', 'macc-chart', 'macc-years', 'macc-years-says', 'macc-fuel-price', 'macc-fuel-mix', 'macc-race-title', 'macc-race-says', 'macc-race', 'macc-parity-says', 'macc-parity-chart', 'macc-parity-rows', 'macc-steps-title', 'macc-step-rows', 'macc-steps-note', 'macc-list-title', 'macc-site-list'], MACC_FIRM = ['macc-ways-says', 'macc-way-rows'], MACC_SITE = ['macc-chart', 'macc-race-title', 'macc-race-says', 'macc-race', 'macc-site-title', 'macc-site-short', 'macc-site-detail', 'macc-site-says', 'macc-site-chart', 'macc-site-rows', 'macc-options-note', 'macc-option-rows', 'macc-facts-note', 'macc-fact-rows'];
+const goSite = (id, go) => { if (!firmSites().some((r) => r.site_id === id)) goMaccFirm(EVERY); maccSite = id; if (maccPick) maccPick.value = id; redraw(MACC_SITE); if (go) document.querySelector('#macc-curve-card').scrollIntoView({block: 'start'}); };
 const fillSites = () => {
   maccPick.replaceChildren(...firmSites().sort((a, b) => d3.ascending(a.asset, b.asset)).map((r) => el('option', {value: r.site_id, text: r.asset})));
   maccSite = maccNow()?.site_id ?? maccSite; maccPick.value = maccSite;
 };
 const goMaccFirm = (name) => { maccFirm.value = name; if (!maccFirm.value) maccFirm.value = EVERY; fillSites(); redraw([...MACC_ALL, ...MACC_FIRM, ...MACC_SITE]); };
-const goYear = (y) => { maccYear.value = y; document.querySelector('#macc-year-now').textContent = y; redraw([...MACC_ALL, 'macc-site-chart', 'macc-site-rows', 'macc-site-says']); };
+const goYear = (y) => { maccYear.value = y; document.querySelector('#macc-year-now').textContent = y; redraw([...MACC_ALL, 'macc-site-title', 'macc-site-short', 'macc-site-detail', 'macc-site-chart', 'macc-site-rows', 'macc-site-says']); };
 let playing = null;
 const stopPlay = () => { clearInterval(playing); playing = null; maccPlay.textContent = 'Play the years'; };
 maccPlay?.addEventListener('click', () => {
@@ -1239,13 +1242,15 @@ dash.onData(() => {
   maccFirm.replaceChildren(el('option', {value: EVERY, text: EVERY}), ...firms.map(([k, ml]) => el('option', {value: k, text: `${k} (${F.int(ml)} ML)`})));
   maccFirm.value = EVERY; fillSites();
 });
+const fuelAt = (y = +maccYear.value) => dash.data('macc_fuel').data?.find((r) => +r.year === y);
+const fuelAhead = (y = +maccYear.value) => fuelAt(y)?.[`ahead_${maccView.value}`];
 const outlookAt = (y) => dash.data('macc_outlook').data?.find((r) => +r.year === y);
 const priceLine = () => { const v = Math.round(outlookAt(+maccYear.value)?.value ?? 157); return maccView.value === 'owner' ? {v: 88, name: 'Safeguard price ceiling, $88'} : {v, name: `Official value of a tonne, $${v}`}; };
 // Scales that hold for every year, so that a change in the curve is a change in the numbers.
-const maccScale = (site) => { let most = 0, low = 0, high = 200; for (const y of SPAN) { const r = maccSteps(site, y); most = Math.max(most, d3.sum(r, (q) => q.kt)); low = Math.min(low, d3.min(r, (q) => q.per_t) ?? 0); high = Math.max(high, d3.max(r, (q) => q.per_t) ?? 0); } return {most, low: Math.max(-400, low), high: Math.min(1000, high * 1.08)}; };
+const maccScale = (site) => { let most = 0, low = 0, high = 200; for (const y of SPAN) { const r = maccSteps(site, y); most = Math.max(most, d3.sum(r, (q) => q.kt)); low = Math.min(low, d3.min(r, (q) => q.per_t) ?? 0); high = Math.max(high, d3.max(r, (q) => q.per_t) ?? 0); } return {most, low: Math.max(-400, low), high: Math.min(1400, high * 1.08)}; };
 const kept = new Map();
 const scaleFor = (site) => { const k = [maccSet(), site ?? maccFirm.value].join('|'); if (!kept.has(k)) kept.set(k, maccScale(site)); return kept.get(k); };
-const curveChart = (n, rows, label, h, scale) => {
+const curveChart = (n, rows, label, h, scale, chosen, choose) => {
   const {svg, show, hide, w} = frame(n); let at = 0;
   const {most, low, high: top} = scale;
   const d = rows.map((r) => { const q = {...r, from: at, to: at + r.kt, h: Math.max(low, Math.min(top, r.per_t))}; at = q.to; return q; }), mega = most > 2000;
@@ -1259,15 +1264,21 @@ const curveChart = (n, rows, label, h, scale) => {
   svg.append('text').attr('class', 'm').attr('x', w - 10).attr('y', h - 2).attr('text-anchor', 'end').text(mega ? 'Million tonnes cut a year' : 'Thousand tonnes cut a year');
   svg.append('g').selectAll('rect').data(d).join('rect').attr('x', (r) => x(r.from)).attr('width', (r) => Math.max(0.4, x(r.to) - x(r.from) - (d.length < 40 ? 1.5 : 0)))
     .attr('y', (r) => y(Math.max(0, r.h))).attr('height', (r) => Math.max(1, Math.abs(y(r.h) - y(0)))).style('fill', (r) => kindInk(kindOf(r.option)));
+  // Every litre costs the same, so a renewable diesel block is split by height into where the fuel comes from.
+  const made = 1 - (fuelAt()?.[`hefa_${maccView.value}`] ?? 1), fuel = d.filter((r) => kindOf(r.option) === 3 && r.h > 0);
+  if (made > 0.005) svg.append('g').selectAll('rect').data(fuel).join('rect').attr('x', (r) => x(r.from)).attr('width', (r) => Math.max(0.4, x(r.to) - x(r.from) - (d.length < 40 ? 1.5 : 0)))
+    .attr('y', (r) => y(r.h)).attr('height', (r) => (y(0) - y(r.h)) * made).style('fill', kindInk(4));
+  if (chosen !== undefined) svg.append('g').selectAll('rect').data(d.filter((r) => r.site === chosen)).join('rect').attr('x', (r) => x(r.from)).attr('width', (r) => Math.max(2, x(r.to) - x(r.from))).attr('y', h - 33).attr('height', 4).style('fill', 'var(--color-fg)');
   svg.append('line').attr('x1', 52).attr('x2', w - 10).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
   const p = priceLine();
   svg.append('line').attr('x1', 52).attr('x2', w - 10).attr('y1', y(p.v)).attr('y2', y(p.v)).style('stroke', 'var(--cds-text-secondary)').style('stroke-dasharray', '4 4');
   svg.append('text').attr('x', w - 14).attr('y', y(p.v) - 6).attr('text-anchor', 'end').style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 4).text(p.name);
-  svg.append('rect').attr('width', w).attr('height', h).style('fill', 'transparent').on('pointermove', (e) => {
-    const t = x.invert(d3.pointer(e)[0]); if (t > at) return hide(); const r = d[Math.max(0, Math.min(d.length - 1, d3.bisector((q) => q.to).left(d, t)))];
+  const under_ = (e) => { const t = x.invert(d3.pointer(e)[0]); return t > at ? null : d[Math.max(0, Math.min(d.length - 1, d3.bisector((q) => q.to).left(d, t)))]; };
+  svg.append('rect').attr('width', w).attr('height', h).style('fill', 'transparent').style('cursor', choose ? 'pointer' : null).on('click', (e) => { const r = under_(e); if (r && choose) choose(r.site); }).on('pointermove', (e) => {
+    const r = under_(e); if (!r) return hide();
     show(e, maccSites()[r.site]?.asset ?? '', `${maccName(r.option)}: ${maccName(r.move).toLowerCase()}`, `${dollars(r.per_t)} a tonne, ${r.kt < 10 ? F.d1(r.kt) : F.int(r.kt)} kt a year`);
   }).on('pointerleave', hide);
-  n.append(legend(KINDS.map(([t], i) => [t, kindInk(i)]).filter((_, i) => d.some((r) => kindOf(r.option) === i))));
+  n.append(legend([...KINDS.map(([t], i) => [i === 3 ? 'Renewable diesel, share from fats and oils' : t, kindInk(i)]).filter((_, i) => d.some((r) => kindOf(r.option) === i)), ...(fuel.length && made > 0.005 ? [['Renewable diesel, share made here by AtJ and FT', kindInk(4)]] : [])]));
 };
 const under = (rows, v) => d3.sum(rows.filter((r) => r.per_t <= v), (r) => r.kt) / 1000;
 dash.draw('macc-kpis', (n) => {
@@ -1277,9 +1288,9 @@ dash.draw('macc-kpis', (n) => {
   const saved = -d3.sum(rows.filter((r) => r.per_t < 0), (r) => r.cost_m), fuel = d3.sum(rd, (r) => r.kt);
   n.replaceChildren(kpi('At no net cost', size(0), saved > 0.5 ? `a year, saving $${F.int(saved)} million if the model has every cost` : 'a year'), kpi(`Up to $${p.v} a tonne`, size(p.v), 'a year in all'),
     kpi('Up to $200 a tonne', size(200), 'a year in all'), kpi('Everything', size(Infinity), `a year, ${F.pct(fuel / d3.sum(rows, (r) => r.kt))} of it from renewable diesel`),
-    kpi('Renewable diesel', rd.length ? `$${F.int(d3.median(rd, (r) => r.per_t))}` : DASH, 'a tonne, at $3.50 a litre'));
+    kpi('Renewable diesel', rd.length ? `$${F.int(d3.median(rd, (r) => r.per_t))}` : DASH, `a tonne, at ${cents(fuelAhead())} a litre over the years ahead`));
 });
-dash.draw('macc-title', (n) => { n.textContent = `${maccFirm.value}, change made in ${maccYear.value}`; });
+dash.draw('macc-title', (n) => { n.textContent = `${maccFirm.value}, ${maccYear.value}`; });
 dash.draw('macc-says', (n) => {
   const rows = maccSteps(), many = firmSites().length, open_ = new Set(rows.map((r) => r.site)).size;
   n.textContent = `${plural(open_, 'site')} of ${F.int(many)} still running in ${maccYear.value}, of those that burn 1 ML of diesel a year or more. ${maccView.value === 'economy' ? 'Cost to the economy uses a 7% rate and leaves out fuel tax and credits.' : 'Cost to the owner uses the return each kind of owner needs, about 10 to 14%, and diesel after tax credits.'}${maccFirm.value === EVERY ? '' : ' The company runs these sites. Tonnes are for the whole site, whatever share it owns.'}`;
@@ -1287,7 +1298,7 @@ dash.draw('macc-says', (n) => {
 dash.draw('macc-chart', (n) => {
   const rows = maccSteps(); if (!ok(maccSet())) return failed(n, maccSet());
   if (!rows.length) return n.replaceChildren(el('p', {class: 'ot-muted', text: `Nothing to show for ${maccYear.value}: the model has every site shut by then.`}));
-  curveChart(n, rows, `Cost curve for ${maccFirm.value} in ${maccYear.value}. ${F.d1(under(rows, 0))} million tonnes at no net cost, ${F.d1(under(rows, 200))} at up to $200 a tonne and ${F.d1(under(rows, Infinity))} in all.`, 340, scaleFor());
+  curveChart(n, rows, `Cost curve for ${maccFirm.value} in ${maccYear.value}. ${F.d1(under(rows, 0))} million tonnes at no net cost, ${F.d1(under(rows, 200))} at up to $200 a tonne and ${F.d1(under(rows, Infinity))} in all.`, 340, scaleFor(), siteIndex(maccNow()), (i) => goSite(maccSites()[i].site_id));
 });
 const LEVELS = [[0, 'No net cost', 100], [100, 'Up to $100', 78], [200, 'Up to $200', 58], [400, 'Up to $400', 42]];
 const levelInk = (p) => `color-mix(in srgb, ${dash.colors[0]} ${p}%, var(--color-panel))`;
@@ -1316,7 +1327,7 @@ dash.draw('macc-years', (n) => {
 });
 dash.draw('macc-price-rows', (n) => {
   if (!ok('macc_outlook')) return;
-  const m = (k) => (r) => `$${F.d1(r[k])} m`, rows = [['Battery haul truck, 240 tonnes', m('battery_truck_m')], ['Diesel haul truck', m('diesel_truck_m')], ['Hybrid kit for a haul truck', m('kit_m')],
+  const m = (k) => (r) => `$${F.d1(r[k])} m`, rows = [['Renewable diesel at site, $ a litre', (r) => cents(r.fuel)], ['Battery haul truck, 240 tonnes', m('battery_truck_m')], ['Diesel haul truck', m('diesel_truck_m')], ['Hybrid kit for a haul truck', m('kit_m')],
     ['Battery support machine, added price', (r) => F.pct(r.support_extra)], ['Battery locomotive, added price', (r) => F.pct(r.loco_extra)],
     ['Queensland grid, t a MWh', (r) => F.d2(r.grid_qld)], ['NSW grid', (r) => F.d2(r.grid_nsw)], ['South west WA grid', (r) => F.d2(r.grid_wa_south)], ['Pilbara grid', (r) => F.d2(r.grid_wa_north)], ['Official value of a tonne', (r) => `$${F.int(r.value)}`]];
   n.replaceChildren(...rows.map(([name, f]) => el('tr', {}, td(name), ...SHOWN.map((y) => td(f(outlookAt(y)), 'n')))));
@@ -1336,7 +1347,6 @@ dash.draw('macc-way-rows', (n) => {
 const siteRow = (r, id, cells) => { const has = maccSites().some((q) => q.site_id === id), tr = el('tr', {'data-key': enc(id), ...(has ? {class: 'ot-pick', tabindex: '0'} : {})}, ...cells);
   if (has) { tr.addEventListener('click', () => goSite(id, true)); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') goSite(id, true); }); } return tr; };
 const STEP_ROWS = 150;
-const RD_PRICE = 3.5, cents = (v) => (v === null || v === undefined ? DASH : `$${F.d2(v)}`);
 const parityRows = () => {
   if (!ok('macc_parity', 'macc_sites')) return [];
   const names = maccSites(), y = +maccYear.value;
@@ -1344,27 +1354,85 @@ const parityRows = () => {
     .map((r) => ({site: names[r.site], price: r.price[y - r.y0], own: r.own_power[y - r.y0], hybrid: r.with_hybrids[y - r.y0], ml: r.ml[y - r.y0]})).filter((r) => r.price !== undefined && r.price !== null).sort((a, b) => a.price - b.price);
 };
 dash.draw('macc-parity-says', (n) => {
-  const rows = parityRows(), all = d3.sum(rows, (r) => r.ml), win = rows.filter((r) => r.price <= RD_PRICE);
-  n.textContent = rows.length ? `If a site has to stop burning ordinary diesel, it can buy renewable diesel or electrify. For ${maccFirm.value === EVERY ? 'all companies' : maccFirm.value} in ${maccYear.value}, at $3.50 a litre electrifying is the cheaper of the two at ${F.int(win.length)} of ${plural(rows.length, 'site')}, with ${F.pct(d3.sum(win, (r) => r.ml) / all)} of the diesel that batteries could replace. Cost to the ${maccView.value}.` : `No site has a battery option in ${maccYear.value}.`;
+  const rows = parityRows(), all = d3.sum(rows, (r) => r.ml), win = rows.filter((r) => r.price <= fuelAhead());
+  n.textContent = rows.length ? `If a site has to stop burning ordinary diesel, it can buy renewable diesel or electrify. For ${maccFirm.value === EVERY ? 'all companies' : maccFirm.value} in ${maccYear.value}, with renewable diesel averaging ${cents(fuelAhead())} a litre over the years ahead, electrifying is the cheaper of the two at ${F.int(win.length)} of ${plural(rows.length, 'site')}, with ${F.pct(d3.sum(win, (r) => r.ml) / all)} of the diesel that batteries could replace. Cost to the ${maccView.value}.` : `No site has a battery option in ${maccYear.value}.`;
 });
 dash.draw('macc-parity-chart', (n) => {
   if (!ok('macc_parity')) return failed(n, 'macc_parity');
   const rows = parityRows(), all = d3.sum(rows, (r) => r.ml); if (!rows.length) return n.replaceChildren();
-  const {svg, show, hide, w} = frame(n), h = 260, x = d3.scaleLinear([1, 5], [44, w - 14]), y = d3.scaleLinear([0, 1], [h - 40, 10]);
+  const {svg, show, hide, w} = frame(n), h = 260, x = d3.scaleLinear([1, 7], [44, w - 14]), y = d3.scaleLinear([0, 1], [h - 40, 10]);
   const at = (v) => { const r = rows.filter((q) => q.price <= v); return {sites: r.length, share: d3.sum(r, (q) => q.ml) / all}; };
   svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', `Share of diesel where electrifying beats renewable diesel: ${F.pct(at(2.5).share)} at $2.50 a litre, ${F.pct(at(3).share)} at $3.00 and ${F.pct(at(3.5).share)} at $3.50`);
   for (const t of [0, 0.25, 0.5, 0.75, 1]) {
     svg.append('line').attr('class', 'grid').attr('x1', 44).attr('x2', w - 14).attr('y1', y(t)).attr('y2', y(t));
     svg.append('text').attr('class', 'm').attr('x', 38).attr('y', y(t) + 4).attr('text-anchor', 'end').text(F.pct(t));
   }
-  for (const t of [1, 2, 3, 4, 5]) svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 22).attr('text-anchor', 'middle').text(`$${t}`);
+  for (const t of [1, 2, 3, 4, 5, 6, 7]) svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 22).attr('text-anchor', 'middle').text(`$${t}`);
   svg.append('text').attr('class', 'm').attr('x', w - 14).attr('y', h - 4).attr('text-anchor', 'end').text('Renewable diesel price, $ a litre');
-  svg.append('path').attr('d', d3.line((v) => x(v), (v) => y(at(v).share)).curve(d3.curveStepAfter)(d3.range(1, 5.001, 0.02))).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2.5);
-  svg.append('line').attr('class', 'ref').attr('x1', x(RD_PRICE)).attr('x2', x(RD_PRICE)).attr('y1', 10).attr('y2', h - 40);
-  svg.append('text').attr('x', x(RD_PRICE) + 6).attr('y', h - 50).style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 4).text('Price used here, $3.50');
+  svg.append('path').attr('d', d3.line((v) => x(v), (v) => y(at(v).share)).curve(d3.curveStepAfter)(d3.range(1, 7.001, 0.02))).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2.5);
+  svg.append('line').attr('class', 'ref').attr('x1', x(fuelAhead())).attr('x2', x(fuelAhead())).attr('y1', 10).attr('y2', h - 40);
+  svg.append('text').attr('x', x(fuelAhead()) + 6).attr('y', h - 50).style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 4).text(`Price in the model, ${cents(fuelAhead())}`);
   svg.append('rect').attr('width', w).attr('height', h).style('fill', 'transparent').on('pointermove', (e) => {
-    const v = Math.max(1, Math.min(5, x.invert(d3.pointer(e)[0]))), r = at(v); show(e, `${cents(v)} a litre`, `Electrifying is cheaper at ${plural(r.sites, 'site')}`, `${F.pct(r.share)} of the diesel batteries could replace`);
+    const v = Math.max(1, Math.min(7, x.invert(d3.pointer(e)[0]))), r = at(v); show(e, `${cents(v)} a litre`, `Electrifying is cheaper at ${plural(r.sites, 'site')}`, `${F.pct(r.share)} of the diesel batteries could replace`);
   }).on('pointerleave', hide);
+});
+const YEARS_SHOWN = [2026, 2030, 2035, 2040, 2045, 2050];
+// A yearly line chart with one or more named lines and an optional band.
+const yearLines = (n, {lines, band, h, top, bottom = 0, label, mark, tip}) => {
+  const {svg, show, hide, w} = frame(n), x = d3.scaleLinear([2026, 2050], [44, w - 16]), y = d3.scaleLinear([bottom, top], [h - 26, 12]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', label);
+  for (const t of y.ticks(5)) {
+    svg.append('line').attr('class', 'grid').attr('x1', 44).attr('x2', w - 16).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', 38).attr('y', y(t) + 4).attr('text-anchor', 'end').text(`$${t}`);
+  }
+  for (const t of YEARS_SHOWN) svg.append('text').attr('class', 'm').attr('x', x(t)).attr('y', h - 6).attr('text-anchor', t === 2050 ? 'end' : 'middle').text(t);
+  if (band) svg.append('path').attr('d', d3.area((r) => x(r.year), (r) => y(Math.max(bottom, r.low)), (r) => y(Math.min(top, r.high)))(band)).style('fill', 'var(--cds-chart-muted)').style('opacity', 0.3);
+  svg.append('line').attr('class', 'ref').attr('x1', x(+maccYear.value)).attr('x2', x(+maccYear.value)).attr('y1', 12).attr('y2', h - 26);
+  if (mark) svg.append('text').attr('class', 'm').attr('x', x(mark.year)).attr('y', y(mark.at) + 4).attr('text-anchor', 'middle').style('paint-order', 'stroke').style('stroke', 'var(--color-panel)').style('stroke-width', 4).text(mark.text);
+  for (const l of lines) svg.append('path').attr('d', d3.line().defined((r) => r[1] !== null && r[1] !== undefined).x((r) => x(r[0])).y((r) => y(Math.max(bottom, Math.min(top, r[1]))))(l.at)).style('fill', 'none').style('stroke', l.ink).style('stroke-width', 2.5).style('stroke-dasharray', l.dash ?? null);
+  svg.append('rect').attr('width', w).attr('height', h).style('fill', 'transparent').style('cursor', 'pointer').on('pointermove', (e) => { const v = Math.max(2026, Math.min(2050, Math.round(x.invert(d3.pointer(e)[0])))); show(e, String(v), ...tip(v)); }).on('pointerleave', hide)
+    .on('click', (e) => { stopPlay(); goYear(Math.max(2026, Math.min(2050, Math.round(x.invert(d3.pointer(e)[0]))))); });
+};
+dash.draw('macc-fuel-price', (n) => {
+  if (!ok('macc_fuel')) return failed(n, 'macc_fuel');
+  const d = dash.data('macc_fuel').data;
+  yearLines(n, {h: 250, top: 8, bottom: 0, band: d, lines: [{at: d.map((r) => [r.year, r.price]), ink: dash.colors[0]}, {at: d.map((r) => [r.year, r[`ahead_${maccView.value}`]]), ink: dash.colors[0], dash: '5 4'}],
+    label: `Renewable diesel price: ${cents(d[0].price)} a litre in 2026, ${cents(d[14].price)} in 2040 and ${cents(d[24].price)} in 2050`,
+    tip: (y) => { const r = fuelAt(y); return [`Price: ${cents(r.price)} a litre`, `Range: ${cents(r.low)} to ${cents(r.high)}`, `Average over the next 15 years: ${cents(r[`ahead_${maccView.value}`])}`]; }});
+  n.append(legend([['Price in the year, with its range', dash.colors[0]]]), el('p', {class: 'ot-muted ot-small', text: 'The dashed line is the average over the next 15 years, which is what an asset that starts in that year is charged.'}));
+});
+const FUELS = [['hefa', 'Fats and oils (HEFA), with imports', () => 'var(--cds-chart-muted)'], ['atj', 'Sugar and grain (AtJ), made here', () => dash.colors[3]], ['ft', 'Straw and waste (FT), made here', () => dash.colors[1]]];
+dash.draw('macc-fuel-mix', (n) => {
+  if (!ok('macc_fuel')) return failed(n, 'macc_fuel');
+  const d = dash.data('macc_fuel').data, {svg, show, hide, w} = frame(n), h = 250, x = d3.scaleBand([...SPAN], [34, w - 6]).paddingInner(0.18), y = d3.scaleLinear([0, 12], [h - 26, 12]);
+  svg.attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('aria-label', `Litres by source. In 2050, ${F.d1(d[24].hefa)} billion from fats and oils, ${F.d1(d[24].atj)} from AtJ and ${F.d1(d[24].ft)} from FT`);
+  for (const t of [0, 4, 8, 12]) {
+    svg.append('line').attr('class', 'grid').attr('x1', 34).attr('x2', w - 6).attr('y1', y(t)).attr('y2', y(t));
+    svg.append('text').attr('class', 'm').attr('x', 28).attr('y', y(t) + 4).attr('text-anchor', 'end').text(t);
+  }
+  for (const t of YEARS_SHOWN) svg.append('text').attr('class', 'm').attr('x', x(t) + x.bandwidth() / 2).attr('y', h - 6).attr('text-anchor', t === 2050 ? 'end' : 'middle').text(t);
+  for (const r of d) {
+    let at = 0;
+    for (const [k, , ink] of FUELS) { if (r[k] > 0.005) svg.append('rect').attr('x', x(r.year)).attr('width', x.bandwidth()).attr('y', y(at + r[k])).attr('height', Math.max(0.5, y(at) - y(at + r[k]) - (at ? 1 : 0))).style('fill', ink()).style('opacity', r.year === +maccYear.value ? 1 : 0.8); at += r[k]; }
+    svg.append('rect').attr('x', x(r.year)).attr('width', x.step()).attr('y', 0).attr('height', h - 26).style('fill', 'transparent')
+      .on('pointermove', (e) => show(e, String(r.year), ...FUELS.map(([k, t]) => `${t}: ${F.d1(r[k])}`), `Sites in this model use ${F.d1(r.sites_gl)}, aircraft and others ${F.d1(r.outside_gl)}`)).on('pointerleave', hide);
+  }
+  n.append(legend(FUELS.map(([, t, ink]) => [t, ink()])));
+});
+const raceRow = () => { const i = siteIndex(maccNow()); return ok('macc_parity') && i >= 0 ? readRows('macc_parity', ['price', 'own_power', 'with_hybrids', 'ml']).find((r) => r.site === i && r.view === maccView.value) : undefined; };
+dash.draw('macc-race-title', (n) => { n.textContent = `${maccNow()?.asset ?? 'Asset'}: electrify or buy renewable diesel?`; });
+dash.draw('macc-race-says', (n) => {
+  const r = raceRow(), name = maccNow()?.asset; if (!r) { n.textContent = `No battery option is on sale for the work at ${name} while it is open, so its choice is hybrids or renewable diesel.`; return; }
+  const on = r.price.map((v, i) => ({year: r.y0 + i, v, fuel: fuelAhead(r.y0 + i)})).filter((q) => q.v !== null), wins = on.filter((q) => q.v <= q.fuel);
+  n.textContent = !wins.length ? `Renewable diesel is the cheaper of the two at ${name} in every year a battery option exists.` : wins.length === on.length ? `Electrifying costs less than renewable diesel at ${name} in every year from ${on[0].year}, when a battery option is first on sale, to ${on.at(-1).year}.` : `Electrifying costs less than renewable diesel at ${name} in ${wins.length} of the ${on.length} years a battery option exists, first in ${wins[0].year}.`;
+});
+dash.draw('macc-race', (n) => {
+  const r = raceRow(); n.style.minHeight = r ? '' : '0'; if (!r) return n.replaceChildren();
+  const at = (y) => r.price[y - r.y0] ?? null, most = Math.max(7, Math.min(12, (d3.max(r.price.filter((v) => v !== null)) ?? 7) * 1.05));
+  yearLines(n, {h: 240, top: most, bottom: 0, lines: [{at: SPAN.map((y) => [y, fuelAhead(y)]), ink: 'var(--cds-text-secondary)', dash: '5 4'}, {at: SPAN.map((y) => [y, at(y)]), ink: dash.colors[0]}],
+    label: `Cost of electrifying ${maccNow().asset} for each litre replaced, against the price of renewable diesel, by year of change`,
+    tip: (y) => [`Electrifying: ${cents(at(y))} for each litre replaced`, `Renewable diesel: ${cents(fuelAhead(y))} a litre`]});
+  n.append(legend([['Electrifying, $ for each litre replaced', dash.colors[0]], ['Renewable diesel, average over the next 15 years', 'var(--cds-text-secondary)']]));
 });
 dash.draw('macc-steps-title', (n) => { n.textContent = `Every step for ${maccFirm.value === EVERY ? 'all companies' : maccFirm.value}, cheapest first, ${maccYear.value}`; });
 dash.draw('macc-step-rows', (n) => {
@@ -1378,7 +1446,12 @@ dash.draw('macc-part-rows', (n) => {
   n.replaceChildren(...[...dash.data('macc_parts').data].sort((a, b) => a.per_t - b.per_t).map((r) => el('tr', {}, td(maccName(r.option)), td(maccName(r.move)), ...['fuel', 'power', 'machines', 'works', 'lost', 'upkeep', 'total'].map((k) => td(Math.abs(r[k]) < 0.5 ? DASH : dollars(r[k]), 'n')), td(F.pct(r.kept), 'n'), td(dollars(r.per_t), 'n'))));
 });
 table('macc-change-rows', 'macc_changes', (r) => el('tr', {}, td(r.step), td(F.d1(r.neg_mt), 'n'), td(F.int(r.saves_m), 'n'), td(dollars(r.lowest), 'n'), td(F.d1(r.upto_200), 'n'), td(r.why ?? '', 'ot-wide')));
-dash.draw('macc-site-title', (n) => { n.textContent = maccNow()?.asset ?? 'Chosen site'; });
+dash.draw('macc-site-title', (n) => { n.textContent = `${maccNow()?.asset ?? 'Chosen asset'}, ${maccYear.value}`; });
+dash.draw('macc-site-detail', (n) => { n.textContent = `Every step at ${maccNow()?.asset ?? 'the asset'}, change made in ${maccYear.value}`; });
+dash.draw('macc-site-short', (n) => {
+  const r = maccNow(); if (!r) return; const s = maccSteps(siteIndex(r)), all = d3.sum(s, (q) => q.kt), f = (v) => (v < 0.05 ? 'none' : v < 10 ? F.d1(v) : F.int(v)), up = (v) => under(s, v) * 1000;
+  n.textContent = all ? `${r.company}. ${f(all)} kt a year can be cut in ${maccYear.value}: ${f(up(0))} at no net cost, ${f(up(200))} at up to $200 a tonne, and ${f(d3.sum(s.filter((q) => q.option === 'renewable_diesel'), (q) => q.kt))} that falls to renewable diesel.` : `${r.company}. The model has this asset shut by ${maccYear.value}.`;
+});
 dash.draw('macc-site-says', (n) => {
   const r = maccNow(); if (!r) return;
   const w = ok('macc_power') ? dash.data('macc_power').data.find((q) => q.site_id === r.site_id) : null;
@@ -1389,15 +1462,15 @@ dash.draw('macc-site-says', (n) => {
 });
 dash.draw('macc-site-chart', (n) => {
   const r = maccNow(); if (!r) return failed(n, 'macc_sites');
-  const rows = maccSteps(maccSites().indexOf(r));
+  const rows = maccSteps(siteIndex(r));
   if (!rows.length) return n.replaceChildren(el('p', {class: 'ot-muted', text: `Nothing to show for ${maccYear.value}: the model has this site shut by then. Choose an earlier year.`}));
-  curveChart(n, rows, `Cost curve for ${r.asset} in ${maccYear.value}`, 240, scaleFor(maccSites().indexOf(r)));
+  curveChart(n, rows, `Cost curve for ${r.asset} in ${maccYear.value}`, 340, scaleFor(siteIndex(r)));
 });
 dash.draw('macc-site-rows', (n) => {
   const r = maccNow(); if (!r) return;
-  n.replaceChildren(...maccSteps(maccSites().indexOf(r)).map((s) => el('tr', {}, td(maccName(s.option)), td(maccName(s.move)), td(F.d1(s.kt), 'n'), td(dollars(s.per_t), 'n'), td(F.d1(s.cost_m), 'n'), td(s.capital_m > 0 ? F.int(s.capital_m) : DASH, 'n'))));
+  n.replaceChildren(...maccSteps(siteIndex(r)).map((s) => el('tr', {}, td(maccName(s.option)), td(maccName(s.move)), td(F.d1(s.kt), 'n'), td(dollars(s.per_t), 'n'), td(F.d1(s.cost_m), 'n'), td(s.capital_m > 0 ? F.int(s.capital_m) : DASH, 'n'))));
 });
-const maccOptions = () => { const r = maccNow(), i = maccSites().indexOf(r); return ok('macc_options') ? dash.data('macc_options').data.filter((o) => o.site === i) : []; };
+const maccOptions = () => { const r = maccNow(), i = siteIndex(r); return ok('macc_options') ? dash.data('macc_options').data.filter((o) => o.site === i) : []; };
 dash.draw('macc-options-note', (n) => { n.textContent = maccOptions().length ? 'Cost to the economy, $ million over the years shown, in today\u2019s value. A minus sign is a saving. Options for the same work are alternatives and do not add up.' : 'Listed only for sites that burn 5 ML a year or more and still run in 2035.'; });
 dash.draw('macc-option-rows', (n) => {
   const cell = (v) => td(Math.abs(v) < 0.05 ? DASH : `${v < 0 ? '\u2212' : ''}${F.d1(Math.abs(v))}`, 'n');
@@ -1414,7 +1487,7 @@ dash.draw('macc-power-rows', (n) => { if (!ok('macc_power', 'macc_sites')) retur
 dash.draw('macc-list-title', (n) => { n.textContent = `${maccFirm.value === EVERY ? 'Every site' : `Sites run by ${maccFirm.value}`}, largest cut first, ${maccYear.value}`; });
 dash.draw('macc-site-list', (n) => { if (!ok('macc_sites', maccSet())) return failed(n, 'macc_sites');
   const by = d3.group(maccSteps(), (r) => r.site), names = maccSites();
-  const rows = firmSites().map((r) => { const s = by.get(names.indexOf(r)) ?? [], own = s.filter((q) => q.option !== 'renewable_diesel'), main = d3.greatest(own, (q) => q.kt), upto = (v) => d3.sum(s.filter((q) => q.per_t <= v), (q) => q.kt);
+  const place = new Map(names.map((q, i) => [q.site_id, i])), rows = firmSites().map((r) => { const s = by.get(place.get(r.site_id)) ?? [], own = s.filter((q) => q.option !== 'renewable_diesel'), main = d3.greatest(own, (q) => q.kt), upto = (v) => d3.sum(s.filter((q) => q.per_t <= v), (q) => q.kt);
     return {r, main, at: [0, 100, 200, Infinity].map(upto), money: d3.sum(d3.rollups(own, (v) => d3.max(v, (q) => q.capital_m ?? 0), (q) => q.move), ([, v]) => v)}; }).sort((a, b) => b.at[3] - a.at[3]);
   n.replaceChildren(...rows.map(({r, main, at, money}) => siteRow(r, r.site_id, [td(r.asset), td(F.d1(r.ml), 'n'), td(main ? maccName(main.option) : at[3] > 0 ? 'Renewable diesel only' : 'Shut', 'ot-wide'), td(main ? dollars(main.per_t) : DASH, 'n'), ...at.map((v) => td(v > 0 ? (v < 10 ? F.d1(v) : F.int(v)) : DASH, 'n')), td(money > 0.5 ? F.int(money) : DASH, 'n'), td(`${r.supply}${r.found ? '' : ', assumed'}`)]))); });
 table('macc-test-rows', 'macc_tests', (r) => el('tr', {'data-key': r.test}, td(r.name), ...['upto_0', 'upto_100', 'upto_200', 'upto_400'].map((k) => td(F.d1(r[k] / 1000), 'n'))));

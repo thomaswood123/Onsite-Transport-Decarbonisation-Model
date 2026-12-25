@@ -224,9 +224,15 @@ def tables(root: Path, paths: dict, cfg: dict, reg: dict, cal: pd.DataFrame, sha
         "k_anyway_mt": anyway(every_step, pd.read_parquet(proc / "paths_site_moves.parquet"), year) / 1000,
         "k_fuel_worth": (reg["diesel_price"]["central"] - reg["transition_extras"]["excise"]) / 2.71 * 1000,
         "f_rio_trucks": float(rio["haul_trucks"])}
+    clean_ = pd.read_csv(proc / "macc_fuel.csv")
+    by_year, past = clean_.set_index("year"), clean_[clean_.sites_gl + clean_.outside_gl > reg["fuel_supply"]["hefa"]]
+    first |= {**{f"r_price_{y}": float(by_year.price[y]) for y in (2026, 2030, 2035, 2040, 2050)}, "r_low_2050": float(by_year.low[2050]),
+              "r_high_2050": float(by_year.high[2050]), "r_hefa_gone": int(past.year.min()), "r_hefa_gl": reg["fuel_supply"]["hefa"],
+              "r_advanced_2050": float(by_year.atj[2050] + by_year.ft[2050]), "r_most": float(by_year.price.max()),
+              "r_ahead": float(by_year.ahead_economy[year]), "r_all_2050": float(by_year.sites_gl[2050] + by_year.outside_gl[2050])}
     shown = parts(every[every.year.eq(year) & every["view"].eq("economy") & every.option.ne("renewable_diesel")])
     return {**curves, "macc_ways": ways(pd.read_parquet(proc / "macc_ways.parquet"), firms, span),
-            "macc_parity": parity(pd.read_csv(proc / "macc_parity.csv"), ids), "macc_outlook": clean(pd.read_csv(proc / "macc_outlook.csv")), "macc_parts": clean(shown),
+            "macc_parity": parity(pd.read_csv(proc / "macc_parity.csv"), ids), "macc_outlook": clean(pd.read_csv(proc / "macc_outlook.csv")), "macc_parts": clean(shown), "macc_fuel": clean(clean_),
             "macc_changes": clean(pd.read_csv(root / evid["macc_changes"])), "macc_sites": clean(sites), "macc_options": clean(opts), "macc_power": clean(pw),
             "macc_tests": clean(tests), "macc_names": names_, "site_facts": clean(facts(e, sites.set_index("site_id").asset)),
             "trucks_found": clean(found)}, {k: (float(v) if isinstance(v, (float, np.floating)) else int(v)) for k, v in first.items()}

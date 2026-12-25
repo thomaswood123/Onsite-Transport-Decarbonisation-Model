@@ -13,6 +13,7 @@ from onsite.energy.fingerprint import OFFROAD
 from onsite.ingest import kiln as kiln_in
 from onsite.ingest import npi
 from onsite.outputs import companies, macc
+from onsite.policy import fuel as clean_price
 from onsite.policy import transition
 from onsite.reconcile import ceiling
 from onsite.sites import locate
@@ -757,7 +758,7 @@ def net_zero_tables(proc: Path, n: pd.DataFrame, name: dict, cfg: dict, reg: dic
     fuel = pd.DataFrame({"fuel_bl": y.renewable_ml["clean_fuel"], "twh": y.power_gwh["clean_fuel"],
                          "twh_current": y.power_gwh["current"], "cost_bn": y.cost_m["clean_fuel"] - y.cost_m["current"],
                          "cost_before_fuel_bn": y.cost_m["fixed"] - y.cost_m["current"]}).reset_index()
-    supply, rem = reg["clean_fuel_supply"], reg["removals"]
+    rem, all_fuel = reg["removals"], sum(r["gl"] for r in clean_price.stack(reg, 2050))
     used = float(fuel.fuel_bl.iloc[-1])
     trace = used * 1000 * tonnes["diesel"] * rem["never_zero"] / 1000
     left = float(e.emissions_kt["fixed"])
@@ -767,8 +768,8 @@ def net_zero_tables(proc: Path, n: pd.DataFrame, name: dict, cfg: dict, reg: dic
              "z_held_cost": float(last_.cost_m.sum() / 1000 - t.cost["fixed"]),
              "z_held_mt": float(last_.emissions_kt.sum() / 1000 - t.mt["clean_fuel"]),
              "z_left": left, "z_end": float(e.emissions_kt["clean_fuel"]), "z_trace": trace,
-             "z_fuel": used, "z_supply": supply["all"], "z_supply_share": used / supply["all"],
-             "z_ours": supply["all"] * supply["share_for_vehicles"], "z_twh": float(fuel.twh.iloc[-1]),
+             "z_fuel": used, "z_supply": all_fuel, "z_supply_share": used / all_fuel,
+             "z_ours": all_fuel - clean_price.outside(reg, 2050), "z_twh": float(fuel.twh.iloc[-1]),
              "z_twh_current": float(fuel.twh_current.iloc[-1]),
              "z_saving_bn": float(-(t.cost["fixed"] - t.cost["current"])),
              "z_fuel_cost_bn": float(t.cost["clean_fuel"] - t.cost["fixed"]),

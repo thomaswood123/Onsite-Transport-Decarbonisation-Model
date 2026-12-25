@@ -315,7 +315,7 @@
       <div class="ot-card" id="tech-card" data-embeddable>
         <h2>Hydrogen and renewable diesel stay small unless a rule or a much lower price brings them in</h2>
         <ul class="ot-steps">
-          <li><b>Renewable diesel</b> is set at $3.50 a litre, or $1.65 more than diesel. The carbon price is worth 11 to 24 cents. A 10% mandate cuts the most of the five policies, at about $<span data-draw="fact" data-key="p_fuel_t" data-fmt="int">—</span> a tonne paid by fuel users.</li>
+          <li><b>Renewable diesel</b> starts at $3.50 a litre, $1.65 more than diesel, and reaches $<span data-draw="fact" data-key="r_price_2050" data-fmt="d2">—</span> in 2050 as fuel from fats and oils runs out. The carbon price is worth 11 to 24 cents. A 10% mandate cuts the most of the five policies, at about $<span data-draw="fact" data-key="p_fuel_t" data-fmt="int">—</span> a tonne paid by fuel users.</li>
           <li><b>Battery swap</b> costs about the same as fixed charging underground. At large mines it edges out fixed charging from the 2040s, because it needs fewer spare trucks. It is dearer elsewhere. On highways, SERVO finds that adding swap to its network changes almost nothing.</li>
           <li><b>Hydrogen</b> reaches <span data-draw="fact" data-key="p_hydrogen_2050" data-fmt="pct">—</span> of trucks and buses in 2050. CSIRO has about 3% in the long run.</li>
           <li><b>Trolley lines</b> work with today's diesel-electric trucks, so they could help the haul trucks that fall due before battery ones are on sale. At a typical large mine, a line pays if it costs under $<span data-draw="fact" data-key="p_trolley_now" data-fmt="d1">—</span> million a truck, or $<span data-draw="fact" data-key="p_trolley_cap" data-fmt="d1">—</span> million with the credit cap. No public cost for a line was found, so this is not in the paths yet.</li>
@@ -370,11 +370,11 @@
         <p class="ot-muted ot-small">Order matters: a step added later finds less left to cut. Once credits end, most large mines convert by themselves, so the mine rule adds little. With every step the need is <span data-draw="fact" data-key="z_fuel" data-fmt="d1">—</span> billion litres. Costs are in today's dollars and not discounted. They cover vehicles, chargers, site works, energy, upkeep and lost output, without taxes or credits. Grid upgrades beyond the charger, and the cost of running the rules, are left out.</p>
       </div>
       <div class="ot-card" id="nz-fuel-card" data-embeddable>
-        <h2>The package needs <span data-draw="fact" data-key="z_supply_share" data-fmt="pct">—</span> of all the clean fuel CSIRO thinks Australia could make by 2050</h2>
-        <p>That is <span data-draw="fact" data-key="z_fuel" data-fmt="d1">—</span> billion litres a year, before aircraft take any. The likely range is <span data-draw="fact" data-key="z_fuel_lo" data-fmt="d1">—</span> to <span data-draw="fact" data-key="z_fuel_hi" data-fmt="d1">—</span>. If a third of supply went to these vehicles, they would get <span data-draw="fact" data-key="z_ours" data-fmt="d1">—</span> billion. The gap would need imports, more electrification or land credits.</p>
+        <h2>The package needs <span data-draw="fact" data-key="z_supply_share" data-fmt="pct">—</span> of all the clean fuel open to Australia in 2050</h2>
+        <p>That is <span data-draw="fact" data-key="z_fuel" data-fmt="d1">—</span> billion litres a year. The likely range is <span data-draw="fact" data-key="z_fuel_lo" data-fmt="d1">—</span> to <span data-draw="fact" data-key="z_fuel_hi" data-fmt="d1">—</span>. Supply is <span data-draw="fact" data-key="z_supply" data-fmt="int">—</span> billion: five from fats and oils, most of it imported, and the rest made here by AtJ and FT if crops and plants grow as CSIRO thinks they could. Aircraft and other users would leave <span data-draw="fact" data-key="z_ours" data-fmt="d1">—</span> billion.</p>
         <h3>Renewable diesel the package needs, billion litres a year</h3>
         <div class="ot-chart" data-draw="nz-fuel" data-source="nz_years" style="min-height:300px"></div>
-        <p class="ot-muted ot-small">Supply figures are for 2050. The one-third share is a judgement.</p>
+        <p class="ot-muted ot-small">Supply figures are for 2050. The Cost of cutting tab shows what the fuel costs as supply tightens.</p>
       </div>
       <div class="ot-card" id="nz-choice-card">
         <h2>The main choice is how to deal with the last <span data-draw="fact" data-key="z_left" data-fmt="int">—</span> Mt</h2>
@@ -462,7 +462,8 @@
         <h1>What it costs to cut transport emissions, site by site</h1>
         <p>Every option at each named site is set against carrying on with diesel, over the shorter of the machine's life and the years the site has left. Tonnes are what engines stop emitting, less what is emitted to make the power. Options for the same work replace each other, so the curve shows the cheapest way to each depth of cut and the cost of each further step.</p>
         <div class="ot-filters">
-          <label class="ot-field">Company <select class="dash-select" id="macc-firm" aria-label="Company" style="width:260px;max-width:100%"><option>All companies</option></select></label>
+          <label class="ot-field">Company <select class="dash-select" id="macc-firm" aria-label="Company" style="width:240px;max-width:100%"><option>All companies</option></select></label>
+          <label class="ot-field">Asset <select class="dash-select" id="macc-pick" aria-label="Asset" style="width:240px;max-width:100%"></select></label>
           <label class="ot-field"><span>Change made in <b id="macc-year-now">2035</b></span><input type="range" id="macc-year" class="ot-range" min="2026" max="2050" step="1" value="2035" aria-label="Year of change"></label>
           <button class="ot-btn" type="button" id="macc-play">Play the years</button>
           <label class="ot-field">Cost to <select class="dash-select" id="macc-view" aria-label="Whose cost"><option value="economy">The economy</option><option value="owner">The owner</option></select></label>
@@ -470,26 +471,65 @@
         </div>
       </div>
       <div class="ot-kpis" style="margin:0" data-draw="macc-kpis"></div>
-      <div class="ot-card" id="macc-curve-card" data-embeddable>
-        <h2 data-draw="macc-title">All companies</h2>
-        <p class="ot-muted ot-small" data-draw="macc-says"></p>
-        <div class="ot-chart" data-draw="macc-chart" data-source="macc_curve"></div>
-        <p class="ot-muted ot-small ot-after">Each block is one step at one site: its width is tonnes a year and its height is cost a tonne. The scales stay still as the year changes. The curve gets narrower over time because sites close. No carbon price is included, and making the fuel or building the machines is left out.</p>
+      <div class="ot-two">
+        <div class="ot-card" id="macc-curve-card" data-embeddable>
+          <div class="ot-muted ot-small">Company</div>
+          <h2 data-draw="macc-title">All companies</h2>
+          <p class="ot-muted ot-small" data-draw="macc-says"></p>
+          <div class="ot-chart" data-draw="macc-chart" data-source="macc_curve"></div>
+        </div>
+        <div class="ot-card" id="macc-asset" data-embeddable>
+          <div class="ot-muted ot-small">Asset</div>
+          <h2 data-draw="macc-site-title">Chosen asset</h2>
+          <p class="ot-muted ot-small" data-draw="macc-site-short"></p>
+          <div class="ot-chart" data-draw="macc-site-chart" data-source="macc_curve"></div>
+        </div>
+      </div>
+      <p class="ot-muted ot-small">Each block is one step at one asset: its width is tonnes a year and its height is cost a tonne. Select a block on the company curve to open that asset. The line under the curve marks the asset chosen. The two colours in a renewable diesel block show where the fuel comes from over the years ahead, at one price for every litre. Scales stay still as the year changes. Curves get narrower over time because sites close. No carbon price is included, and making the fuel or building the machines is left out.</p>
+      <div class="ot-card" id="macc-fuel" data-embeddable>
+        <h2>Renewable diesel gets dearer once the <span data-draw="fact" data-key="r_hefa_gl" data-fmt="int">5</span> billion litres made from fats and oils are used up, in <span data-draw="fact" data-key="r_hefa_gone" data-fmt="year">&mdash;</span></h2>
+        <p>The price at site goes from $<span data-draw="fact" data-key="r_price_2026" data-fmt="d2">&mdash;</span> a litre in 2026 to $<span data-draw="fact" data-key="r_price_2040" data-fmt="d2">&mdash;</span> in 2040 and $<span data-draw="fact" data-key="r_price_2050" data-fmt="d2">&mdash;</span> in 2050. After that point the next litre is made in Australia from sugar and grain (AtJ) or straw and waste (FT). Each asset is charged the average over the 15 years after it starts, or over the years it has left, and electrifies wherever that costs less.</p>
+        <div class="ot-two">
+          <div><h3>Price at site, $ a litre</h3><div class="ot-chart" data-draw="macc-fuel-price" data-source="macc_fuel"></div></div>
+          <div><h3>Where Australia's litres come from, billion a year</h3><div class="ot-chart" data-draw="macc-fuel-mix" data-source="macc_fuel"></div></div>
+        </div>
+        <h3 data-draw="macc-race-title">When electrifying wins</h3>
+        <p class="ot-muted ot-small" data-draw="macc-race-says"></p>
+        <div class="ot-chart" data-draw="macc-race" data-source="macc_parity"></div>
+        <p class="ot-muted ot-small ot-after">The five billion litres includes imports and is this project's assumption; the CEFC report has Australia itself running out at about two. Costs above that come from the same report (Deloitte for CEFC, July 2025) and are for jet fuel, which it says costs more to make than renewable diesel. Demand is this model on the way to net zero, plus aircraft and other users in the report's central case. If fewer sites act, the price rises later. The band runs from the report's cheaper costs to its dearer costs with more demand from aircraft. FT is not yet proven at scale.</p>
       </div>
       <div class="ot-two">
         <div class="ot-card" id="macc-years-card" data-embeddable>
           <h2>Tonnes on offer at each cost, year by year</h2>
           <p class="ot-muted ot-small" data-draw="macc-years-says"></p>
           <div class="ot-chart" data-draw="macc-years" data-source="macc_curve"></div>
-          <p class="ot-muted ot-small ot-after">Prices and cleaner grids push the lines up. Closing sites pull them down. Select a year on the chart to see its curve.</p>
+          <p class="ot-muted ot-small ot-after">Cheaper machines and cleaner grids push the lines up. Closing sites pull them down. Select a year on the chart to see its curve.</p>
         </div>
         <div class="ot-card" id="macc-prices" data-embeddable>
           <h2>What changes from year to year</h2>
           <div class="ot-scroll"><table class="ot-table" data-source="macc_outlook">
             <thead><tr><th>Input</th><th class="n">2026</th><th class="n">2030</th><th class="n">2035</th><th class="n">2040</th><th class="n">2045</th><th class="n">2050</th></tr></thead>
             <tbody data-draw="macc-price-rows"></tbody></table></div>
-          <p class="ot-muted ot-small ot-after">Diesel, power, chargers and renewable diesel hold one price throughout. The falls are low confidence. Battery packs got 5% dearer in 2026.</p>
+          <p class="ot-muted ot-small ot-after">Diesel, power and chargers hold one price throughout. The falls are low confidence. Battery packs got 5% dearer in 2026.</p>
         </div>
+      </div>
+      <div class="ot-card" id="macc-site" data-embeddable>
+        <h2 data-draw="macc-site-detail">Every step at the asset</h2>
+        <p data-draw="macc-site-says"></p>
+        <div class="ot-scroll"><table class="ot-table" data-source="macc_curve">
+          <thead><tr><th data-field="option">Step</th><th data-field="move">Work</th><th class="n" data-field="kt">Tonnes cut, thousand a year</th><th class="n" data-field="per_t">Cost, $ a tonne</th><th class="n" data-field="cost_m">Cost, $ million a year</th><th class="n" data-field="capital_m">Money up front, $ million</th></tr></thead>
+          <tbody data-draw="macc-site-rows"></tbody></table></div>
+        <p class="ot-muted ot-small ot-after">Tonnes and cost are for each added step. Money up front is for the option in full, which takes the place of the step before it.</p>
+        <h3>Every option compared, <span data-draw="fact" data-key="k_year" data-fmt="year">2035</span></h3>
+        <p class="ot-muted ot-small" data-draw="macc-options-note"></p>
+        <div class="ot-scroll"><table class="ot-table" data-source="macc_options">
+          <thead><tr><th data-field="option">Option</th><th data-field="move">Work</th><th class="n" data-field="per_t">$ a tonne</th><th class="n" data-field="net_kt">Net cut, kt</th><th class="n" data-field="tail_kt">Engine cut, kt</th><th class="n" data-field="years">Years</th><th class="n" data-field="machines">Machines</th><th class="n" data-field="chargers">Chargers</th><th class="n" data-field="site_works">Site works</th><th class="n" data-field="early">Early sale</th><th class="n" data-field="lost_output">Lost output</th><th class="n" data-field="upkeep">Upkeep</th><th class="n" data-field="diesel">Fuel</th><th class="n" data-field="power">Power</th></tr></thead>
+          <tbody data-draw="macc-option-rows"></tbody></table></div>
+        <h3>What sources say about power, haulage and emission projects</h3>
+        <p class="ot-muted ot-small" data-draw="macc-facts-note"></p>
+        <div class="ot-scroll" style="max-height:480px;overflow-y:auto"><table class="ot-table" data-source="site_facts">
+          <thead><tr><th data-field="topic">Topic</th><th data-field="amount">Figure</th><th data-field="detail">Detail</th><th data-field="who">With</th><th data-field="status">Status</th><th data-field="year">When</th><th data-field="source_name">Source</th></tr></thead>
+          <tbody data-draw="macc-fact-rows"></tbody></table></div>
       </div>
       <div class="ot-card" id="macc-ways" data-embeddable>
         <h2>Cost of each way of cutting as technology changes</h2>
@@ -503,7 +543,7 @@
         <h2>What renewable diesel would have to cost to justify electrifying</h2>
         <p data-draw="macc-parity-says"></p>
         <div class="ot-chart" data-draw="macc-parity-chart" data-source="macc_parity"></div>
-        <p class="ot-muted ot-small ot-after">Share of the diesel that batteries could replace, by the renewable diesel price at which electrifying costs the same. Prices are at site, before the fuel tax credit, on the same basis as $3.50.</p>
+        <p class="ot-muted ot-small ot-after">Share of the diesel that batteries could replace, by the renewable diesel price at which electrifying costs the same. Prices are at site, before the fuel tax credit. The marked price is the average over the 15 years ahead.</p>
         <div class="ot-scroll" style="max-height:480px;overflow-y:auto"><table class="ot-table" data-source="macc_parity">
           <thead><tr><th>Site</th><th>Company</th><th class="n">Electrify above, $ a litre</th><th class="n">On the site's own power</th><th class="n">If it could also run hybrids</th><th class="n">Diesel batteries could replace, ML</th></tr></thead>
           <tbody data-draw="macc-parity-rows"></tbody></table></div>
@@ -536,26 +576,6 @@
           <thead><tr><th>Correction</th><th class="n">Below zero, Mt</th><th class="n">Saving, $ million a year</th><th class="n">Lowest, $ a tonne</th><th class="n">Up to $200, Mt</th><th>Reason</th></tr></thead>
           <tbody data-draw="macc-change-rows"></tbody></table></div>
       </div>
-      <div class="ot-card" id="macc-site" data-embeddable>
-        <label class="ot-field">Site <select class="dash-select" id="macc-pick" aria-label="Site" style="width:fit-content;max-width:100%"></select></label>
-        <h2 data-draw="macc-site-title" style="margin-top:var(--cds-gap-md)">Chosen site</h2>
-        <p data-draw="macc-site-says"></p>
-        <div class="ot-chart" data-draw="macc-site-chart" data-source="macc_curve"></div>
-        <div class="ot-scroll"><table class="ot-table" data-source="macc_curve">
-          <thead><tr><th data-field="option">Step</th><th data-field="move">Work</th><th class="n" data-field="kt">Tonnes cut, thousand a year</th><th class="n" data-field="per_t">Cost, $ a tonne</th><th class="n" data-field="cost_m">Cost, $ million a year</th><th class="n" data-field="capital_m">Money up front, $ million</th></tr></thead>
-          <tbody data-draw="macc-site-rows"></tbody></table></div>
-        <p class="ot-muted ot-small ot-after">Tonnes and cost are for each added step. Money up front is for the option in full, which takes the place of the step before it.</p>
-        <h3>Every option compared, <span data-draw="fact" data-key="k_year" data-fmt="year">2035</span></h3>
-        <p class="ot-muted ot-small" data-draw="macc-options-note"></p>
-        <div class="ot-scroll"><table class="ot-table" data-source="macc_options">
-          <thead><tr><th data-field="option">Option</th><th data-field="move">Work</th><th class="n" data-field="per_t">$ a tonne</th><th class="n" data-field="net_kt">Net cut, kt</th><th class="n" data-field="tail_kt">Engine cut, kt</th><th class="n" data-field="years">Years</th><th class="n" data-field="machines">Machines</th><th class="n" data-field="chargers">Chargers</th><th class="n" data-field="site_works">Site works</th><th class="n" data-field="early">Early sale</th><th class="n" data-field="lost_output">Lost output</th><th class="n" data-field="upkeep">Upkeep</th><th class="n" data-field="diesel">Fuel</th><th class="n" data-field="power">Power</th></tr></thead>
-          <tbody data-draw="macc-option-rows"></tbody></table></div>
-        <h3>What sources say about power, haulage and emission projects</h3>
-        <p class="ot-muted ot-small" data-draw="macc-facts-note"></p>
-        <div class="ot-scroll" style="max-height:480px;overflow-y:auto"><table class="ot-table" data-source="site_facts">
-          <thead><tr><th data-field="topic">Topic</th><th data-field="amount">Figure</th><th data-field="detail">Detail</th><th data-field="who">With</th><th data-field="status">Status</th><th data-field="year">When</th><th data-field="source_name">Source</th></tr></thead>
-          <tbody data-draw="macc-fact-rows"></tbody></table></div>
-      </div>
       <div class="ot-card" id="macc-power" data-embeddable>
         <h2>How sites are powered</h2>
         <p><span data-draw="fact" data-key="e_power_sites" data-fmt="int">&mdash;</span> sites have a sourced power supply, and <span data-draw="fact" data-key="e_contracts" data-fmt="int">&mdash;</span> of them a contract with an outside supplier. No contract price is public. Select a site to see it above.</p>
@@ -587,7 +607,8 @@
             <li>Costs for large mines use one price per tonne of truck payload, scaled where the truck size is known.</li>
             <li>Overhead lines use the cost of a Swedish mine. A first line in Canada cost about four times more for each kilometre.</li>
             <li>The curve is not a timetable. Slow, costly steps such as converting a mine may need to start before cheaper ones.</li>
-            <li>Steps do not allow for limits on the supply of trucks, fuel or grid connections. The Paths to 2050 tab does.</li>
+            <li>Every site in the curve pays the same price for renewable diesel in a given year. If all of them switched at once in an early year, it would cost more than shown.</li>
+            <li>Steps do not allow for limits on the supply of trucks or grid connections. The Paths to 2050 tab does.</li>
           </ul>
         </div>
       </div>

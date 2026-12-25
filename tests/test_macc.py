@@ -44,7 +44,9 @@ def test_no_step_dearer_than_renewable_diesel():
 def test_renewable_diesel_cost_by_hand(x):
     v = x.v
     got = macc.clean_fuel(x, "economy", 10.0, 2035, 20)
-    each = (v["renewable_diesel"]["price"] - v["diesel_price"]["central"]) / (2.71 * (1 - v["removals"]["never_zero"])) * 1000
+    w = [1.07 ** -(t + 1) for t in range(15)]
+    price = sum(k * x.fuel[2035 + t] for t, k in enumerate(w)) / sum(w)
+    each = (price - v["diesel_price"]["central"]) / (2.71 * (1 - v["removals"]["never_zero"])) * 1000
     assert got["per_t"] == pytest.approx(each)
 
 

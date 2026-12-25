@@ -19,6 +19,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from onsite.policy import fuel
+
 PARTS = ["machines", "chargers", "site_works", "early", "lost_output", "upkeep", "diesel", "power"]
 VIEWS = ("economy", "owner")
 NAMES = {"battery": "Battery machines", "hybrid": "Hybrid machines", "grid": "Grid, solar and batteries",
@@ -62,6 +64,7 @@ class Inputs:
         self.v = {k: reg[k]["value"] for k in reg}
         self.credit = policy["credit"]
         self.tonnes = 2.71
+        self.fuel = fuel.prices(self.v)                              # renewable diesel, A$ a litre by year
 
     def rate(self, view: str, buyer: str) -> float:
         return self.v["social_rate"] if view == "economy" else self.v["hurdle_rate"][buyer]["central"]
@@ -204,11 +207,11 @@ def fixed_option(x: Inputs, view: str, ml: float, year: int, left: float, power:
 
 
 def clean_fuel(x: Inputs, view: str, ml: float, year: int, left: float) -> dict:
-    """Renewable diesel for litres that are left. Its cost does not depend on the machine."""
-    rd, r = x.v["renewable_diesel"], x.rate(view, "major")
-    life = max(1.0, min(15.0, left))
+    """Renewable diesel for litres that are left. Its cost does not depend on the machine. It is bought every year, so
+    a site that starts now also pays the higher prices ahead, as a battery truck bought now runs for years."""
+    r, life = x.rate(view, "major"), max(1.0, min(15.0, left))
     pv = factor(r, life)
-    out = {"diesel": -ml * (rd["price"] - x.v["diesel_price"]["central"]) * pv}
+    out = {"diesel": -ml * (mean_ahead(x.fuel, year, life, r) - x.v["diesel_price"]["central"]) * pv}
     return tidy(out, ml, 0.0, 0.0, year, life, r, x, {"ef": {2026: 0.0}, "price": 0.0},
                 keep=x.v["removals"]["never_zero"])
 
@@ -433,13 +436,28 @@ def tests(work_: pd.DataFrame, sites: pd.DataFrame, known: pd.DataFrame, regions
     return pd.DataFrame(rows)
 
 
+def fuel_years(x: Inputs, years: list[int]) -> pd.DataFrame:
+    """Renewable diesel by year: price, range, sources and who uses it, and the average over the 15 years ahead for
+    each view, which is what a site that starts then is charged in the curve."""
+    p = fuel.path(x.v).set_index("year").reindex(years)
+    for case in ("low", "high"):
+        p[case] = pd.Series(fuel.prices(x.v, case)).reindex(years)
+    share = {k: dict(p[k] / (p.hefa + p.atj + p.ft)) for k in ("hefa", "atj")}
+    for view in VIEWS:
+        r = x.rate(view, "major")
+        p[f"ahead_{view}"] = [mean_ahead(x.fuel, y, 15, r) for y in years]
+        for k, by in share.items():
+            p[f"{k}_{view}"] = [mean_ahead(by, y, 15, r) for y in years]      # share of all litres sold in those years
+    return p.reset_index()
+
+
 def outlook(x: Inputs, years: list[int]) -> pd.DataFrame:
     """The prices and grid emissions behind the change in the curves from year to year."""
     v, rows = x.v, []
     support, loco, kit = v["vehicle_costs"]["mine_support"], v["vehicle_costs"]["trains"], v["plug_in_hybrid"]["large_haul"]["kit"]
     grid = v["power_emissions"]["grid"]
     for y in years:
-        rows.append({"year": y, "battery_truck_m": cheaper(v["haul_truck_price_battery"]["central"], v["haul_truck_price_battery_fall"]["central"], y),
+        rows.append({"year": y, "fuel": x.fuel[y], "battery_truck_m": cheaper(v["haul_truck_price_battery"]["central"], v["haul_truck_price_battery_fall"]["central"], y),
                      "diesel_truck_m": v["haul_truck_price_diesel"]["central"],
                      "kit_m": cheaper(kit["central"], v["plug_in_hybrid"]["extra_fall"], y),
                      "support_extra": cheaper(support["extra"][1], support["fall"], y), "loco_extra": cheaper(loco["extra"][1], loco["fall"], y),

@@ -97,6 +97,9 @@
 | OD-91 | 25 Dec 2026 | Battery machines at mines, yards and railways pay for replacement batteries. Battery trains cost twice a diesel locomotive in 2026 (was 1.5 times). Added prices fall 3% a year (was 4 to 5%), close to CSIRO | Proposed |
 | OD-92 | 25 Dec 2026 | On the cost curve, the first step at a site is the one that saves the most dollars. Options that give back more than half of their cut through power are left out | Proposed |
 | OD-93 | 25 Dec 2026 | The battery haul truck price keeps falling at 1.5% a year. CSIRO's battery path supports about half of that, and at 0.7% almost no large mine converts by itself by 2050 | Tom to choose |
+| OD-94 | 25 Dec 2026 | Renewable diesel no longer holds $3.50. Five billion litres a year come from fats and oils, imports included, and the rest is made here by AtJ and FT at CEFC costs. Replaces the flat price of 23 December | Set by Tom |
+| OD-95 | 25 Dec 2026 | Every buyer pays the cost of the dearest litre in use, on a path to net zero in 2050. A site is charged the average price over the years ahead, up to 15 | Proposed |
+| OD-96 | 25 Dec 2026 | The gap between the cost of making fuel and its price at site is the one that brings fuel from fats to $3.50, for every source. It is less than excise alone | Tom to check |
 
 ## Session log
 
@@ -248,3 +251,12 @@
 - The documents Tom downloaded were not in the model folder or in Downloads on this computer, so none has been read.
 - Next: the downloaded documents, the diesel price, and the yearly fall in the battery truck price.
 - Tom asked what renewable diesel would have to cost at each site to justify electrifying. In 2035 the middle price is $2.36 a litre at large coal mines and $2.98 at iron ore mines. At $3.50, electrifying is the cheaper choice at 349 of 363 sites. It is on the Cost of cutting tab for every site and year.
+
+### Session 20, 25 Dec 2026
+- Tom asked to see the cost curve for a company and an asset, and for the renewable diesel price to rise as fats and oils are used up, with AtJ and FT made here filling the rest and competing with electrification.
+- The Cost of cutting tab now shows both curves side by side. A company list and an asset list sit at the top, and selecting a block on the company curve opens that asset.
+- Renewable diesel goes from $3.50 a litre in 2026 to $5.04 in 2040 and $5.02 in 2050. The five billion litres runs out in 2036.
+- For a change in 2035 it costs $1,056 a tonne, up from $613. Electric and hybrid options go from 12.5 to 13.2 Mt for the economy and from 9.9 to 13.0 Mt for owners.
+- Renewable diesel in the net zero package costs $259 billion to 2050, up from $149 billion. Emissions on current settings do not change, because buyers choose almost no renewable diesel without a rule.
+- The CEFC report's charts were read in a browser. Costs are printed on the bars. Volumes and demand were measured off charts.
+- Next: Tom to check the step from plant to site (OD-96), and to choose the diesel price and the battery truck price path.

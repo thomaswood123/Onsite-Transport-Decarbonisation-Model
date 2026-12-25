@@ -1,6 +1,6 @@
 # Onsite transport model: method
 
-Version 1.9, 25 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
+Version 2.0, 25 Dec 2026. Approach agreed by Tom on 22 Dec 2026. Owner: Tom Wood. Built with Claude.
 Material changes are recorded in DECISION_LOG.md.
 
 ## 1. What the model answers
@@ -538,7 +538,7 @@ This replaces the four pilots, which compared one truck with another.
 | Battery swap | 50% more on the battery's added price and on charging equipment, for spare batteries and stations. Fewer extra trucks, cheaper power | OT-043 |
 | Plug-in hybrid | 10 to 35% dearer and cuts 12 to 50% of fuel, by vehicle. Haul trucks can also be refitted half way through life | OT-044 |
 | Hydrogen | $12 a kilogram | OT-039 |
-| Renewable diesel | $3.50 a litre, flat (Tom, 23 Dec 2026). Same excise and credit as diesel, so $1.65 dearer | OT-040 |
+| Renewable diesel | $3.50 a litre in 2026, rising to $5.04 in 2040 and $5.02 in 2050 as fuel from fats and oils runs out. Same excise and credit as diesel. See The price of renewable diesel | OT-040, OT-056 to OT-058 |
 
 Fixed charging and swap are compared with each other first, then stand as one choice, so two near copies do not win twice the buyers. Buyers held back by supply take their next best option.
 
@@ -597,7 +597,7 @@ Shares are for mines still open. Battery counts fixed charging and swap. Many mi
 
 ### Paths to 2050 for every vehicle group and site
 
-`python -m onsite paths` gives every vehicle group and named site a yearly path. Inputs are OT-037 to OT-052 and settings are in config/transition.yaml.
+`python -m onsite paths` gives every vehicle group and named site a yearly path. Inputs are OT-037 to OT-052 and OT-056 to OT-058, and settings are in config/transition.yaml.
 
 1. Each year, vehicles that reach the end of their life, plus growth, are bought new.
 2. Buyers compare the yearly cost of every option. Near-equal costs split the choice.
@@ -613,10 +613,10 @@ Shares are for mines still open. Battery counts fixed charging and swap. Many mi
 | Fuel tax credit cap | 54.1 | 41.3 | 42 | Saves government $30 billion |
 | $88 carbon price | 56.9 | 44.3 | 5 | Small |
 | Electric truck vouchers | 56.8 | 44.5 | 4 | $3.7 billion, $846 a tonne |
-| 10% renewable diesel mandate | 49.7 | 37.5 | 137 | $63 billion to fuel users, $462 a tonne |
+| 10% renewable diesel mandate | 48.2 | 34.9 | 162 | $100 billion to fuel users, $617 a tonne |
 | SERVO's highway program | 56.3 | 41.0 | 27 | $1.3 billion, $48 a tonne |
-| All five | 46.0 | 31.0 | 205 |  |
-| Net zero package | 23.1 | 0.1 | 615 | See below |
+| All five | 45.0 | 29.2 | 223 |  |
+| Net zero package | 22.5 | 0.1 | 621 | See below |
 
 Costs are not discounted, and lost fuel excise is not counted. SERVO supplies the cost of its program and of grants for long-trip trucks.
 
@@ -701,18 +701,41 @@ Seven steps, each added to the one before (config/transition.yaml, net_zero). A 
 | Large mines convert by 2040 and new mines start electric | 23.9 | 21 | 2 |
 | Sales standards for off-road machines and trains | 18.1 | 64 | 16 |
 | Generators and pumps move to grid power, solar and batteries | 17.1 | 16 | -2 |
-| Renewable diesel replaces all diesel that is left by 2050 | 0.1 | 258 | 149 |
+| Renewable diesel replaces all diesel that is left by 2050 | 0.1 | 264 | 259 |
 
 - **Definition.** Tailpipe and site engine emissions. Methane and nitrous oxide from renewable diesel (0.1 Mt) and petrol in the last old cars (0.1 Mt) still need credits. Emissions from making fuel and electricity are not counted.
 - **Cost to the economy** covers vehicles, chargers, site works, energy, upkeep and lost output, without taxes or credits. Capital is spread at 7%, the central rate of the Office of Impact Analysis. Costs are not discounted. Grid upgrades beyond the charger are left out.
-- **The first six steps save $27 billion and leave 17.1 Mt.** Renewable diesel for the rest costs $149 billion, about $580 a tonne. Tom accepted this for the last step on 24 December 2026.
-- **Supply.** 5.9 billion litres a year in 2050 (5.7 to 6.1), or 49% of the 12 billion litres CSIRO thinks could be made here for every user.
-- **Later start for renewable diesel.** From 2040 instead of 2028 it costs $80 billion but emits 121 Mt more.
+- **The first six steps save $27 billion and leave 17.1 Mt.** Renewable diesel for the rest costs $259 billion, about $980 a tonne. It was $149 billion at a flat $3.50, the price when Tom accepted this for the last step on 24 December 2026.
+- **Supply.** 5.6 billion litres a year in 2050 (5.4 to 5.9), or 37% of the 15 billion open to Australia: five from fats and oils with imports, and ten made here by AtJ and FT. Aircraft and others use 4.2 billion.
+- **Later start for renewable diesel.** From 2040 instead of 2028 it costs $152 billion but emits 123 Mt more.
 - **Credits instead.** Covering 17 Mt at $88 a tonne is $1.5 billion a year. The price could be much higher by then.
-- **Five years late.** 5.6 Mt is left in 2050 and 231 Mt more is emitted by then.
-- **Charging** takes 74 TWh in 2050, against 42 on current settings.
+- **Five years late.** 5.4 Mt is left in 2050 and 226 Mt more is emitted by then.
+- **Charging** takes 73 TWh in 2050, against 42 on current settings.
 
 These are settings to test, not a recommendation.
+
+### The price of renewable diesel
+
+Fuel from fats and oils (HEFA) is the cheapest clean diesel, but there is little of it. Once it is used up, the next litre is made here from sugar and grain (alcohol to jet, AtJ) or straw and waste (Fischer-Tropsch, FT), which cost more. The price path is in src/onsite/policy/fuel.py.
+
+1. **Supply.** Five billion litres a year of HEFA, imports included (Tom, 25 Dec 2026). The rest is made in Australia by AtJ and FT, from 2030. It grows from 3.9 billion litres of feedstock in 2030 (CEFC and Deloitte, Refined Ambitions, figure 32) to 10 billion in 2050, which is CSIRO's 12 billion less the 2 billion of HEFA Australia could make itself.
+2. **Cost of each source.** The average of the report's two cases for 2025 (appendix figures B6-1 and B6-2). AtJ falls 0.65% a year and FT 0.23% (figure 33). Fuel from fats does not get cheaper, because the report expects demand to push fats up.
+3. **From plant to site.** Fuel from fats is set at Tom's $3.50. What that adds to the cost of making it, $0.36 a litre, is added to every source. Excise alone is $0.54, so the whole price path may be a little low.
+4. **Demand.** This model on the way to net zero in 2050, plus aircraft and others from the report's central case. A test fails if the model's own litres drift from the figure used.
+5. **Price.** One market, so every buyer pays the cost of the dearest litre in use. Straight lines join the sources so the price does not jump.
+
+| | 2026 | 2030 | 2035 | 2040 | 2045 | 2050 |
+|---|---|---|---|---|---|---|
+| Price at site, $ a litre | 3.50 | 3.65 | 3.90 | 5.04 | 4.97 | 5.02 |
+| Low case | 2.99 | 3.09 | 3.26 | 4.44 | 4.66 | 4.46 |
+| High case | 4.02 | 4.21 | 4.56 | 5.76 | 6.75 | 6.90 |
+| Average over the next 15 years, at 7% | 3.85 | 4.20 | 4.69 | 5.04 | 5.05 | 5.02 |
+| Fats and oils, billion litres | 0.1 | 1.7 | 4.6 | 5.0 | 5.0 | 5.0 |
+| AtJ and FT, billion litres | 0 | 0 | 0 | 2.9 | 4.5 | 4.8 |
+
+The five billion litres runs out in 2036. The low and high cases use the report's cheaper and dearer costs; the high case also has more demand from aircraft.
+
+**Weak points.** The costs are for jet fuel, and the report says renewable diesel costs less. They leave out the maker's margin beyond a 10% return. FT is not proven at scale. Volumes were measured off a chart. The report itself expects fuel from hydrogen to enter in the 2040s, and it is left out here because it costs over $11 a litre today. If the country does not head for net zero, the HEFA lasts longer and the price rises later.
 
 ### What each company needs to do, by site
 
@@ -727,7 +750,7 @@ The dashboard tab By company turns the net zero package into a list for each sit
 
 ### What each site's cuts would cost
 
-`python -m onsite macc` works out the abatement cost of every option at every named site, for a change made in each year from 2026 to 2050 (src/onsite/policy/macc.py, config/macc.yaml, OT-053 to OT-055). It is on the dashboard tab Cost of cutting, for all companies or for one.
+`python -m onsite macc` works out the abatement cost of every option at every named site, for a change made in each year from 2026 to 2050 (src/onsite/policy/macc.py, config/macc.yaml, OT-053 to OT-058). It is on the dashboard tab Cost of cutting, with the curve for a company beside the curve for one of its assets.
 
 **Method**
 
@@ -738,10 +761,10 @@ The dashboard tab By company turns the net zero package into a list for each sit
 3. Cost to the economy uses 7% and leaves out fuel tax and credits. Cost to the owner uses the return that owner needs and diesel after tax credits. Neither has a carbon price, because the result is what a carbon price is compared with.
 4. Options: hybrids, battery machines, converting a whole large mine (trucks, chargers, site works, trucks sold early, lost output and support machines), overhead lines, power for generators, and renewable diesel. Each electric option is tried on the site's own power and on new wind and solar.
 5. An option is left out if making its power gives back more than half of what the engine saved. It mostly moves fuel from an engine to a power station, and its cost per tonne is divided by almost nothing.
-6. Options for the same work replace each other, so they cannot be ranked and added up. If any option saves money, the first step is the one that saves the most dollars, not the most dollars a tonne (Taylor, Energy Policy, 2012). The curve then keeps the cheapest way to each deeper cut. No step dearer than renewable diesel is kept.
+6. Options for the same work replace each other, so they cannot be ranked and added up. If any option saves money, the first step is the one that saves the most dollars, not the most dollars a tonne (Taylor, Energy Policy, 2012). The curve then keeps the cheapest way to each deeper cut. Renewable diesel is charged at the average price over the years ahead, up to 15, and no step dearer than that is kept. So a dearer fuel lets more electric steps in.
 7. A machine's price goes with its size. Machine numbers for costing are the site's litres over the litres a machine at that price burns, not the count at the site.
 
-**What changes from year to year.** The price of battery machines, hybrid kits and battery trucks, the emissions of each grid, and the years each site has left. Diesel, power, chargers and renewable diesel hold one price. Added prices of off-road battery machines fall 3% a year, close to CSIRO's battery path in the draft GenCost 2026-27. Battery pack prices rose 5% in 2026, so a steady fall is not certain.
+**What changes from year to year.** The price of battery machines, hybrid kits and battery trucks, the emissions of each grid, the price of renewable diesel, and the years each site has left. Diesel, power and chargers hold one price. Added prices of off-road battery machines fall 3% a year, close to CSIRO's battery path in the draft GenCost 2026-27. Battery pack prices rose 5% in 2026, so a steady fall is not certain.
 
 **Results, million tonnes a year at or below each cost**
 
@@ -749,13 +772,14 @@ The dashboard tab By company turns the net zero package into a list for each sit
 |---|---|---|---|---|---|
 | 2030, the economy | 1.8 | 3.2 | 4.1 | 5.9 | 26.2 |
 | 2030, the owner | 0.9 | 2.3 | 3.4 | 4.9 | 26.2 |
-| 2035, the economy | 2.4 | 3.9 | 5.2 | 9.3 | 23.8 |
-| 2035, the owner | 1.1 | 2.8 | 3.6 | 8.3 | 24.0 |
+| 2035, the economy | 2.4 | 3.9 | 5.2 | 9.3 | 23.9 |
+| 2035, the owner | 1.1 | 2.8 | 3.6 | 8.3 | 23.9 |
 | 2040, the economy | 2.7 | 3.7 | 7.2 | 8.9 | 21.0 |
-| 2040, the owner | 2.0 | 2.9 | 4.3 | 8.1 | 21.1 |
+| 2040, the owner | 2.0 | 2.9 | 4.3 | 8.1 | 21.0 |
 
 - **About 4.1 Mt a year in 2035 costs less than the official value of a tonne** ($157 in 2035, in 2023 dollars). It was 6.0 in version 1.8.
-- **Renewable diesel is about $613 a tonne** at $3.50 a litre, and carries 11.3 Mt.
+- **Renewable diesel is about $1,056 a tonne** for a site that starts in 2035, and carries 10.7 Mt. At a flat $3.50 it was $613 and 11.3 Mt.
+- **Dearer fuel brings in more electric work, mostly for owners.** The steps up to $400 do not change, because renewable diesel was already dearer than that. Above it, electric and hybrid options in 2035 go from 12.5 to 13.2 Mt for the economy and from 9.9 to 13.0 Mt for owners. In 2040 they go from 11.2 to 12.6 and from 9.7 to 12.5. Most of the gain is large mines converting.
 - **Charging on today's power supply gives back 36% of the cut** at the 68 large mines that could convert in 2035. New wind and solar costs more for each MWh but less for each tonne at most of them.
 - **Large coal mines on the Queensland and NSW grids are the cheapest to convert.** The eleven cheapest cost $169 to $235 a tonne beyond the hybrid step in 2035. Iron ore mines cost $506 to $563, because a day of output is worth more and most run on gas.
 - **Converting a mine gets cheaper.** Averaged over all large mines and held open, it falls from about $290 a tonne in 2035 to $170 in 2050.
@@ -787,7 +811,7 @@ A site that has to stop burning ordinary diesel can buy renewable diesel or elec
 
     diesel price + yearly extra cost of electrifying / litres it replaces
 
-The diesel price cancels out. The new load runs on new wind and solar, so both choices cut emissions by about nine tenths or more. Prices are at site before the fuel tax credit, on the same basis as $3.50. Generators, and work batteries cannot do, are left out. Results for every site and year are in 02_processed/macc_parity.csv.
+The diesel price cancels out. The new load runs on new wind and solar, so both choices cut emissions by about nine tenths or more. Prices are at site before the fuel tax credit, on the same basis as the price of renewable diesel above. Generators, and work batteries cannot do, are left out. Results for every site and year are in 02_processed/macc_parity.csv.
 
 | Work, 2035 | Sites | Middle price, economy | Middle price, owner | If hybrids are also possible, economy |
 |---|---|---|---|---|
@@ -800,7 +824,7 @@ The diesel price cancels out. The new load runs on new wind and solar, so both c
 | Large iron ore mines | 21 | $2.98 | $3.31 | $3.29 |
 | Large gold mines | 6 | $3.26 | $3.55 | $3.64 |
 
-- **At $3.50, electrifying is the cheaper choice at 349 of 363 sites** in 2035, with 93% of the diesel batteries could replace. For the owner it is 344. Against hybrids on renewable diesel it is 343 for the economy and 253 for the owner.
+- **Electrifying is the cheaper choice at 359 of 363 sites** in 2035, with 99% of the diesel batteries could replace, against a price that averages $4.69 over the years ahead. For the owner it is 356. Against hybrids on renewable diesel it is 356 for the economy and 352 for the owner. At a flat $3.50 the four figures were 349, 344, 343 and 253.
 - **The exceptions mostly shut too soon,** such as Christmas Creek ($4.53), Yandicoogina ($4.55) and West Angelas ($4.01).
 - **What moves it at large mines:** no lost output takes iron ore from $2.98 to $2.42 and coal from $2.36 to $2.20. Power a third dearer adds 17 to 22 cents.
 
@@ -811,6 +835,7 @@ The diesel price cancels out. The new load runs on new wind and solar, so both c
 | Central settings | 2.4 | 3.9 | 5.2 | 9.3 |
 | Diesel at $1.55 a litre, not $1.85 | 0.7 | 2.0 | 3.5 | 8.2 |
 | Diesel at $2.15 a litre | 4.0 | 6.4 | 8.5 | 10.8 |
+| Renewable diesel flat at $3.50, or at its low or high case | 2.4 | 3.9 | 5.2 | 9.3 |
 | Discount rate of 3%, not 7% | 3.7 | 5.2 | 8.5 | 12.2 |
 | Discount rate of 10% | 1.3 | 3.0 | 3.8 | 8.5 |
 | Battery haul truck at the low price | 2.4 | 3.9 | 7.8 | 9.7 |
@@ -825,7 +850,7 @@ The diesel price cancels out. The new load runs on new wind and solar, so both c
 - A company's curve holds the sites it operates, in full, whatever share it owns.
 - Lost output is counted as revenue, as Tom asked. That is right for an owner and high for the economy, because much of the ore or coal is only sold later. The test with no lost output shows the effect.
 - Emissions from making renewable diesel, building machines or supplying gas are left out.
-- Supply limits on trucks, fuel and grid connections are not in the curve. They are in the paths.
+- Supply limits on trucks and grid connections are not in the curve. They are in the paths. Every site pays the market price for renewable diesel, which assumes sites switch over time. If all of them switched at once in an early year, it would cost more.
 - Contracts that match a site's use with certificates, such as BHP and Mitsubishi's with CleanCo, do not lower the emission rate here, because they were sized for today's use.
 - Grid factors after 2026 are judgement outside NSW and Queensland. The projections report would not open.
 

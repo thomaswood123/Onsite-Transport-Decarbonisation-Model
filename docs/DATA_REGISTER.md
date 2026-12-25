@@ -62,6 +62,7 @@ Updated 25 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | D-54 | Abatement cost for every year | 02_processed/macc_steps.parquet, macc_ways.parquet, macc_outlook.csv, macc_company.csv | Model output, 2026 to 2050, two diesel prices, with the company that runs each site |
 | D-56 | Renewable diesel price that would justify electrifying | 02_processed/macc_parity.csv | Model output by site, year and whose cost |
 | D-55 | What each cost correction did | 01_evidence/macc_changes.csv | Seven rows, version 1.8 to 1.9 |
+| D-57 | Renewable diesel price, sources and users by year | 02_processed/macc_fuel.csv | Model output, 2026 to 2050, with a low and high case |
 
 ## Evidence used
 
@@ -128,6 +129,7 @@ Updated 25 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | E-59 | Fortescue, battery locomotives, February 2026: https://www.fortescue.com/articles/fortescue-marks-real-zero-milestone-with-battery-electric-locomotives-commissioning | 14.5 MWh a locomotive |
 | E-60 | BluVein, lessons report to ARENA, March 2026: https://arena.gov.au/assets/2026/03/20260317-BlueVein-Electric-Heavy-Haulage-Lessons-Learnt-Report.pdf | Check on hybrid saving (about 17%) and diesel price ($1.18 to $1.20 a litre). A vendor's own figures |
 | E-61 | Taylor, Energy Policy, 2012: https://doi.org/10.1016/j.enpol.2012.05.071 | Why negative costs a tonne cannot be ranked |
+| E-62 | CEFC and Deloitte, Refined Ambitions, July 2025: https://www.cefc.com.au/media/jh3gvm14/refined-ambitions-exploring-australia-s-low-carbon-liquid-fuel-potential.pdf and appendices https://www.cefc.com.au/media/al5jcrgp/refined-ambitions-appendices.pdf | Cost and volume of clean fuel by feedstock, demand by scenario (OT-056 to OT-058). Costs are printed on the charts; volumes and demand were measured off them |
 
 ## Needed
 
@@ -177,6 +179,7 @@ Updated 25 Dec 2026. Data lives in the OneDrive model folder, never in git.
 | R-46 | Price of electric excavators, battery loaders and battery locomotives against diesel | No price was found, so the curve uses judgement | Dealer quotes | To ask |
 | R-47 | Prices of electric cargo machines, battery locomotives and underground trucks, full tables | Set the added price of battery machines | docs/DOWNLOADS.md, first section | To get |
 | R-48 | How fast battery haul trucks will get cheaper | Decides whether large mines convert by themselves | Maker quotes for later delivery | To ask |
+| R-49 | Delivered price of renewable diesel at an Australian site, and the renewable diesel supply curve behind CEFC figure 32 | Sets the step from plant to site, and removes the use of jet fuel costs | A fuel supplier's quote; CEFC or Deloitte | To ask |
 | R-21 | Fleet counts at factories, waste sites and feedlots | None held, so those rules are untested | Company sources | To find |
 
 Direct links for downloads are in the repository at docs/DOWNLOADS.md, and in the data folder.

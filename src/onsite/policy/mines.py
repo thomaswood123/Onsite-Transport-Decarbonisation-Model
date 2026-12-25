@@ -10,6 +10,7 @@ import pandas as pd
 
 from onsite.decision import site as whole
 from onsite.energy.fingerprint import OFFROAD
+from onsite.policy import fuel as clean_price
 from onsite.policy import settings
 
 # Drawn inputs: label, assumption, key. The rest are drawn mine by mine.
@@ -206,7 +207,7 @@ def settle(m: pd.DataFrame, u: dict | None, register: dict, share: dict, cfg: di
     x["works"] = con["works_fixed"] + con["works_per_ml"] * m.diesel_ml.to_numpy()[None]
     x |= {"days": lost["site_days"], "swap": register["battery_swap"]["value"], "con": con,
           "hybrid": hyb | hyb["large_haul"], "hydrogen": register["hydrogen"]["value"],
-          "renewable": register["renewable_diesel"]["value"]["price"],
+          "renewable": clean_price.from_register(register, cfg["start"] + np.arange(LONG))[None, None],
           "social_rate": register["social_rate"]["value"], "replaced": ~m.mineral.eq("coal").to_numpy()}
     rng, n = np.random.default_rng(17), len(x["last_year"])
     x["drawn"] = u

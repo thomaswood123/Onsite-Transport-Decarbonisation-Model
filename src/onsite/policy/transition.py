@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from onsite.decision import options
+from onsite.policy import fuel as clean_price
 from onsite.policy import settings
 from onsite.policy.mines import tri
 
@@ -89,10 +90,11 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
     carbon = price[None] * (t * c.safeguard.to_numpy(float))[:, None] / 1000       # A$ a litre
     size = max(len(q) for q in (extra, ramp, rate, power, fuel))
     rate = np.broadcast_to(rate, (size, len(c)))
-    rd = reg["renewable_diesel"]["value"]
+    rd, clean = reg["renewable_diesel"]["value"], clean_price.from_register(reg, long)
+    more_ = np.maximum(0, clean[None, None] - d[..., None])                       # above diesel, A$ a litre
     mix = settings.blend(run, long)[None] * ~petrol[:, None]
     net = fuel[..., None] - ahead((credits - carbon * (1 - mix))[None], rate, x["pay"], years) \
-        + ahead(mix[None], rate, x["pay"], years) * np.maximum(0, rd["price"] - d)[..., None]
+        + ahead(mix[None] * more_, rate, x["pay"], years)
     kl = c.kl_each.to_numpy()[None, :, None]
     y = np.arange(years)[None, None]
     own = annuity(rate, x["pay"][None])[..., None]
@@ -173,7 +175,7 @@ def costs(c: pd.DataFrame, reg: dict, run: dict, policy: dict, cfg: dict,
               "swap": options.s_curve(y + s - sale[None, :, None], 1.3 * ramp[..., None]),
               "hybrid": options.s_curve(y + s - hz["on_sale"][None, :, None], 0.7 * ramp[..., None]),
               "hydrogen": options.s_curve(y + s - h2["on_sale"], h2["ramp"])}
-    dearer = (rd["price"] - d)[..., None] * np.ones_like(y)
+    dearer = clean[None, None, :years] - d[..., None]
     burn = carbon[None, :, :years]
     rd_share = 1 / (1 + np.exp(np.clip((dearer - burn) / (rd["spread"] * fuel[..., None]), -60, 60)))
     rd_share = np.where(petrol[None, :, None], 0.0, rd_share)
@@ -632,7 +634,7 @@ def national(g: pd.DataFrame, size: np.ndarray, o: dict, haul: dict, fixed: dict
 
 
 def fixed_plant(ml: np.ndarray, reg: dict, run: dict, years: np.ndarray, green: np.ndarray,
-                dearer: float, credit: float) -> dict:
+                dearer: np.ndarray, credit: float) -> dict:
     """Generators, pumps and processing that burn diesel at sites. They keep burning it unless a rule moves
     them to grid power or to solar and batteries on site."""
     f, r = reg["fixed_plant"]["value"], reg["social_rate"]["value"]

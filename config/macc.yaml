@@ -11,6 +11,9 @@ open_until: 2070               # last year used for a site with no known end
 tests:
   diesel_low:   {name: "Diesel at $1.55 a litre, not $1.85", set: {diesel_price: {central: 1.55}}}
   diesel_high:  {name: "Diesel at $2.15 a litre", set: {diesel_price: {central: 2.15}}}
+  fuel_flat:    {name: "Renewable diesel flat at $3.50, as before", set: {renewable_diesel: {case: flat}}}
+  fuel_low:     {name: "Renewable diesel at the low costs", set: {renewable_diesel: {case: low}}}
+  fuel_high:    {name: "Renewable diesel at the high costs, with more demand from aircraft", set: {renewable_diesel: {case: high}}}
   rate_low:     {name: "Discount rate of 3%, not 7%", set: {social_rate: 0.03}}
   rate_high:    {name: "Discount rate of 10%", set: {social_rate: 0.10}}
   truck_low:    {name: "Battery haul truck at the low price", low: haul_truck_price_battery}

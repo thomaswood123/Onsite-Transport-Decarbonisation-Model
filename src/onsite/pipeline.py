@@ -433,11 +433,11 @@ def paths(root: Path) -> dict[str, pd.DataFrame]:
         total = {k: v.mean(0) for k, v in transition.haul_total(h, coal).items()}
         z = transition.costs(g, reg, run, policy, cfg)[1]
         green = z["renewable"][0][g.move.eq("mine_support").to_numpy()][0]
-        fixed = transition.fixed_plant(opened(last), reg, run, years, green, z["dearer"][0, 0, 0], credit)
+        fixed = transition.fixed_plant(opened(last), reg, run, years, green, z["dearer"][0, 0], credit)
         nat = transition.national(g, size.mean(0) * grow, o, total, fixed, green, t)
         # Renewable diesel at large mines costs more than the diesel already counted there.
         haul_ = nat.move.eq("large_haul")
-        nat.loc[haul_, "cost_m"] += nat.renewable_ml[haul_] * z["dearer"][0, 0, 0]
+        nat.loc[haul_, "cost_m"] += nat.renewable_ml[haul_] * nat.step[haul_].map(dict(enumerate(z["dearer"][0, 0])))
         return o, h, conv, green, nat, z, size, lasting
 
     size_r, _ = transition.left_open(g, s, ends, last_r, cfg)
@@ -643,7 +643,7 @@ def macc(root: Path) -> dict[str, pd.DataFrame]:
                            **{f"ef_{y}": abatement.between(v["ef"], y) for y in (2026, 2030, 2035, 2040)}}
                           for k, v in supply.items()])
     out = {"macc_options": every, "macc_steps": abatement.stacked_all(steps), "macc_work": work,
-           "macc_power": power, "macc_tests": tests, "macc_outlook": abatement.outlook(x, years),
+           "macc_power": power, "macc_tests": tests, "macc_outlook": abatement.outlook(x, years), "macc_fuel": abatement.fuel_years(x, years),
            "macc_company": pd.DataFrame(who.items(), columns=["site_id", "company"])}
     for name, t in out.items():
         t.round(4).to_csv(proc / f"{name}.csv", index=False)
