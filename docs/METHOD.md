@@ -634,7 +634,7 @@ Costs are not discounted, and lost fuel excise is not counted. SERVO supplies th
 | No output lost while switching | -1.9 | -20 |
 | Coal follows Treasury's net zero modelling | -1.3 | -32 |
 | Highway chargers wherever trucks need them | -8.9 | -84 |
-| Diesel at $2.50 a litre, not $1.85 | -12.5 | -158 |
+| Diesel at $2.50 a litre, not $1.85 | -11.8 | -139 |
 
 **What it shows**
 - **Growth eats up almost half of what battery vehicles cut.** Freight and travel growth adds 19 Mt by 2050. Closures take back 5, battery vehicles cut 38 and hybrids 6.
@@ -778,7 +778,7 @@ The dashboard tab By company turns the net zero package into a list for each sit
 | 2040, the owner | 2.0 | 2.9 | 4.3 | 8.1 | 21.0 |
 
 - **About 4.1 Mt a year in 2035 costs less than the official value of a tonne** ($157 in 2035, in 2023 dollars). It was 6.0 in version 1.8.
-- **Renewable diesel is about $1,056 a tonne** for a site that starts in 2035, and carries 10.7 Mt. At a flat $3.50 it was $613 and 11.3 Mt.
+- **Renewable diesel is about $1,056 a tonne** for a site that starts in 2035, and carries 10.7 Mt. At a flat $3.50 it was $613 and 11.3 Mt. Whitehaven, the one owner to give a figure, put renewable diesel at over $1,000 a tonne.
 - **Dearer fuel brings in more electric work, mostly for owners.** The steps up to $400 do not change, because renewable diesel was already dearer than that. Above it, electric and hybrid options in 2035 go from 12.5 to 13.2 Mt for the economy and from 9.9 to 13.0 Mt for owners. In 2040 they go from 11.2 to 12.6 and from 9.7 to 12.5. Most of the gain is large mines converting.
 - **Charging on today's power supply gives back 36% of the cut** at the 68 large mines that could convert in 2035. New wind and solar costs more for each MWh but less for each tonne at most of them.
 - **Large coal mines on the Queensland and NSW grids are the cheapest to convert.** The eleven cheapest cost $169 to $235 a tonne beyond the hybrid step in 2035. Iron ore mines cost $506 to $563, because a day of output is worth more and most run on gas.
@@ -873,7 +873,7 @@ KILN's electricity looks too low at several sites: Iron Bridge, Gruyere (0 GWh, 
 
 ### Known weaknesses, in order of effect
 
-1. Diesel is held near today's price, $1.85 a litre. At 2025 prices, $1.55, 2050 is 6 Mt higher. At $2.50 it is 13 Mt lower. SERVO holds the same price, so both should move together.
+1. Diesel is held near today's price, $1.85 a litre. At 2025 prices, $1.55, 2050 is 6 Mt higher. At $2.50 it is 12 Mt lower. SERVO holds the same price, so both should move together.
 2. Long trips take their share from SERVO, still below CSIRO's work for the Climate Change Authority. With chargers wherever needed, 2050 is 9 Mt lower. The rerun is on a copy and Tom has not reviewed it.
 3. Work that suits a battery on farms and among mine support machines is judgement. The Advisian study for DCCEEW should replace part of it.
 4. Days of output lost at a mine is judgement and counted as revenue.
@@ -1001,20 +1001,20 @@ Suggested pilot sites: one Pilbara iron ore mine (Jimblebar), one large open-cut
 
 ## 9. Are the inputs confirmed?
 
-01_evidence/input_register.csv lists 149 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
+01_evidence/input_register.csv lists 152 inputs or groups of inputs, each with a first and second source, whether they are independent, and the effect on results.
 
 | Result | Inputs | High effect |
 |---|---|---|
 | Confirmed by two independent sources | 21 | 11 |
 | Set by rule, so others can only repeat it | 5 | 2 |
 | Second source rests on the same data or people | 11 | 4 |
-| Sources differ | 40 | 21 |
-| One source | 43 | 15 |
+| Sources differ | 41 | 22 |
+| One source | 45 | 17 |
 | Judgement | 29 | 9 |
 
 Single published counts at 28 other sites are one line in the register.
 
-By main source: 46 government or official, 54 company, industry or trade, 9 research papers, 3 Rennie models or team, 8 think tanks or consultants, and 29 judgement. Think tanks are used as cross-checks where a better source exists. The one that still matters most is the Pilbara power price.
+By main source: 48 government or official, 54 company, industry or trade, 9 research papers, 4 Rennie models or team, 8 think tanks or consultants, and 29 judgement. Think tanks are used as cross-checks where a better source exists. The one that still matters most is the Pilbara power price.
 
 The differences that matter most are mining diesel (7,763 to about 9,600 ML, with the ABS at 11,632), diesel engine efficiency, fuel use and distance for articulated trucks, diesel at 29 sites, diesel per haul truck, and nitrogen oxides per ML.
 
